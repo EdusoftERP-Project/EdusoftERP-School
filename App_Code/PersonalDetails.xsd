@@ -1,0 +1,52 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<xs:schema id="PersonalDetails" targetNamespace="http://tempuri.org/PersonalDetails.xsd" xmlns:mstns="http://tempuri.org/PersonalDetails.xsd" xmlns="http://tempuri.org/PersonalDetails.xsd" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata" xmlns:msprop="urn:schemas-microsoft-com:xml-msprop" attributeFormDefault="qualified" elementFormDefault="qualified">
+  <xs:annotation>
+    <xs:appinfo source="urn:schemas-microsoft-com:xml-msdatasource">
+      <DataSource DefaultConnectionIndex="0" FunctionsComponentName="QueriesTableAdapter" Modifier="AutoLayout, AnsiClass, Class, Public" SchemaSerializationMode="IncludeSchema" xmlns="urn:schemas-microsoft-com:xml-msdatasource">
+        <Connections />
+        <Tables />
+        <Sources />
+      </DataSource>
+    </xs:appinfo>
+  </xs:annotation>
+  <xs:element name="PersonalDetails" msdata:IsDataSet="true" msdata:UseCurrentLocale="true" msprop:Generator_DataSetName="PersonalDetails" msprop:Generator_UserDSName="PersonalDetails">
+    <xs:complexType>
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:element name="PersonalDetails" msprop:Generator_TableClassName="PersonalDetailsDataTable" msprop:Generator_RowEvArgName="PersonalDetailsRowChangeEvent" msprop:Generator_TableVarName="tablePersonalDetails" msprop:Generator_TablePropName="_PersonalDetails" msprop:Generator_RowDeletingName="PersonalDetailsRowDeleting" msprop:Generator_UserTableName="PersonalDetails" msprop:Generator_RowChangingName="PersonalDetailsRowChanging" msprop:Generator_RowDeletedName="PersonalDetailsRowDeleted" msprop:Generator_RowChangedName="PersonalDetailsRowChanged" msprop:Generator_RowEvHandlerName="PersonalDetailsRowChangeEventHandler" msprop:Generator_RowClassName="PersonalDetailsRow">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Standard" msprop:Generator_ColumnVarNameInTable="columnStandard" msprop:Generator_ColumnPropNameInRow="Standard" msprop:Generator_ColumnPropNameInTable="StandardColumn" msprop:Generator_UserColumnName="Standard" type="xs:string" minOccurs="0" />
+              <xs:element name="RollNumber" msprop:Generator_ColumnVarNameInTable="columnRollNumber" msprop:Generator_ColumnPropNameInRow="RollNumber" msprop:Generator_ColumnPropNameInTable="RollNumberColumn" msprop:Generator_UserColumnName="RollNumber" type="xs:string" minOccurs="0" />
+              <xs:element name="GrNo" msprop:Generator_ColumnVarNameInTable="columnGrNo" msprop:Generator_ColumnPropNameInRow="GrNo" msprop:Generator_ColumnPropNameInTable="GrNoColumn" msprop:Generator_UserColumnName="GrNo" type="xs:string" minOccurs="0" />
+              <xs:element name="FormNo" msprop:Generator_ColumnVarNameInTable="columnFormNo" msprop:Generator_ColumnPropNameInRow="FormNo" msprop:Generator_ColumnPropNameInTable="FormNoColumn" msprop:Generator_UserColumnName="FormNo" type="xs:string" minOccurs="0" />
+              <xs:element name="StudentName" msprop:Generator_ColumnVarNameInTable="columnStudentName" msprop:Generator_ColumnPropNameInRow="StudentName" msprop:Generator_ColumnPropNameInTable="StudentNameColumn" msprop:Generator_UserColumnName="StudentName" type="xs:string" minOccurs="0" />
+              <xs:element name="SelfMobileNo" msprop:Generator_ColumnVarNameInTable="columnSelfMobileNo" msprop:Generator_ColumnPropNameInRow="SelfMobileNo" msprop:Generator_ColumnPropNameInTable="SelfMobileNoColumn" msprop:Generator_UserColumnName="SelfMobileNo" type="xs:string" minOccurs="0" />
+              <xs:element name="FatherName" msprop:Generator_ColumnVarNameInTable="columnFatherName" msprop:Generator_ColumnPropNameInRow="FatherName" msprop:Generator_ColumnPropNameInTable="FatherNameColumn" msprop:Generator_UserColumnName="FatherName" type="xs:string" minOccurs="0" />
+              <xs:element name="FatherMobileNo" msprop:Generator_ColumnVarNameInTable="columnFatherMobileNo" msprop:Generator_ColumnPropNameInRow="FatherMobileNo" msprop:Generator_ColumnPropNameInTable="FatherMobileNoColumn" msprop:Generator_UserColumnName="FatherMobileNo" type="xs:string" minOccurs="0" />
+              <xs:element name="MotherName" msprop:Generator_ColumnVarNameInTable="columnMotherName" msprop:Generator_ColumnPropNameInRow="MotherName" msprop:Generator_ColumnPropNameInTable="MotherNameColumn" msprop:Generator_UserColumnName="MotherName" type="xs:string" minOccurs="0" />
+              <xs:element name="MotherMobileNo" msprop:Generator_ColumnVarNameInTable="columnMotherMobileNo" msprop:Generator_ColumnPropNameInRow="MotherMobileNo" msprop:Generator_ColumnPropNameInTable="MotherMobileNoColumn" msprop:Generator_UserColumnName="MotherMobileNo" type="xs:string" minOccurs="0" />
+              <xs:element name="ResidentialAddress" msprop:Generator_ColumnVarNameInTable="columnResidentialAddress" msprop:Generator_ColumnPropNameInRow="ResidentialAddress" msprop:Generator_ColumnPropNameInTable="ResidentialAddressColumn" msprop:Generator_UserColumnName="ResidentialAddress" type="xs:string" minOccurs="0" />
+              <xs:element name="PermanantAddress" msprop:Generator_ColumnVarNameInTable="columnPermanantAddress" msprop:Generator_ColumnPropNameInRow="PermanantAddress" msprop:Generator_ColumnPropNameInTable="PermanantAddressColumn" msprop:Generator_UserColumnName="PermanantAddress" type="xs:string" minOccurs="0" />
+              <xs:element name="Gender" msprop:Generator_ColumnVarNameInTable="columnGender" msprop:Generator_ColumnPropNameInRow="Gender" msprop:Generator_ColumnPropNameInTable="GenderColumn" msprop:Generator_UserColumnName="Gender" type="xs:string" minOccurs="0" />
+              <xs:element name="DateOfBirth" msprop:Generator_ColumnVarNameInTable="columnDateOfBirth" msprop:Generator_ColumnPropNameInRow="DateOfBirth" msprop:Generator_ColumnPropNameInTable="DateOfBirthColumn" msprop:Generator_UserColumnName="DateOfBirth" type="xs:string" minOccurs="0" />
+              <xs:element name="BirthPlace" msprop:Generator_ColumnVarNameInTable="columnBirthPlace" msprop:Generator_ColumnPropNameInRow="BirthPlace" msprop:Generator_ColumnPropNameInTable="BirthPlaceColumn" msprop:Generator_UserColumnName="BirthPlace" type="xs:string" minOccurs="0" />
+              <xs:element name="AcadmicYear" msprop:Generator_ColumnVarNameInTable="columnAcadmicYear" msprop:Generator_ColumnPropNameInRow="AcadmicYear" msprop:Generator_ColumnPropNameInTable="AcadmicYearColumn" msprop:Generator_UserColumnName="AcadmicYear" type="xs:string" minOccurs="0" />
+              <xs:element name="Caste" msprop:Generator_ColumnVarNameInTable="columnCaste" msprop:Generator_ColumnPropNameInRow="Caste" msprop:Generator_ColumnPropNameInTable="CasteColumn" msprop:Generator_UserColumnName="Caste" type="xs:string" minOccurs="0" />
+              <xs:element name="Sub-Caste" msprop:Generator_ColumnVarNameInTable="_columnSub_Caste" msprop:Generator_ColumnPropNameInRow="_Sub_Caste" msprop:Generator_ColumnPropNameInTable="_Sub_CasteColumn" msprop:Generator_UserColumnName="Sub-Caste" type="xs:string" minOccurs="0" />
+              <xs:element name="Height" msprop:Generator_ColumnVarNameInTable="columnHeight" msprop:Generator_ColumnPropNameInRow="Height" msprop:Generator_ColumnPropNameInTable="HeightColumn" msprop:Generator_UserColumnName="Height" type="xs:string" minOccurs="0" />
+              <xs:element name="Weight" msprop:Generator_ColumnVarNameInTable="columnWeight" msprop:Generator_ColumnPropNameInRow="Weight" msprop:Generator_ColumnPropNameInTable="WeightColumn" msprop:Generator_UserColumnName="Weight" type="xs:string" minOccurs="0" />
+              <xs:element name="MotherTongue" msprop:Generator_ColumnVarNameInTable="columnMotherTongue" msprop:Generator_ColumnPropNameInRow="MotherTongue" msprop:Generator_ColumnPropNameInTable="MotherTongueColumn" msprop:Generator_UserColumnName="MotherTongue" type="xs:string" minOccurs="0" />
+              <xs:element name="AadharNo" msprop:Generator_ColumnVarNameInTable="columnAadharNo" msprop:Generator_ColumnPropNameInRow="AadharNo" msprop:Generator_ColumnPropNameInTable="AadharNoColumn" msprop:Generator_UserColumnName="AadharNo" type="xs:string" minOccurs="0" />
+              <xs:element name="EmailID" msprop:Generator_ColumnVarNameInTable="columnEmailID" msprop:Generator_ColumnPropNameInRow="EmailID" msprop:Generator_ColumnPropNameInTable="EmailIDColumn" msprop:Generator_UserColumnName="EmailID" type="xs:string" minOccurs="0" />
+              <xs:element name="Blood" msprop:Generator_ColumnVarNameInTable="columnBlood" msprop:Generator_ColumnPropNameInRow="Blood" msprop:Generator_ColumnPropNameInTable="BloodColumn" msprop:Generator_UserColumnName="Blood" type="xs:string" minOccurs="0" />
+              <xs:element name="AdmDate" msprop:Generator_ColumnVarNameInTable="columnAdmDate" msprop:Generator_ColumnPropNameInRow="AdmDate" msprop:Generator_ColumnPropNameInTable="AdmDateColumn" msprop:Generator_UserColumnName="AdmDate" type="xs:string" minOccurs="0" />
+              <xs:element name="Applicant" msprop:Generator_ColumnVarNameInTable="columnApplicant" msprop:Generator_ColumnPropNameInRow="Applicant" msprop:Generator_ColumnPropNameInTable="ApplicantColumn" msprop:Generator_UserColumnName="Applicant" type="xs:string" minOccurs="0" />
+              <xs:element name="Uid" msprop:Generator_ColumnVarNameInTable="columnUid" msprop:Generator_ColumnPropNameInRow="Uid" msprop:Generator_ColumnPropNameInTable="UidColumn" msprop:Generator_UserColumnName="Uid" type="xs:string" minOccurs="0" />
+              <xs:element name="Handicap" msprop:Generator_ColumnVarNameInTable="columnHandicap" msprop:Generator_ColumnPropNameInRow="Handicap" msprop:Generator_ColumnPropNameInTable="HandicapColumn" msprop:Generator_UserColumnName="Handicap" type="xs:string" minOccurs="0" />
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

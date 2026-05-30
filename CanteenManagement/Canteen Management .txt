@@ -1,0 +1,535 @@
+
+Page Name: CanteenBillEntry.aspx
+
+
+
+Table Nmae :
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[tblCanteenManagementFoodCategoryMaster](
+	[FoodCategory_ID] [int] IDENTITY(1,1) NOT NULL,
+	[FoodCategory_Name] [nvarchar](max) COLLATE Latin1_General_CI_AS NOT NULL,
+	[StatusName] [varchar](150) COLLATE Latin1_General_CI_AS NOT NULL,
+	[STS] [bit] NOT NULL,
+	[Created_On] [datetime] NOT NULL,
+	[Created_By] [int] NOT NULL,
+	[Modified_On] [datetime] NULL,
+	[Modified_By] [int] NULL
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+GO
+
+
+
+Table Name:
+
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[tblCanteenManagementFoodMasterEntry](
+	[ID] [int] IDENTITY(1,1) NOT NULL,
+	[Name] [nvarchar](max) COLLATE Latin1_General_CI_AS NULL,
+	[Quantity] [int] NULL,
+	[Rate] [numeric](18, 2) NULL,
+	[Category_ID] [int] NULL,
+	[Category_Name] [varchar](550) COLLATE Latin1_General_CI_AS NULL,
+	[StatusName] [varchar](550) COLLATE Latin1_General_CI_AS NULL,
+	[STS] [bit] NULL,
+	[Created_On] [datetime] NOT NULL,
+	[Created_By] [int] NOT NULL,
+	[Modified_On] [datetime] NULL,
+	[Modified_By] [int] NULL
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+GO
+
+Table Name:
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[tblCanteenManagementSubBillEntryPage](
+	[ID] [int] IDENTITY(1,1) NOT NULL,
+	[Bill_No] [int] NOT NULL,
+	[BillEntry_ID] [int] NULL,
+	[SubFood_ID] [int] NULL,
+	[SubRate] [numeric](18, 2) NULL,
+	[SubQuantity_No] [int] NULL,
+	[Sub_TotalAmount] [numeric](18, 2) NULL,
+	[STS] [bit] NOT NULL,
+	[Created_On] [datetime] NOT NULL,
+	[Created_By] [int] NOT NULL,
+	[Modified_On] [datetime] NULL,
+	[Modified_By] [int] NULL
+) ON [PRIMARY]
+GO
+
+
+
+
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[tblCanteenManagementFoodMasterEntry](
+	[ID] [int] IDENTITY(1,1) NOT NULL,
+	[Name] [nvarchar](max) COLLATE Latin1_General_CI_AS NULL,
+	[Quantity] [int] NULL,
+	[Rate] [numeric](18, 2) NULL,
+	[Category_ID] [int] NULL,
+	[Category_Name] [varchar](550) COLLATE Latin1_General_CI_AS NULL,
+	[StatusName] [varchar](550) COLLATE Latin1_General_CI_AS NULL,
+	[STS] [bit] NULL,
+	[Created_On] [datetime] NOT NULL,
+	[Created_By] [int] NOT NULL,
+	[Modified_On] [datetime] NULL,
+	[Modified_By] [int] NULL
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+GO
+
+
+
+
+
+
+
+Stored Procedure: 
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+  
+CREATE Proc [dbo].[Arvind_GetCanteenManagementFoodData]                   
+as                
+begin                
+  select ID as TID ,ID as ID,[dbo].[Arvind_InitCap] (Name) as name from 
+  tblCanteenManagementFoodMasterEntry where STS=0 order by TID             
+               
+end  
+GO
+
+
+
+
+Stored Procedure:
+
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE procedure [dbo].[api_GetModeOfPayment] -- exec [api_GetModeOfPayment]    
+as    
+begin    
+Select ID, name from tblmodeofpayment    
+End     
+GO
+
+
+
+Stored Procedure:
+
+
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE Proc [dbo].[Arvind_GetFoodRateData]    
+@ID int 
+as          
+begin           
+   select Rate,Name from tblCanteenManagementFoodMasterEntry where Id=@ID      
+end
+GO
+
+
+
+
+
+Stored Procedure:
+
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE Proc [dbo].[Arvind_InsertUpdateAssetsManagementEntryPage] -- exec  [Arvind_InsertUpdateAssetsManagementEntryPage] 1,'1','vcx','03/27/2024','06:00','03/27/2024','06:00','sfs','dsff',0,1    
+@Asset_Name varchar(max),    
+@Staff_ID int,    
+@Staff_Name varchar(550),      
+@Asset_No varchar(max),      
+@Quantity_No varchar(max),   
+@Asset_TypeID int,  
+@Asset_TypeName varchar(520),  
+@Asset_SerialNo varchar(max),  
+@Purchase_Date varchar(25),       
+@Warranty_Date varchar(25),    
+@Location_ID int,  
+@Location_Name nvarchar(max),  
+@Category_ID int,  
+@Category_Name nvarchar(max),  
+@Specification_Name nvarchar(max),    
+@ID int,      
+@userid int  ,  
+@Amount decimal(18, 2)   
+as    
+DECLARE @Counter INT , @lastValUsed INT    
+SET @Counter=1    
+set  @lastValUsed = (SELECT ISNULL(MAX(ID),1) FROM tblAssetsManagementEntryPage)    
+DECLARE @last_value INT = CONVERT(INT, (SELECT ISNULL(last_value,0) FROM sys.identity_columns WHERE OBJECT_NAME(OBJECT_ID) = 'tblAssetsManagementEntryPage'))    
+    
+   WHILE (@last_value >= @Counter)    
+ begin     
+        -- Table newly created and no rows inserted yet; start the IDs off from 1    
+        DBCC CHECKIDENT ('tblAssetsManagementEntryPage', RESEED, 1);    
+   SET @Counter  = @Counter  + 1      
+    END    
+    
+begin     
+     if exists(select ID from tblAssetsManagementEntryPage where ID=@ID)      
+          begin      
+            update tblAssetsManagementEntryPage set Asset_Name=@Asset_Name,Staff_ID=@Staff_ID,Staff_Name=[dbo].[Arvind_InitCap] (@Staff_Name),Asset_No=@Asset_No,  
+   Quantity_No=@Quantity_No,Asset_TypeID=@Asset_TypeID,Asset_TypeName=@Asset_TypeName,Asset_SerialNo=@Asset_SerialNo,Purchase_Date=Convert(varchar,@Purchase_Date,103),   
+   Warranty_Date=Convert(varchar,@Warranty_Date,103),Location_ID=@Location_ID,Location_Name=[dbo].[Arvind_InitCap] (@Location_Name),  
+   Category_ID=@Category_ID, Category_Name=[dbo].[Arvind_InitCap] (@Category_Name)   
+   ,Specification_Name=[dbo].[Arvind_InitCap] (@Specification_Name),Modified_On=getdate(),Modified_By=@userid ,Amount=@Amount where ID=@ID      
+   select @ID as 'Msg'      
+          end      
+     else      
+         begin         
+        DBCC CHECKIDENT ('tblAssetsManagementEntryPage', RESEED, @lastValUsed)    
+      insert into tblAssetsManagementEntryPage(Asset_Name,Staff_ID,Staff_Name,Asset_No,Quantity_No,Asset_TypeID,Asset_TypeName,Asset_SerialNo,Purchase_Date,  
+   Warranty_Date,Location_ID,Location_Name,Category_ID,Category_Name,Specification_Name,Created_On,Created_By,Amount)     
+   values([dbo].[Arvind_InitCap] (@Asset_Name),@Staff_ID,[dbo].[Arvind_InitCap] (@Staff_Name),@Asset_No,@Quantity_No,@Asset_TypeID,@Asset_TypeName,@Asset_SerialNo,Convert(varchar,@Purchase_Date,101),  
+   Convert(varchar,@Warranty_Date,101),@Location_ID,@Location_Name,@Category_ID,@Category_Name,@Specification_Name,getdate(),@userid,@Amount)      
+      select @@IDENTITY as 'Msg'      
+         end      
+end    
+--truncate table tblAssetsManagementEntryPage
+GO
+
+
+
+
+
+
+Stored Procedure:
+
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE Proc [dbo].[Arvind_InsertUpdateCanteenManagementBillEntryPage] -- exec  [Arvind_InsertUpdateAssetsManagementEntryPage] 1,'1','vcx','03/27/2024','06:00','03/27/2024','06:00','sfs','dsff',0,1         
+@Date varchar(25),
+@Student_Code int,           
+@Food_ID int,
+@Rate decimal(18, 2) ,
+@Quantity_No int, 
+@TotalAmount decimal(18, 2) ,
+@SubTotalAmount decimal(18, 2) ,
+@Payment_ID int,        
+@ID int,        
+@userid int    
+as      
+DECLARE @Counter INT , @lastValUsed INT ,@Bill_No int     
+SET @Counter=1      
+SET @Bill_No=(select isnull(max(Bill_No),0) + 1 from tblCanteenManagementBillEntryPage)
+set  @lastValUsed = (SELECT ISNULL(MAX(ID),1) FROM tblCanteenManagementBillEntryPage)      
+DECLARE @last_value INT = CONVERT(INT, (SELECT ISNULL(last_value,0) FROM sys.identity_columns WHERE OBJECT_NAME(OBJECT_ID) = 'tblCanteenManagementBillEntryPage'))      
+      
+   WHILE (@last_value >= @Counter)      
+ begin       
+        -- Table newly created and no rows inserted yet; start the IDs off from 1      
+        DBCC CHECKIDENT ('tblCanteenManagementBillEntryPage', RESEED, 1);      
+   SET @Counter  = @Counter  + 1        
+    END      
+      
+begin       
+     if exists(select ID from tblCanteenManagementBillEntryPage where ID=@ID)        
+          begin        
+            update tblCanteenManagementBillEntryPage set Date=Convert(varchar,@Date,103), Student_Code=@Student_Code,Food_ID=@Food_ID,Rate=@Rate,Quantity_No=@Quantity_No,
+			TotalAmount=@TotalAmount,SubTotalAmount=@SubTotalAmount,Payment_ID=@Payment_ID,Modified_On=getdate(),Modified_By=@userid where ID=@ID        
+   select @ID as 'Msg' ,@Bill_No as Bill_No  
+          end        
+     else        
+         begin           
+        DBCC CHECKIDENT ('tblCanteenManagementBillEntryPage', RESEED, @lastValUsed)      
+      insert into tblCanteenManagementBillEntryPage(Date,Bill_No,Student_Code,Food_ID,Rate,Quantity_No,TotalAmount,SubTotalAmount,Payment_ID,Created_On,Created_By)       
+   values(Convert(varchar,@Date,103),@Bill_No,@Student_Code,@Food_ID,@Rate,@Quantity_No,@TotalAmount,@SubTotalAmount,@Payment_ID,getdate(),@userid)        
+      select @@IDENTITY as 'Msg',@Bill_No as Bill_No        
+         end        
+end      
+--truncate table tblCanteenManagementBillEntryPage
+GO
+
+
+
+=================================================================================================================
+
+
+
+
+
+Page Name : CanteenBillEntryGrid.aspx
+
+
+Table Name:
+
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[tblCanteenManagementFoodMasterEntry](
+	[ID] [int] IDENTITY(1,1) NOT NULL,
+	[Name] [nvarchar](max) COLLATE Latin1_General_CI_AS NULL,
+	[Quantity] [int] NULL,
+	[Rate] [numeric](18, 2) NULL,
+	[Category_ID] [int] NULL,
+	[Category_Name] [varchar](550) COLLATE Latin1_General_CI_AS NULL,
+	[StatusName] [varchar](550) COLLATE Latin1_General_CI_AS NULL,
+	[STS] [bit] NULL,
+	[Created_On] [datetime] NOT NULL,
+	[Created_By] [int] NOT NULL,
+	[Modified_On] [datetime] NULL,
+	[Modified_By] [int] NULL
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+GO
+
+
+Stored Procedure:
+
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE Proc [dbo].[Arvind_GetCanteenManagementFoodMasterEntryData]           
+as                      
+begin                      
+   select ID as TID,[dbo].[Arvind_InitCap] (Name)Name,Quantity,Rate, Category_ID,Category_Name, StatusName  from tblCanteenManagementFoodMasterEntry where STS=0           
+ order by   TID desc                       
+end 
+GO
+
+
+
+
+==========================================================================================
+
+Page Name: CanteenFoodMasterEntry.aspx
+
+
+Stored Procedure:
+
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+Create Proc [dbo].[Arvind_GetCanteenManagementFoodCategory]             
+as          
+begin          
+  select FoodCategory_ID as id ,[dbo].[Arvind_InitCap] (FoodCategory_Name) as name from tblCanteenManagementFoodCategoryMaster   
+  order by Created_On desc  
+         
+end
+GO
+
+
+
+
+
+
+Stored Procedure:
+
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE Proc [dbo].[Arvind_EditCanteenManagementFoodMasterEntryData]             
+@ID int            
+as              
+begin              
+  select Name,Quantity,Rate,Category_ID,Category_Name,StatusName
+  from tblCanteenManagementFoodMasterEntry where ID=@ID            
+end
+GO
+
+
+
+
+
+Stored Procedure:
+
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+    
+CREATE Proc [dbo].[Arvind_InsertUpdateCanteenManagementFoodMasterEntry] -- exec  [Arvind_InsertUpdateInterviewAttendedEntry] '10/23/2024',1,'Robonic Infotech Llp','Robonic Infotech Llp', 1,'Arvind Kushwaha' ,0,2                    
+@Name nvarchar(max),                 
+@Quantity int, 
+@Rate decimal(18,2), 
+@Category_ID int,  
+@Category_Name varchar(max), 
+@StatusName varchar(250), 
+@ID int,            
+@userid int            
+as          
+DECLARE @Counter INT , @lastValUsed INT          
+SET @Counter=1          
+set  @lastValUsed = (SELECT ISNULL(MAX(ID),1) FROM tblCanteenManagementFoodMasterEntry)          
+DECLARE @last_value INT = CONVERT(INT, (SELECT ISNULL(last_value,0) FROM sys.identity_columns WHERE OBJECT_NAME(OBJECT_ID) = 'tblCanteenManagementFoodMasterEntry'))          
+          
+   WHILE (@last_value >= @Counter)          
+ begin           
+        -- Table newly created and no rows inserted yet; start the IDs off from 1          
+        DBCC CHECKIDENT ('tblCanteenManagementFoodMasterEntry', RESEED, 1);          
+   SET @Counter  = @Counter  + 1            
+    END          
+          
+begin           
+     if exists(select ID from tblCanteenManagementFoodMasterEntry where ID=@ID)            
+          begin            
+            update tblCanteenManagementFoodMasterEntry set Name=[dbo].[Arvind_InitCap] (@Name),Quantity=@Quantity,Rate=@Rate,Category_ID=@Category_ID,Category_Name=[dbo].[Arvind_InitCap] (@Category_Name),StatusName=[dbo].[Arvind_InitCap] (@StatusName)      
+           ,Modified_On=getdate(),Modified_By=@userid where ID=@ID            
+   select @ID as 'Msg'            
+          end            
+     else            
+         begin               
+        DBCC CHECKIDENT ('tblCanteenManagementFoodMasterEntry', RESEED, @lastValUsed)          
+      insert into tblCanteenManagementFoodMasterEntry(Name,Quantity,Rate,Category_ID,Category_Name,StatusName,Created_On,Created_By)           
+   values([dbo].[Arvind_InitCap] (@Name),@Quantity,@Rate,@Category_ID,[dbo].[Arvind_InitCap] (@Category_Name),[dbo].[Arvind_InitCap] (@StatusName),getdate(),@userid)            
+      select @@IDENTITY as 'Msg'            
+         end            
+end          
+--truncate table tblCanteenManagementFoodMasterEntry
+GO
+
+
+
+
+
+
+
+
+
+================================================================================================
+
+
+
+Page Name : CanteenFoodMasterGrid.aspx
+
+
+
+Table Name:
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[tblCanteenManagementFoodMasterEntry](
+	[ID] [int] IDENTITY(1,1) NOT NULL,
+	[Name] [nvarchar](max) COLLATE Latin1_General_CI_AS NULL,
+	[Quantity] [int] NULL,
+	[Rate] [numeric](18, 2) NULL,
+	[Category_ID] [int] NULL,
+	[Category_Name] [varchar](550) COLLATE Latin1_General_CI_AS NULL,
+	[StatusName] [varchar](550) COLLATE Latin1_General_CI_AS NULL,
+	[STS] [bit] NULL,
+	[Created_On] [datetime] NOT NULL,
+	[Created_By] [int] NOT NULL,
+	[Modified_On] [datetime] NULL,
+	[Modified_By] [int] NULL
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+GO
+
+
+
+
+Stored Procedure:
+
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE Proc [dbo].[Arvind_GetCanteenManagementFoodMasterEntryData]           
+as                      
+begin                      
+   select ID as TID,[dbo].[Arvind_InitCap] (Name)Name,Quantity,Rate, Category_ID,Category_Name, StatusName  from tblCanteenManagementFoodMasterEntry where STS=0           
+ order by   TID desc                       
+end 
+GO
+
+
+
+
+
+Stored Procedure:
+
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE Proc [dbo].[Arvind_InsertUpdateCanteenManagementFoodCategoryMaster]      --exec  [Arvind_InsertUpdateCanteenManagementFoodCategoryMaster] 'gOA',6,1     
+@Name nvarchar(max), 
+@Status varchar(250), 
+@ID int,          
+@userid int          
+as          
+begin     
+if(@ID=0)    
+  begin    
+     if  exists(select FoodCategory_Name from tblCanteenManagementFoodCategoryMaster where FoodCategory_Name= LTRIM(RTRIM(@Name)) and StatusName=LTRIM(RTRIM(@Status)))     
+   begin    
+    select 'AlreadyExists' as 'Msg'    
+   end    
+ else          
+         begin          
+    insert into tblCanteenManagementFoodCategoryMaster(FoodCategory_Name,StatusName,Created_On,Created_By) values([dbo].[Arvind_InitCap] (@Name),[dbo].[Arvind_InitCap] (@Status),getdate(),@userid)          
+    select @@IDENTITY as 'Msg'          
+         end     
+   end    
+else    
+     begin    
+                if exists(select FoodCategory_ID from tblCanteenManagementFoodCategoryMaster where FoodCategory_ID=@ID)          
+                   begin          
+                      update tblCanteenManagementFoodCategoryMaster set FoodCategory_Name=[dbo].[Arvind_InitCap] (@Name),StatusName=[dbo].[Arvind_InitCap] (@Status) ,Modified_On=getdate(),Modified_By=@userid where FoodCategory_ID=@ID                         
+                      select @ID as 'Msg'          
+       end          
+           
+     end    
+end
+GO
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

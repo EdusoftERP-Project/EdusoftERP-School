@@ -1,0 +1,183 @@
+﻿USE [Tulip1405]
+GO
+
+/****** Object:  Table [dbo].[tblstocktypemaster]    Script Date: 05/31/2016 09:57:51 ******/
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+SET ANSI_PADDING ON
+GO
+
+CREATE TABLE [dbo].[tblstocktypemaster](
+	[ID] [int] IDENTITY(1,1) NOT NULL,
+	[Type] [varchar](50) NULL,
+	[Acadmic_year] [int] NULL,
+	[Date] [datetime] NULL,
+	[Created_On] [datetime] NULL,
+	[Created_By] [int] NULL,
+	[modified_by] [int] NULL,
+	[modified_on] [datetime] NULL,
+ CONSTRAINT [PK_tblstocktypemaster] PRIMARY KEY CLUSTERED 
+(
+	[ID] ASC
+)WITH (PAD_INDEX  = OFF, STATISTICS_NORECOMPUTE  = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS  = ON, ALLOW_PAGE_LOCKS  = ON) ON [PRIMARY]
+) ON [PRIMARY]
+
+GO
+
+SET ANSI_PADDING OFF
+GO
+
+
+
+
+
+
+USE [Tulip1405]
+GO
+
+/****** Object:  Table [dbo].[tblIssuedMaster]    Script Date: 05/31/2016 09:58:35 ******/
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE TABLE [dbo].[tblIssuedMaster](
+	[ID] [int] IDENTITY(1,1) NOT NULL,
+	[Type] [nvarchar](50) NULL,
+	[Date] [datetime] NULL,
+	[Given_to] [nvarchar](50) NULL,
+	[Quantity] [nvarchar](50) NULL,
+	[Purpose] [nvarchar](1000) NULL,
+	[Created_on] [datetime] NULL,
+	[Created_By] [int] NULL,
+	[Academic_year] [int] NULL,
+ CONSTRAINT [PK_tblIssuedMaster] PRIMARY KEY CLUSTERED 
+(
+	[ID] ASC
+)WITH (PAD_INDEX  = OFF, STATISTICS_NORECOMPUTE  = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS  = ON, ALLOW_PAGE_LOCKS  = ON) ON [PRIMARY]
+) ON [PRIMARY]
+
+GO
+
+
+
+
+
+
+
+
+
+USE [Tulip1405]
+GO
+
+/****** Object:  Table [dbo].[tblPurchaseMaster]    Script Date: 05/31/2016 09:58:59 ******/
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE TABLE [dbo].[tblPurchaseMaster](
+	[ID] [int] IDENTITY(1,1) NOT NULL,
+	[Stock_type_id] [int] NOT NULL,
+	[Date] [datetime] NULL,
+	[Rate] [decimal](18, 2) NULL,
+	[Vendor_type_id] [nchar](10) NULL,
+	[Quantity] [int] NULL,
+	[Total] [decimal](18, 2) NULL,
+	[Modified_on] [datetime] NULL,
+	[Modified_By] [int] NULL,
+	[Created_on] [datetime] NULL,
+	[Created_By] [int] NULL,
+	[Academic_year] [int] NULL,
+	[hiddenQuantity] [int] NULL,
+ CONSTRAINT [PK_tblPurchaseMaster_1] PRIMARY KEY CLUSTERED 
+(
+	[ID] ASC
+)WITH (PAD_INDEX  = OFF, STATISTICS_NORECOMPUTE  = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS  = ON, ALLOW_PAGE_LOCKS  = ON) ON [PRIMARY]
+) ON [PRIMARY]
+
+GO
+
+
+
+
+
+
+
+
+USE [Tulip1405]
+GO
+
+/****** Object:  Table [dbo].[tblVenderMaster]    Script Date: 05/31/2016 09:59:29 ******/
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE TABLE [dbo].[tblVenderMaster](
+	[ID] [int] IDENTITY(1,1) NOT NULL,
+	[Vender_Name] [nvarchar](200) NULL,
+	[Date] [datetime] NULL,
+	[Address] [nvarchar](200) NULL,
+	[Contact] [bigint] NULL,
+	[Academic_year] [int] NULL,
+	[Email] [nvarchar](50) NULL,
+	[Purpose] [nvarchar](200) NULL,
+	[Created_by] [int] NULL,
+	[Modified_by] [int] NULL,
+	[Modified_on] [nchar](10) NULL,
+ CONSTRAINT [PK_tblVenderMaster] PRIMARY KEY CLUSTERED 
+(
+	[ID] ASC
+)WITH (PAD_INDEX  = OFF, STATISTICS_NORECOMPUTE  = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS  = ON, ALLOW_PAGE_LOCKS  = ON) ON [PRIMARY]
+) ON [PRIMARY]
+
+GO
+
+
+
+
+
+
+
+
+USE [Tulip1405]
+GO
+
+/****** Object:  Table [dbo].[tblVenderMaster]    Script Date: 05/31/2016 09:59:29 ******/
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE TABLE [dbo].[tblVenderMaster](
+	[ID] [int] IDENTITY(1,1) NOT NULL,
+	[Vender_Name] [nvarchar](200) NULL,
+	[Date] [datetime] NULL,
+	[Address] [nvarchar](200) NULL,
+	[Contact] [bigint] NULL,
+	[Academic_year] [int] NULL,
+	[Email] [nvarchar](50) NULL,
+	[Purpose] [nvarchar](200) NULL,
+	[Created_by] [int] NULL,
+	[Modified_by] [int] NULL,
+	[Modified_on] [nchar](10) NULL,
+ CONSTRAINT [PK_tblVenderMaster] PRIMARY KEY CLUSTERED 
+(
+	[ID] ASC
+)WITH (PAD_INDEX  = OFF, STATISTICS_NORECOMPUTE  = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS  = ON, ALLOW_PAGE_LOCKS  = ON) ON [PRIMARY]
+) ON [PRIMARY]
+
+GO
+
+
+
+

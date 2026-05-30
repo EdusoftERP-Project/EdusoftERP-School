@@ -1,0 +1,3 @@
+<li id="603"><a href="../GoodsManagement/computerPartsGrid.aspx" style="color:Green;">Goods Parts/Item <br /> Entry & Report</a></li>
+              
+ <li id="604"><a href="../GoodsManagement/copmuterpartsretraval.aspx" style="color:green;">Goods retraval</a> </li>

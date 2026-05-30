@@ -1,0 +1,131 @@
+CREATE Proc [dbo].[Getpartsmanagement]             
+as            
+begin            
+  select goods_ID as id ,(goods_Name) as name from tblgoodsManagementMaster where STS=0        
+           
+end 
+CREATE  PROCEDURE [dbo].[GetShopnamedata]                 
+AS                
+BEGIN                
+  SELECT shopId AS id, shopname AS name       
+   FROM bill_master       
+  WHERE STS = 0      
+  GROUP BY shopId, shopname       
+END
+CREATE Proc [dbo].[Editcomputerpartsdata]               
+@ID int              
+as                
+begin                
+  select Parts_ID, ShopId, Shop_Name,Model_Name, Serial_No, Warranty_Priods, Quantity,convert(varchar,Purchase_Date,103)Purchase_Date, Purchase_Date, convert(varchar,Last_warranty_Date,103)Last_warranty_Date,  
+   BillNo, Rate, Total_Amount,parts  from tblcomputerparts where Parts_ID=@ID              
+end 
+CREATE Proc [dbo].[showBillNo]           
+as                      
+begin                      
+ select id,shopname as name,BillNO,CONVERT(varchar,startdate,103)startdate, Acadamic_Year from Bill_master where STS=0 order by id desc                      
+end
+
+
+CREATE PROCEDURE [dbo].[sp_computerpartsinsertupdate]    
+    @Parts_name NVARCHAR(MAX),    
+    @ShopId INT,    
+    @Shop_Name NVARCHAR(MAX),    
+    @Model_Name NVARCHAR(MAX),    
+    @Serial_No NVARCHAR(MAX),    
+    @Warranty_Periods INT,    
+    @Quantity INT,    
+    @Purchase_Date VARCHAR(10),     
+    @Last_waranty_Day VARCHAR(10),     
+    @BillNo NVARCHAR(MAX),    
+    @Rate INT,    
+    @Total_Amount INT,    
+    @created_by INT,    
+    @parts NVARCHAR(MAX)    
+AS    
+BEGIN    
+    DECLARE @PurchaseDate DATETIME;    
+    DECLARE @LastWarrantyDate DATETIME;    
+        
+    SET @PurchaseDate = CONVERT(DATETIME, @Purchase_Date, 103);     
+    SET @LastWarrantyDate = CONVERT(DATETIME, @Last_waranty_Day, 103);     
+    print @PurchaseDate;  
+    --print @PurchaseDate;print @LastWarrantyDate;  
+    IF EXISTS (    
+    SELECT 1    
+   FROM tblcomputerparts    
+   WHERE ShopId = @ShopId AND BillNo = @BillNo    
+)    
+BEGIN    
+  Update the record    
+    UPDATE tblcomputerparts    
+    SET Parts_name = @Parts_name,    
+      Shop_Name = @Shop_Name,    
+         Model_Name = @Model_Name,    
+        Serial_No = @Serial_No,    
+        Warranty_Priods = @Warranty_Periods,    
+            Quantity = @Quantity,    
+          Purchase_Date = @PurchaseDate,    
+         Last_warranty_Date = @LastWarrantyDate,    
+         Rate = @Rate,    
+        Total_Amount = @Total_Amount,    
+           Created_By = @created_by,    
+            Modified_On = GETDATE(),    
+            Modified_By = @created_by,    
+            parts = @parts    
+        WHERE ShopId = @ShopId AND BillNo = @BillNo;    
+    
+        SELECT 'Record updated successfully' AS Msg;    
+    END    
+    ELSE    
+    BEGIN    
+    
+        INSERT INTO tblcomputerparts (Parts_name, ShopId, Shop_Name, Model_Name, Serial_No, Warranty_Priods, Quantity, Purchase_Date, Last_warranty_Date, BillNo, Rate, Total_Amount, Created_On, Created_By, parts)    
+        VALUES (@Parts_name, @ShopId, @Shop_Name, @Model_Name, @Serial_No, @Warranty_Periods, @Quantity, @PurchaseDate, @LastWarrantyDate, @BillNo, @Rate, @Total_Amount, GETDATE(), @created_by, @parts);    
+    
+        SELECT 'Record inserted' AS Msg;    
+    END    
+END  
+
+
+CREATE  proc [dbo].[showcomputerpart]  
+as                  
+begin  
+             
+   select Parts_ID as TID,Parts_Name,Shop_Name,Model_Name,Parts ,Serial_No,Warranty_Priods,convert(varchar,Purchase_Date,103)Purchase_Date,convert(varchar,Last_Warranty_Date,103)Last_Warranty_Date,Warranty_Priods            
+   from tblcomputerparts where STS=0       
+ order by   TID desc                   
+end 
+
+
+USE [demoschool]
+GO
+/****** Object:  Table [dbo].[tblcomputerparts]    Script Date: 08/12/2024 16:39:02 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[tblcomputerparts](
+	[Parts_ID] [int] IDENTITY(1,1) NOT NULL,
+	[Parts_Name] [nvarchar](max) NULL,
+	[ShopId] [int] NULL,
+	[Shop_Name] [nvarchar](max) NULL,
+	[Model_Name] [nvarchar](max) NULL,
+	[Serial_No] [nvarchar](max) NULL,
+	[Warranty_Priods] [int] NULL,
+	[Quantity] [int] NULL,
+	[Purchase_Date] [datetime] NULL,
+	[Last_Warranty_Date] [datetime] NULL,
+	[BillNO] [nvarchar](max) NULL,
+	[Rate] [decimal](18, 2) NULL,
+	[Total_Amount] [decimal](18, 2) NULL,
+	[Created_On] [datetime] NOT NULL,
+	[Created_By] [int] NOT NULL,
+	[Modified_On] [datetime] NULL,
+	[Modified_By] [int] NULL,
+	[Parts] [nvarchar](max) NULL,
+	[STS] [bit] NULL
+) ON [PRIMARY]
+GO
+/****** Object:  Default [DF__tblcomputer__STS__60B24907]    Script Date: 08/12/2024 16:39:02 ******/
+ALTER TABLE [dbo].[tblcomputerparts] ADD  DEFAULT ((0)) FOR [STS]
+GO

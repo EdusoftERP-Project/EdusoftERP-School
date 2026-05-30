@@ -1,0 +1,358 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Web;
+using System.Web.UI;
+using System.Web.UI.WebControls;
+using System.Data;
+using System.Web.Services;
+
+public partial class Master_StudentClassTransfer : System.Web.UI.Page
+{
+    protected void Page_Load(object sender, EventArgs e)
+    {
+
+    }
+
+    [WebMethod]
+    public static List<BusinessEntities> GetStudentDetails(string BatchCode, string ClassID, int IsUpdate, string Division)
+    {
+        List<BusinessEntities> ilist = new List<BusinessEntities>();
+        OperationClass opration = new OperationClass();
+        DataView dvstudentwise = new DataView();
+        DataTable dtadmin = new DataTable();
+        string sql = "";
+        try
+        {
+            string NextAcadmic = opration.ExecuteScalar4Command(string.Format(@"select top 1 * from tblcompanymaster 
+where CompanyCode > {0}", Convert.ToInt32(HttpContext.Current.Session["year"])));
+
+            if (Convert.ToInt32(IsUpdate) == 1)
+
+                //                sql = string.Format(@"select distinct StudentCode ,UPPER(Surname+' '+name+' '+Father_Name) Name,a.roll_number,
+                //marks=(select sum(convert(int,replace(Marks,'NA',' '))) from tblstudentMarksDetails f where Semester in(2,4) and Acadmic_year={1} and f.StudentCode=b.StudentCode and convert(varchar,f.StudentCode)=a.Applicant_type),
+                //Outof=(select sum(convert(int,replace(MaxMarks,'NA',' '))) from tblcoursemaster d where Semester in(2,4) and Acadmic_year={1} and class_name='{0}' ),
+                //a.Class_name,Roman_Keyword+' '+a.division 'Std',GR_Number,a.Batch_Code,Form_Number
+                //from tbladmissionfeemaster a,tblstudentMarksDetails b,tblclassmaster c
+                //where a.Acadmic_Year={1} and a.Applicant_type=convert(varchar,b.StudentCode) and b.class_id=a.Class_name and a.Acadmic_Year=b.Acadmic_year and a.Acadmic_Year=c.Acadmic_year and 
+                //a.Class_name=c.Class_Name and c.Class_Name=b.Class_Id and a.Class_name='{0}'  and Applicant_type not in(
+                //select distinct Applicant_type from tbladmissionfeemaster where Acadmic_year={3}) and ISNULL(IsCancelled,0)=0 and a.Batch_Code='{2}' order by marks desc",
+
+                //                                             ClassID, Convert.ToInt32(HttpContext.Current.Session["Year"]), BatchCode, NextAcadmic);
+
+                sql = string.Format(@"select distinct Applicant_type ,UPPER(Surname+' '+name+' '+Father_Name) Name,a.roll_number,
+
+a.Class_name,Roman_Keyword+' '+a.division 'Std',GR_Number,a.Batch_Code,Form_Number
+from tbladmissionfeemaster a,tblclassmaster c
+where a.Acadmic_Year={1} and  a.Acadmic_Year=c.Acadmic_year and 
+a.Class_name=c.Class_Name and a.Class_name='{0}'  and Applicant_type not in(
+select distinct Applicant_type from tbladmissionfeemaster where Acadmic_year={3}) and ISNULL(IsCancelled,0)=0 and a.Batch_Code='{2}' and a.Division='{4}'
+order by a.roll_number",
+
+                                                       ClassID, Convert.ToInt32(HttpContext.Current.Session["Year"]), BatchCode, NextAcadmic,Division);
+
+
+            //Please don't change order by class
+
+            DataTable dt = opration.GetTable4Command(sql);
+
+            DataTable dtSuject = opration.GetTable4Command(string.Format(@"select distinct a.subjectCode 
+from tblcoursemaster a,tblstudentMarksDetails b
+where a.acadmic_year={1} and a.acadmic_year=b.Acadmic_year and class_name='{0}' and a.Semester in(2,4) and a.Semester=b.Semester
+and a.class_name=b.Class_Id", ClassID, Convert.ToInt32(HttpContext.Current.Session["Year"])));
+
+            if (dt.Rows.Count > 0)
+            {
+                dtadmin.Columns.AddRange(new DataColumn[]{
+                 new DataColumn("Sr No"),       new DataColumn("Student Code"),     new DataColumn("Name"),
+                 new DataColumn("Roll No"),     new DataColumn("Class"), 
+                 new DataColumn("Gr No"),       new DataColumn("Form No"), 
+        });
+
+                DataView dtfilter = new DataView(dt);
+                int counts = 0;
+                //DataTable dtf = dtfilter.ToTable(true, "StudentCode", "Name", "Form_Number");
+                DataTable dtf = dtfilter.ToTable(true, "Applicant_type", "Name", "Form_Number");
+                Int32 Pass = 0, Fail = 0; double Marks = 0;
+                foreach (DataRow rows in dt.Rows)
+                {
+                    dvstudentwise = new DataView(dt, " Applicant_type='" + Convert.ToString(rows["Applicant_type"]) + "' and Batch_Code='" + BatchCode + "' and Class_name='" + ClassID + "' ", "roll_number", DataViewRowState.OriginalRows);
+                    DataRow row = dtadmin.NewRow();
+                    foreach (DataRow rr in dvstudentwise.ToTable().Rows)
+                    {
+                        //                        if (dtSuject.Rows.Count > 0)
+                        //                        {
+                        //                            foreach (DataRow rowsa in dtSuject.Rows)
+                        //                            {
+                        ////                                string sqlminmax1 = opration.ExecuteScalar4Command(string.Format(@"select ISNULL(SUM(convert(int,replace(maxmarks,'NA',''))),0) 
+                        ////                                                    from tblcoursemaster where class_name='{1}' and Semester in(2,4) and subjectCode={2} and acadmic_year={0}",
+                        ////                                Convert.ToInt32(HttpContext.Current.Session["year"]), ClassID, rowsa["subjectCode"]));
+
+                        //                                string sqlminmax = string.Format(@"select ISNULL(SUM(convert(int,replace(maxmarks,'NA',''))),0) 
+                        //                                                    from tblcoursemaster where class_name='{1}' and Semester in(2,4) and subjectCode={2} and acadmic_year={0}",
+                        //                               Convert.ToInt32(HttpContext.Current.Session["year"]), ClassID, rowsa["subjectCode"]);
+                        //                                string sqlminmax1 = opration.ExecuteScalar4Command(sqlminmax);
+
+
+                        //                                string sqlminmax2 = opration.ExecuteScalar4Command(string.Format(@"select ISNULL(SUM(convert(int,replace(Marks,'NA',''))),0) 
+                        //                                                    from tblstudentMarksDetails where Class_Id='{1}' and Semester in(2,4) and subjectCode={2} and acadmic_year={0} and StudentCode=1",
+                        //                                Convert.ToInt32(HttpContext.Current.Session["year"]), ClassID, rowsa["subjectCode"], Convert.ToString(rows["StudentCode"])));
+
+                        //                                Marks = ((Convert.ToDouble(sqlminmax2) / Convert.ToDouble(sqlminmax1)) * 100);
+
+                        //                                if (Marks < 35)
+                        //                                {
+                        //                                    Fail = 1;
+                        //                                    break;
+                        //                                }
+                        //                            }
+                        //                        }
+                        //if (Fail == 0)
+                        //{
+                        row[0] = ++counts; row[1] = rr["Applicant_type"]; row[2] = rr["Name"];
+                        row[3] = rr["roll_number"]; row[4] = rr["Std"]; row[5] = rr["GR_Number"];
+                        row[6] = rr["Form_Number"];
+                        dtadmin.Rows.Add(row);
+                        //}
+                    }
+                }
+
+
+                if (dtadmin.Rows.Count > 0)
+                {
+                    foreach (DataRow row in dtadmin.Rows)
+                    {
+                        BusinessEntities bussiness = new BusinessEntities();
+
+                        bussiness.StudentCode = Convert.ToString(row["Student Code"]);
+                        bussiness.Name = Convert.ToString(row["Name"]);
+                        bussiness.RollNumber = Convert.ToInt32(row["Roll No"]);
+                        bussiness.strClass = Convert.ToString(row["Class"]);
+                        bussiness.GRNumber = Convert.ToString(row["Gr No"]);
+                        bussiness.FormNumber = Convert.ToString(row["Form No"]);
+
+                        ilist.Add(bussiness);
+                    }
+                }
+            }
+        }
+
+
+        catch (Exception)
+        {
+        }
+        return ilist;
+    }
+
+
+    [WebMethod]
+    public static string InsertStudentTransferDetails(string Code, string Form, string ClassID, string Divisions)
+    {
+        string returnStr = "a", FormNo = "0", ReceiptNo = "0", RollNo = "0", newBatch="", Batch = "", standard = "", SqlStatmnt = "", Std = "", Division = "", MaxStudent = "", HiddenMaxStudent = "0";
+        OperationClass opera = new OperationClass();
+        try
+        {
+            /* Next Acadmic year in which student will be transfer */
+            string NextAcadmic = opera.ExecuteScalar4Command(string.Format(@"select top 1 * from tblcompanymaster 
+where CompanyCode > {0}", Convert.ToInt32(HttpContext.Current.Session["year"])));
+
+           // string Code1 = opera.ExecuteScalar4Command(string.Format(@"select applicant_type from tbladmissionfeemaster where acadmic_year={0} and applicant_type='{1}'",Convert.ToInt32(HttpContext.Current.Session["Year"]),Code));
+            string data1 = Code.Replace(" ", ",");
+            /* Student Code split here */
+            string[] splits = data1.Split(',');
+
+            /* Roman keyword which is used in class master using this find out the next standard*/
+            string[] Class = { "PG", "NR", "JR", "SR", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X" };
+
+            /* select roman keyword of current selected standard */
+            //if (ClassID.ToUpper() == "FORTH")
+            //{
+            //    ClassID = "FOURTH";
+            //}
+            standard = opera.ExecuteScalar4Command(string.Format(@"Select distinct roman_keyword from tblclassmaster where acadmic_year={0} and class_name='{1}'",
+              NextAcadmic, ClassID));
+
+            /* Find index in CLASS */
+            var result = Array.IndexOf(Class, standard);
+
+            /* Get Batch of next acadmic year to transfer student */
+            if (result <= 3)
+                Batch = opera.ExecuteScalar4Command(string.Format(@"select distinct BatchCode from tblclassmaster where BatchCode like 'pre%' and BatchCode not like 'pri' and Acadmic_year={0}", NextAcadmic));
+            else if (result >= 4 && result <= 7)
+                Batch = opera.ExecuteScalar4Command(string.Format(@"select distinct BatchCode from tblclassmaster where BatchCode like 'pri%' and BatchCode not like 'pre' and Acadmic_year={0}", NextAcadmic));
+            else if (result >= 8)
+                Batch = opera.ExecuteScalar4Command(string.Format(@"select distinct BatchCode from tblclassmaster where BatchCode like 'sec%' and Acadmic_year={0}", NextAcadmic));
+            /* End of Batch */
+            /*Batch*/
+
+            newBatch = opera.ExecuteScalar4Command(string.Format(@"Select distinct BatchCode from tblclassmaster where acadmic_year={0} and Roman_Keyword='{1}'",
+             NextAcadmic, (Class[result + 1])));
+             
+           /* */
+
+            /* Get Standard of next acadmic year to transfer student */
+            Std = opera.ExecuteScalar4Command(string.Format(@"Select distinct class_name from tblclassmaster where acadmic_year={0} and Roman_Keyword='{1}'",
+              NextAcadmic, (Class[result + 1])));
+            /* End of Standard*/
+
+            /* Get all division from next year of particular standard */
+            DataTable dtDivision = opera.GetTable4Command(string.Format(@"select distinct division from tblclassmaster where Class_Name='{1}' and Acadmic_year={0}", NextAcadmic, Std));
+
+            foreach (string dw in splits)
+            {
+             for (int u = 0; u < dtDivision.Rows.Count ; u++)
+               //for (int u = 0; u < dtDivision.Rows.Count; u++)
+                {
+                    /* Check maximum number of student in particular standard and division */
+
+                    string P = string.Format(@"if((select count(*) 
+from tbladmissionfeemaster where batch_code='{0}' and class_name='{2}'  and division='{3}' and Acadmic_Year={1}  and 
+isnull(IsCancelled,0)=0) 
+>=(select distinct isnull(hiddenmaxstudent,0) from tblclassmaster where batchcode='{0}' and division='{3}' and class_name='{2}'  and Acadmic_Year={1} )) begin 	
+select 1 end else begin select 0 end", newBatch,
+    NextAcadmic, Std, dtDivision.Rows[u]["division"]);
+                    MaxStudent = opera.ExecuteScalar4Command(P);
+
+                    /* If maxstudent value is 0 or "" then it will break otherwise it increment the value of s by 1 and check in next division */
+                    if (MaxStudent == "0" || MaxStudent == "")
+                    {
+                        Division = Convert.ToString(dtDivision.Rows[u]["division"]);
+                        HiddenMaxStudent = opera.ExecuteScalar4Command(string.Format(@"select ISNULL(MaxStudentPerClas,0) from tblclassmaster where Acadmic_year={0} and Class_Name='{1}' and division='{2}'",
+                            NextAcadmic, Std, Division));
+                        break;
+                    }
+                }
+             ReceiptNo = opera.ExecuteScalar4Command(string.Format(@"select distinct isnull(max(Receipt_No),0)+1  from tbladmissionfeemaster where Acadmic_Year={0}  ", NextAcadmic));
+             RollNo = opera.ExecuteScalar4Command(string.Format(@"select distinct isnull(max(Roll_Number),0)+1  from tbladmissionfeemaster where Acadmic_Year={0} and batch_code='{1}'and Division='{2}' and class_name='{3}'", NextAcadmic, newBatch, Divisions,Std));
+                FormNo = opera.ExecuteScalar4Command(string.Format(@"select distinct isnull(max(Form_Number),0)+1 from tbladmissionfeemaster where Acadmic_Year={0}", NextAcadmic));
+
+                SqlStatmnt = string.Format(@"if not exists(select * from tbladmissionfeemaster where Acadmic_Year={1}  and 
+isnull(iscancelled,0)=0 and applicant_type='{3}') 
+begin
+INSERT INTO tbladmissionfeemaster
+(Receipt_No,Acadmic_Year,Roll_Number ,Applicant_type ,Surname ,Name,Father_Name,Batch_Code ,
+Class_name,Division,GR_Number,Form_Number,Box_File_No,Total_Fee,Discount_Fee,Net_Fee ,
+Fee_Paid,Balance_fee,Cheque_DD_No,Cheque_date,Due_Date ,Bank_Name,Branch,Created_On ,
+Created_By,Modified_On,Modified_By,Ispending,imagepath,image,IsIssueCard,IsTransfer,
+IsCancelled,refund_voucher_No,Refund_amount,Admission_Date,Addmission_Fee,formfee,Tuition_Fees,Term_Fee_I ,
+Term_Fee_II,SchoolActivities,Sportsfee,Bookfee,ITLabfee,Other_Fee,No_Month_Fees,Schoolfund ,
+Book_fee,Book_type,noofbookset,uniform_fee ,noofuniformset,uniform_type,Admission_type,Ispassed,
+IsRenewed,IsUpdated,Isdiscount,Discount_Month,Discount_type,size,ITLabfee1,month_fee ,
+MaterialCharge,IDCard,TrustDiscount,penalty_amount,noofcomputermonth,Isbounced,Exam)
+VALUES
+({0},{1},{2},'{3}','','','','{4}','{5}','{6}','','{7}',0,0,0,0,
+0,0,'','','','','',GetDate(),{8},null,null,1,'','',0,0,
+0,'0',0,GetDate(),0,0,0,0,0,0,0,0,0,0,1,0,0,'0',1,0,'0','0','RENEW',1,
+1,0,0,0,0,'0',0,0,0,0,0,0,1,0,0)
+select 100 end else begin select -2 end", ReceiptNo, NextAcadmic, RollNo, dw, newBatch, Std, Divisions, FormNo, Convert.ToInt32(HttpContext.Current.Session["UserID"]), Convert.ToInt32(HttpContext.Current.Session["year"]));
+
+                returnStr = opera.ExecuteScalar4Command(SqlStatmnt);
+
+                //                opera.ExecuteScalar4Command(string.Format(@"UPDATE t1
+                //SET t1.Name = t2.Name, t1.Surname = t2.Surname, t1.Father_Name = t2.Father_Name,t1.GR_Number = t2.GR_Number,t1.imagepath = t2.imagepath,
+                //t1.Addmission_Fee=t3.Admission_Fee,t1.formfee=t3.formfee,t1.Tuition_Fees=t3.Tution_Fee,
+                //t1.Term_Fee_I=t3.Term_FeeI,
+                //t1.SchoolActivities=t3.SchoolActivities,t1.Sportsfee=t3.Sportsfee,t1.ITLabfee=t3.ITLabfee,t1.Other_Fee=t3.Other_Fee,
+                //t1.Schoolfund=t3.Schoolfund,t1.month_fee=t3.month_fee,t1.MaterialCharge=t3.MaterialCharge,t1.IDCard=t3.IDCard
+                //FROM tbladmissionfeemaster t1
+                //INNER JOIN
+                //tbladmissionfeemaster t2
+                //ON t1.Applicant_type = t2.Applicant_type 
+                //INNER JOIN
+                //tblbatchmaster t3
+                //ON t3.Acadmic_Year=t1.Acadmic_Year and t1.Class_name=t3.Batch_for 
+                //where t1.Class_name=t2.Class_name and t1.Class_name=t3.Batch_for and t2.Acadmic_Year=t1.Acadmic_Year and t1.Acadmic_Year=t3.Acadmic_Year 
+                //and  t1.Acadmic_Year={0} and t2.Applicant_type='{1}'", NextAcadmic, dw));
+                //            }
+                if (returnStr == "100")
+                {
+                    opera.ExecuteScalar4Command(string.Format(@"update tblclassmaster set MaxStudentPerClas=ISNULL(MaxStudentPerClas,0)-1 where Acadmic_year={0} and Class_Name='{1}' and division='{2}'",
+                   NextAcadmic, Std, Division));
+
+                    if (Std == "VI" || Std =="VII" || Std =="VIII" || Std =="IX" || Std =="X" || Std =="IV" || Std =="II" || Std =="III" ||Std.ToUpper() =="JR" || Std.ToUpper() =="SR" || Std.ToUpper() =="SENIOR" || Std.ToUpper() =="JUNIOR" )
+                    {
+
+                        /* Update fees of student in tbladmissionfeemaster */
+                        opera.ExecuteScalar4Command(string.Format(@"UPDATE t1
+SET t1.Name = t2.Name, t1.Surname = t2.Surname, t1.Father_Name = t2.Father_Name,t1.GR_Number = t2.GR_Number,t1.imagepath = t2.imagepath,t1.Form_Number=t2.Form_Number,
+t1.Tuition_Fees=t3.Tution_Fee,t1.Term_Fee_I=t3.Term_FeeI,t1.SchoolActivities=t3.SchoolActivities,t1.Sportsfee=t3.Sportsfee,t1.ITLabfee=t3.ITLabfee,
+t1.Other_Fee=t3.Other_Fee,t1.month_fee=t3.month_fee,t1.MaterialCharge=t3.MaterialCharge,t1.IDCard=t3.IDCard,
+t1.Total_Fee=t3.Total_Fee-(isnull(t3.Admission_Fee,0)+isnull(t3.formfee,0)+	isnull(t3.Schoolfund,0)+ISNULL(t3.SecurityDeposit,0)), Net_Fee=(isnull(t3.Tution_Fee,0)+isnull(t3.Term_FeeI,0) +
+							isnull(t3.SchoolActivities,0)+isnull(t3.Sportsfee,0)+isnull(t3.ITLabfee,0)+isnull(t3.Other_Fee,0)  +
+						isnull(t3.month_fee,0)+isnull(t3.MaterialCharge,0) +isnull(t3.IDCard,0) )
+FROM tbladmissionfeemaster t1
+INNER JOIN
+tbladmissionfeemaster t2
+ON t1.Applicant_type = t2.Applicant_type 
+INNER JOIN
+tblbatchmaster t3
+ON t3.Acadmic_Year=t1.Acadmic_Year and t1.Class_name=t3.Batch_for 
+where  t1.Class_name=t3.Batch_for and  t1.Acadmic_Year=t3.Acadmic_Year and t1.Acadmic_Year={0} and t2.Applicant_type='{1}' and t2.acadmic_year={2}", NextAcadmic, dw,Convert.ToInt32(HttpContext.Current.Session["Year"])));
+
+                    }
+                    else {
+
+                        opera.ExecuteScalar4Command(string.Format(@"UPDATE t1
+SET t1.Name = t2.Name, t1.Surname = t2.Surname, t1.Father_Name = t2.Father_Name,t1.GR_Number = t2.GR_Number,t1.imagepath = t2.imagepath,t1.Addmission_Fee=t3.Admission_Fee,t1.Form_Number=t2.Form_Number,
+t1.formfee=t3.formfee,t1.Tuition_Fees=t3.Tution_Fee,t1.Term_Fee_I=t3.Term_FeeI,t1.SchoolActivities=t3.SchoolActivities,t1.Sportsfee=t3.Sportsfee,t1.ITLabfee=t3.ITLabfee,
+t1.Other_Fee=t3.Other_Fee,t1.Schoolfund=t3.Schoolfund,t1.month_fee=t3.month_fee,t1.MaterialCharge=t3.MaterialCharge,t1.IDCard=t3.IDCard,
+t1.Total_Fee=t3.Total_Fee-(isnull(t3.Schoolfund,0)+ISNULL(t3.SecurityDeposit,0)), Net_Fee=(isnull(t3.Admission_Fee,0)+isnull(t3.formfee,0)+isnull(t3.Tution_Fee,0)+isnull(t3.Term_FeeI,0) +
+							isnull(t3.SchoolActivities,0)+isnull(t3.Sportsfee,0)+isnull(t3.ITLabfee,0)+isnull(t3.Other_Fee,0)  +
+							isnull(t3.month_fee,0)+isnull(t3.MaterialCharge,0) +isnull(t3.IDCard,0) )
+FROM tbladmissionfeemaster t1
+INNER JOIN
+tbladmissionfeemaster t2
+ON t1.Applicant_type = t2.Applicant_type 
+INNER JOIN
+tblbatchmaster t3
+ON t3.Acadmic_Year=t1.Acadmic_Year and t1.Class_name=t3.Batch_for 
+where  t1.Class_name=t3.Batch_for and  t1.Acadmic_Year=t3.Acadmic_Year and t1.Acadmic_Year={0} and t2.Applicant_type='{1}'and t2.acadmic_year={2}", NextAcadmic, dw,Convert.ToInt32(HttpContext.Current.Session["Year"])));
+
+                    
+                    
+                    
+                    
+                    
+                    
+                    }
+                    DataTable dtDetails = opera.GetTable4Command(string.Format(@"select distinct Applicant_type,Receipt_No,Roll_Number,a.Division,Roman_Keyword+'/'+a.Division 'Std',upper(LTRIM(RTRIM(Surname))) 
++' '+upper(LTRIM(RTRIM(Name)))+' '+upper(LTRIM(RTRIM(Father_Name))) 'Name',Total_Fee ,Net_Fee,Fee_Paid  from tbladmissionfeemaster a, tblclassmaster b 
+where a.Acadmic_Year={0} and a.Class_name='{1}' and a.Acadmic_Year=b.Acadmic_year and a.Class_name=b.Class_Name
+order by Roll_Number,a.Division", NextAcadmic, Std));
+
+                    HttpContext.Current.Session["dt"] = dtDetails;
+
+
+                }
+
+
+
+
+            }
+
+        }
+        catch (Exception ex)
+        { }
+        return returnStr;
+    }
+
+
+    [WebMethod]
+    public static string CreateStudentTransferListinHtml()
+    {
+        string strmsg = "Error";
+        try
+        {
+            OperationClass operation = new OperationClass();
+            DataTable dta = (DataTable)HttpContext.Current.Session["dt"];
+         operation.CreateHTMLFileStudentTransfer(dta, "StudentClassTransfer");
+        }
+        catch (Exception es)
+        {
+
+        }
+        return strmsg;
+    }
+
+
+}

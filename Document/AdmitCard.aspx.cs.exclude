@@ -1,0 +1,537 @@
+﻿using System;
+using System.Collections;
+using System.Configuration;
+using System.Data;
+using System.Linq;
+using System.Web;
+using System.Web.Security;
+using System.Web.UI;
+using System.Web.UI.HtmlControls;
+using System.Web.UI.WebControls;
+using System.Web.UI.WebControls.WebParts;
+using System.Xml.Linq;
+using System.Web.Services;
+using System.Text;
+using System.IO;
+using System.Collections.Generic;
+
+public partial class Document_AdmitCard : System.Web.UI.Page
+{
+
+    protected void Page_Load(object sender, EventArgs e)
+    {       
+        HttpCookie myCookie = Request.Cookies["myCookie"];
+
+        if (myCookie == null)
+        {
+            Response.Redirect("~/frmlogin.aspx", false);
+        }
+        else
+        {
+            string UName = myCookie["UName"].ToString();
+            string AC = myCookie["AC"].ToString();
+
+            string UI = myCookie["UI"].ToString();
+            string Name = myCookie["Name"].ToString();
+            string GroupID = myCookie["GroupID"].ToString();
+            string GroupName = myCookie["GroupName"].ToString();
+            string Year = myCookie["Year"].ToString();
+            string Sname = myCookie["Sname"].ToString();
+            string trust = myCookie["trust"].ToString();
+            string Access = myCookie["Access"].ToString();
+
+
+            //Yes userId is found. Mission accomplished.
+            HttpContext.Current.Session["UserName"] = UName;
+            HttpContext.Current.Session["acadmicyear"] = AC;
+
+            HttpContext.Current.Session["UserID"] = UI;
+            HttpContext.Current.Session["Name"] = Name;
+            HttpContext.Current.Session["GroupID"] = GroupID;
+            HttpContext.Current.Session["GroupName"] = GroupName;
+            HttpContext.Current.Session["Year"] = Year;
+            HttpContext.Current.Session["Sname"] = Sname;
+            HttpContext.Current.Session["trust"] = trust;
+            HttpContext.Current.Session["Access"] = Access;
+        }
+    }
+
+    [WebMethod]
+    public static List<BusinessEntities> GetStudentDetailsBatchwise(string BatchCode, string ClassID, string Division, int Gender, Int32 code, string Reopen, string txt1, string txt2)
+    {
+        List<BusinessEntities> ilist = new List<BusinessEntities>();
+        OperationClass opration = new OperationClass();
+        string sql = "", condition = "", condition1 = "";
+        try
+        {
+            if (BatchCode != "")
+            {
+                if (BatchCode.ToLower() != "yyy")
+                {
+                    condition = " and a.batch_code = '" + BatchCode + "'";
+                }
+            }
+            if (ClassID != "" && ClassID != "0")
+            {
+                condition += " and a.class_name=ltrim(rtrim('" + ClassID + "'))";
+            }
+            if (Division != "" && Division != "0" && Division != "null" && Division != "YYY")
+            {
+                condition += " and lower(a.division)='" + Division + "'";
+            }
+            if (Gender == 1)
+            {
+                condition1 += " and lower(d.Gender)='female'";
+            }
+            else if (Gender == 2)
+            {
+                condition1 += " and lower(d.Gender)='male'";
+            }
+            else
+            {
+                //condition += "";
+            }
+            if (Convert.ToInt32(Gender) == 1 || Convert.ToInt32(Gender) == 2)
+            {
+                sql = string.Format(@"select distinct Applicant_type,a.Batch_Code,upper(a.surname) +' '+upper(a.name)+' '+upper(a.father_name) as'name',
+a.gr_number,a.roll_number,a.Division,convert(varchar(12),a.created_on,103) date, Roman_Keyword 'class',Gender
+from  tbladmissionfeemaster a,tblclassmaster c,tblstudentmaster d 
+where a.class_name=c.class_name and a.acadmic_year={1} and isnull(iscancelled,0)=0   and 
+ a.division=c.division {0} {2} and convert(varchar,
+            d.student_code)=a.applicant_type and a.acadmic_year=c.acadmic_year 
+            order by a.roll_number", condition, Convert.ToInt32(HttpContext.Current.Session["Year"]), condition1);
+            }
+            if (Convert.ToInt32(Gender) == 3)
+            {
+                sql = string.Format(@"select distinct Applicant_type,a.Batch_Code,upper(a.surname) +' '+upper(a.name)+' '+upper(a.father_name) as'name',
+a.gr_number,a.roll_number,a.Division,convert(varchar(12),a.created_on,103) date, Roman_Keyword 'class',a.class_name,Gender
+from  tbladmissionfeemaster a,tblclassmaster c,tblstudentmaster d 
+where a.class_name=c.class_name  and isnull(iscancelled,0)=0 and  
+a.division=c.division and convert(varchar,Student_Code)=Applicant_type and a.acadmic_year={1} {0} and a.acadmic_year=c.acadmic_year 
+order by a.Batch_Code,a.class_name,a.roll_number", condition, Convert.ToInt32(HttpContext.Current.Session["year"]));
+            }
+            DataTable dt = opration.GetTable4Command(sql);
+
+            DataSet ds = new DataSet();
+            ds = new AdmitCard();
+            int cnt = 1;
+
+            if (dt.Rows.Count > 0)
+            {
+                HttpContext.Current.Session["dt"] = dt;
+                foreach (DataRow row in dt.Rows)
+                {
+                    BusinessEntities bussiness = new BusinessEntities();
+
+                    //bussiness.ID = Convert.ToInt32(row["Batch_ID"]);
+                    bussiness.BatchCode = Convert.ToString(row["Batch_Code"]);
+                    bussiness.Name = Convert.ToString(row["name"]);
+                    bussiness.strClass = Convert.ToString(row["Class"]) + '/' + Convert.ToString(row["Division"]);
+                    bussiness.Division = Convert.ToString(row["Division"]).ToUpper() == "NULL" ? "" : Convert.ToString(row["Division"]).ToUpper();
+                    bussiness.StudentCode = Convert.ToString(row["Applicant_type"]).ToUpper();
+                    bussiness.RollNumber = Convert.ToInt32(row["roll_number"]);
+                    bussiness.GRNumber = Convert.ToString(row["gr_number"]);
+                    ilist.Add(bussiness);
+
+                    DateTime date = DateTime.Now;
+                    string year = date.Year.ToString();
+
+                    string MrMrs = Convert.ToString(row["Gender"]).Trim().ToLower() == "male" ? "Mr" : "Ms";
+
+                    DataRow dr1 = ds.Tables["AdmitCard"].NewRow();
+                    dr1["Sr_No"] = cnt;
+                    dr1["Name"] = Convert.ToString(row["name"]);
+                    dr1["Std"] = Convert.ToString(row["Class"]);
+                    dr1["Div"] = Convert.ToString(row["Division"]).ToUpper() == "NULL" ? "" : Convert.ToString(row["Division"]).ToUpper()+"  .";
+                    dr1["am_to"] = Convert.ToString(txt2) + ".";
+                    //DateTime d = Reopen;
+                    
+                    
+                    string trr = "";
+                    string[] dates = Reopen.Split('/');
+                    int asd = Convert.ToInt32(dates[1]);
+                    trr= opration.MonthName(asd);
+                   
+                    dr1["year"] = year;
+                    dr1["reopen_on"] = dates[0] + " " + trr + " " + dates[2];
+                    dr1["at_am"] = Convert.ToString(txt1);
+                    dr1["to_am"] = Convert.ToString(txt2)+".";
+                    dr1["Date"] = "";
+                    dr1["MrMs"] = MrMrs + ".";
+
+                    ds.Tables["AdmitCard"].Rows.Add(dr1);
+                    cnt++;
+                }
+            }
+            DataTable dts = ds.Tables[0];
+            HttpContext.Current.Session["AdmitCards"] = dts;
+            //HttpContext.Current.Session["AdmitCards"] = ds;
+        }
+        catch (Exception)
+        {
+        }
+        return ilist;
+    }
+
+    public static string CreateWordFile_(DataTable dt)
+    {
+        string status = "";
+        OperationClass operation = new OperationClass();
+        try
+        {
+            StringBuilder strmomreport = new StringBuilder();
+            string dataLogo = "";
+            string path = HttpContext.Current.Server.MapPath("../Images/Picture3.png");
+            using (FileStream fs = new FileStream(path, FileMode.Open))
+            {
+                byte[] byt = new byte[fs.Length];
+                fs.Read(byt, 0, (int)fs.Length);
+                dataLogo = HexEncoding.ToString(byt);
+            }
+            strmomreport.Append(@"{\rtf1");
+            strmomreport.Append(@"{\fonttbl{\fswiss Arial;}}{\colortbl;\red0\green0\blue0;\red0\green0\blue255;");
+            strmomreport.Append(@"\red0\green255\blue255;\red0\green255\blue0;");
+            strmomreport.Append(@"\red255\green0\blue255;\red255\green0\blue0;");
+            strmomreport.Append(@"\red255\green255\blue0;\red255\green255\blue255;}");
+            strmomreport.Append(@"{\info{\title Sample RTF Document}{\author Microsoft Developer Support}}");
+
+            string SchoolName = operation.ExecuteScalar4Command("select upper(CompanyName) from tblcompanymaster where Isselected=1");
+            //strmomreport.Append(@"\par\fs26 \b");
+            strmomreport.Append(@"{\pict\wmetafile8\picw170\pich60\picscalex60\picscaley40\picwgoal1979\pichgoal2399\brdrs " + dataLogo + @" }\tab");
+            strmomreport.Append(@"\fs28  \b " + SchoolName.ToUpper() + @"\b0 \cf0\qj");
+            string Address = operation.ExecuteScalar4Command("select upper(address) from tblcompanymaster where Isselected=1");
+            strmomreport.Append(@"\par \fs20 \b " + Address + @"\b0 \cf0\qc");
+            strmomreport.Append(@"\par \fs20 \b _________________________________________________________________\cf0\ql");
+            strmomreport.Append(@"\par");
+            strmomreport.Append(@"\par\fs26\ul \b STUDENT LIST \b0 \ul0\cf0\qc");
+            // strmomreport.Append("");
+            strmomreport.Append(@"\par\par\fs24 Batch Code: " + Convert.ToString(dt.Rows[0]["BatchCode"]) + @"\b0 \cf0\ql\tab\tab Class :" + Convert.ToString(dt.Rows[0]["Class"]) + @"\tab\tab Division:" + Convert.ToString(dt.Rows[0]["Division"]).ToUpper());
+            strmomreport.Append("");
+            strmomreport.Append(@"\par");
+            strmomreport.Append(@"\par");
+            strmomreport.Append(@"{");
+            strmomreport.Append(@"\trowd\intbl\clvertalt\clbrdrt\brdrs\brdrw10\brdrcf17 \clbrdrl\brdrs\brdrw10\brdrcf17 \clbrdrb\brdrs\brdrw10\brdrcf17 \clbrdrr\brdrs\brdrw10\brdrcf17 \cltxlrtb\clftsWidth3\clwWidth9576\clshdrawnil");
+            strmomreport.Append(@"\cltxlrtb\clftsWidth3\clwWidth1500\clshdrawnil\trowd\trautofit1\cellx1\clvertalt\clbrdrt\brdrs\brdrw10\brdrcf17 \clbrdrl\brdrs\brdrw10\brdrcf17 \clbrdrb\brdrs\brdrw10\brdrcf17 \clbrdrr\brdrs\brdrw10\brdrcf17 \cltxlrtb\clftsWidth3\clwWidth9576\clshdrawnil");
+            strmomreport.Append(@"\cltxlrtb\clftsWidth3\clwWidth4500\clshdrawnil\trowd\cellx2\clvertalt\clbrdrt\brdrs\brdrw10\brdrcf17 \clbrdrl\brdrs\brdrw10\brdrcf17 \clbrdrb\brdrs\brdrw10\brdrcf17 \clbrdrr\brdrs\brdrw10\brdrcf17 \cltxlrtb\clftsWidth3\clwWidth9576\clshdrawnil");
+            strmomreport.Append(@"\cltxlrtb\clftsWidth3\clwWidth1500\clshdrawnil\trowd\trautofit1\cellx3\clvertalt\clbrdrt\brdrs\brdrw10\brdrcf17 \clbrdrl\brdrs\brdrw10\brdrcf17 \clbrdrb\brdrs\brdrw10\brdrcf17 \clbrdrr\brdrs\brdrw10\brdrcf17 \cltxlrtb\clftsWidth3\clwWidth9576\clshdrawnil");
+            strmomreport.Append(@"\cltxlrtb\clftsWidth3\clwWidth2000\clshdrawnil\trowd\trautofit1\cellx4\clvertalt\clbrdrt\brdrs\brdrw10\brdrcf17 \clbrdrl\brdrs\brdrw10\brdrcf17 \clbrdrb\brdrs\brdrw10\brdrcf17 \clbrdrr\brdrs\brdrw10\brdrcf17 \cltxlrtb\clftsWidth3\clwWidth9576\clshdrawnil");
+            strmomreport.Append(@"}");
+            strmomreport.Append(@"{");
+            strmomreport.Append(@"\fs26 \b \insrsid12612071 \hich\af1\dbch\af31505\loch\f1   Roll No \b0\cell\qc");
+            strmomreport.Append(@"\fs26 \b Name \b0\cell\qc");
+            strmomreport.Append(@"\fs26 \b \insrsid12612071 \hich\af1\dbch\af31505\loch\f1   GR No  \b0\cell\qc");
+            strmomreport.Append(@"\fs26 \b \insrsid12612071 \hich\af1\dbch\af31505\loch\f1   Adm. Date  \b0\cell\qc");
+            strmomreport.Append(@"}");
+
+            for (int k = 0; k < dt.Rows.Count; k++)
+            {
+                strmomreport.Append(@"{");
+                strmomreport.Append(@"\trowd\intbl\clvertalt\clbrdrt\brdrs\brdrw10\brdrcf17 \clbrdrl\brdrs\brdrw10\brdrcf17 \clbrdrb\brdrs\brdrw10\brdrcf17 \clbrdrr\brdrs\brdrw10\brdrcf17 \cltxlrtb\clftsWidth3\clwWidth9576\clshdrawnil");
+                strmomreport.Append(@"\cltxlrtb\clftsWidth3\clwWidth1500\clshdrawnil\cellx1\clvertalt\clbrdrt\brdrs\brdrw10\brdrcf17 \clbrdrl\brdrs\brdrw10\brdrcf17 \clbrdrb\brdrs\brdrw10\brdrcf17 \clbrdrr\brdrs\brdrw10\brdrcf17 \cltxlrtb\clftsWidth3\clwWidth9576\clshdrawnil");
+                strmomreport.Append(@"\cltxlrtb\clftsWidth3\clwWidth4500\clshdrawnil\cellx2\clvertalt\clbrdrt\brdrs\brdrw10\brdrcf17 \clbrdrl\brdrs\brdrw10\brdrcf17 \clbrdrb\brdrs\brdrw10\brdrcf17 \clbrdrr\brdrs\brdrw10\brdrcf17 \cltxlrtb\clftsWidth3\clwWidth9576\clshdrawnil");
+                strmomreport.Append(@"\cltxlrtb\clftsWidth3\clwWidth1500\clshdrawnil\cellx3\clvertalt\clbrdrt\brdrs\brdrw10\brdrcf17 \clbrdrl\brdrs\brdrw10\brdrcf17 \clbrdrb\brdrs\brdrw10\brdrcf17 \clbrdrr\brdrs\brdrw10\brdrcf17 \cltxlrtb\clftsWidth3\clwWidth9576\clshdrawnil");
+                strmomreport.Append(@"\cltxlrtb\clftsWidth3\clwWidth2000\clshdrawnil\cellx4\clvertalt\clbrdrt\brdrs\brdrw10\brdrcf17 \clbrdrl\brdrs\brdrw10\brdrcf17 \clbrdrb\brdrs\brdrw10\brdrcf17 \clbrdrr\brdrs\brdrw10\brdrcf17 \cltxlrtb\clftsWidth3\clwWidth9576\clshdrawnil");
+                strmomreport.Append(@"\row }");
+
+                strmomreport.Append(@"{");
+                strmomreport.Append(@"\trowd\intbl\clvertalt\clvertalt\clbrdrt\brdrs\brdrw10\brdrcf17 \clbrdrl\brdrs\brdrw10\brdrcf17 \clbrdrb\brdrs\brdrw10\brdrcf17 \clbrdrr\brdrs\brdrw10\brdrcf17 \cltxlrtb\clftsWidth3\clwWidth9576\clshdrawnil");
+                strmomreport.Append(@"\cltxlrtb\clftsWidth3\clwWidth1500\clshdrawnil\trowd\trautofit1\cellx1\clvertalt\clbrdrt\brdrs\brdrw10\brdrcf17 \clbrdrl\brdrs\brdrw10\brdrcf17 \clbrdrb\brdrs\brdrw10\brdrcf17 \clbrdrr\brdrs\brdrw10\brdrcf17 \cltxlrtb\clftsWidth3\clwWidth9576\clshdrawnil");
+                strmomreport.Append(@"\cltxlrtb\clftsWidth3\clwWidth4500\clshdrawnil\trowd\cellx2\clvertalt\clbrdrt\brdrs\brdrw10\brdrcf17 \clbrdrl\brdrs\brdrw10\brdrcf17 \clbrdrb\brdrs\brdrw10\brdrcf17 \clbrdrr\brdrs\brdrw10\brdrcf17 \cltxlrtb\clftsWidth3\clwWidth9576\clshdrawnil");
+                strmomreport.Append(@"\cltxlrtb\clftsWidth3\clwWidth1500\clshdrawnil\trowd\trautofit1\cellx3\clvertalt\clbrdrt\brdrs\brdrw10\brdrcf17 \clbrdrl\brdrs\brdrw10\brdrcf17 \clbrdrb\brdrs\brdrw10\brdrcf17 \clbrdrr\brdrs\brdrw10\brdrcf17 \cltxlrtb\clftsWidth3\clwWidth9576\clshdrawnil");
+                strmomreport.Append(@"\cltxlrtb\clftsWidth3\clwWidth2000\clshdrawnil\trowd\trautofit1\cellx4\clvertalt\clbrdrt\brdrs\brdrw10\brdrcf17 \clbrdrl\brdrs\brdrw10\brdrcf17 \clbrdrb\brdrs\brdrw10\brdrcf17 \clbrdrr\brdrs\brdrw10\brdrcf17 \cltxlrtb\clftsWidth3\clwWidth9576\clshdrawnil");
+                strmomreport.Append(@"{");
+                for (int i = 0; i < 4; i++)
+                    if (i == 0)
+                        strmomreport.Append(@"\fs26 \insrsid12612071 \hich\af1\dbch\af31505\loch\f1    " + dt.Rows[k]["roll_number"].ToString() + @" \cell\qc");
+                    else if (i == 1)
+                        strmomreport.Append(@"\fs26  " + dt.Rows[k]["Name"].ToString() + @"\cf0\ql \cell\qc");
+                    else if (i == 2)
+                        strmomreport.Append(@"\fs26  " + dt.Rows[k]["gr_number"].ToString() + @"\cf0\ql \cell\qc");
+                    else if (i == 3)
+                        strmomreport.Append(@"\fs26  " + dt.Rows[k]["Date"].ToString() + @"\cf0\ql \cell\qc");
+
+                strmomreport.Append(@"}");
+                strmomreport.Append(@"}");
+            }
+            strmomreport.Append(@"{");
+            strmomreport.Append(@"\trowd\intbl\clvertalt\clbrdrt\brdrs\brdrw10\brdrcf17 \clbrdrl\brdrs\brdrw10\brdrcf17 \clbrdrb\brdrs\brdrw10\brdrcf17 \clbrdrr\brdrs\brdrw10\brdrcf17 \cltxlrtb\clftsWidth3\clwWidth9576\clshdrawnil");
+            strmomreport.Append(@"\cltxlrtb\clftsWidth3\clwWidth1500\clshdrawnil\cellx1\clvertalt\clbrdrt\brdrs\brdrw10\brdrcf17 \clbrdrl\brdrs\brdrw10\brdrcf17 \clbrdrb\brdrs\brdrw10\brdrcf17 \clbrdrr\brdrs\brdrw10\brdrcf17 \cltxlrtb\clftsWidth3\clwWidth9576\clshdrawnil");
+            strmomreport.Append(@"\cltxlrtb\clftsWidth3\clwWidth4500\clshdrawnil\cellx2\clvertalt\clbrdrt\brdrs\brdrw10\brdrcf17 \clbrdrl\brdrs\brdrw10\brdrcf17 \clbrdrb\brdrs\brdrw10\brdrcf17 \clbrdrr\brdrs\brdrw10\brdrcf17 \cltxlrtb\clftsWidth3\clwWidth9576\clshdrawnil");
+            strmomreport.Append(@"\cltxlrtb\clftsWidth3\clwWidth1500\clshdrawnil\cellx3\clvertalt\clbrdrt\brdrs\brdrw10\brdrcf17 \clbrdrl\brdrs\brdrw10\brdrcf17 \clbrdrb\brdrs\brdrw10\brdrcf17 \clbrdrr\brdrs\brdrw10\brdrcf17 \cltxlrtb\clftsWidth3\clwWidth9576\clshdrawnil");
+            strmomreport.Append(@"\cltxlrtb\clftsWidth3\clwWidth2000\clshdrawnil\cellx4\clvertalt\clbrdrt\brdrs\brdrw10\brdrcf17 \clbrdrl\brdrs\brdrw10\brdrcf17 \clbrdrb\brdrs\brdrw10\brdrcf17 \clbrdrr\brdrs\brdrw10\brdrcf17 \cltxlrtb\clftsWidth3\clwWidth9576\clshdrawnil");
+            strmomreport.Append(@"\row }");
+            strmomreport.Append(@"}");
+
+            strmomreport.Append("}");
+
+            using (StreamWriter sw = new StreamWriter(HttpContext.Current.Server.MapPath("../reportfiles/studentlist.doc"), false))
+            {
+                sw.Write(strmomreport);
+                sw.Close();
+                strmomreport = null;
+            }
+            status = "Success";
+        }
+        catch (Exception)
+        {
+            status = "Error";
+
+        }
+        return status;
+    }
+
+    public static string CreateWordFile(DataTable dt)
+    {
+        string status = "";
+        OperationClass operation = new OperationClass();
+        try
+        {
+
+
+            StringBuilder strmomreport = new StringBuilder();
+            string dataLogo = "";
+            string path = HttpContext.Current.Server.MapPath("../Images/Picture3.png");
+            using (FileStream fs = new FileStream(path, FileMode.Open))
+            {
+                byte[] byt = new byte[fs.Length];
+                fs.Read(byt, 0, (int)fs.Length);
+                dataLogo = HexEncoding.ToString(byt);
+            }
+
+            strmomreport.Append(@"{\rtf1");
+            strmomreport.Append(@"{\fonttbl{\fswiss verdana;}}{\colortbl;\red0\green0\blue0;\red0\green0\blue255;");
+            strmomreport.Append(@"\red0\green255\blue255;\red0\green255\blue0;");
+            strmomreport.Append(@"\red255\green0\blue255;\red255\green0\blue0;");
+            strmomreport.Append(@"\red255\green255\blue0;\red255\green255\blue255;}");
+            strmomreport.Append(@"{\info{\title Sample RTF Document}{\author Microsoft Developer Support}}");
+            string SchoolName = operation.ExecuteScalar4Command("select upper(CompanyName) from tblcompanymaster where Isselected=1");
+            strmomreport.Append(@"{\pict\wmetafile8\picw170\pich60\picscalex60\picscaley40\picwgoal1979\pichgoal2329\brdrs " + dataLogo + @" }\tab");
+            strmomreport.Append(@"\fs28  \b " + SchoolName.ToUpper() + @"\b0 \cf0\qj");
+            string Address = operation.ExecuteScalar4Command("select upper(address) from tblcompanymaster where Isselected=1");
+            strmomreport.Append(@"\par \fs20 \b " + Address + @"\b0 \cf0\qc");
+            strmomreport.Append(@"\par \fs20 \b _________________________________________________________________\cf0\ql");
+
+            strmomreport.Append(@"\par");
+
+            strmomreport.Append(@"\par\fs20\ul \b STUDENT LIST \b0 \ul0\cf0\qc");
+            strmomreport.Append(@"\par\par\fs20 Batch Code: " + Convert.ToString(dt.Rows[0]["BatchCode"]) + @"\b0 \tab\tab Class: " + Convert.ToString(dt.Rows[0]["Class"]) + @"\tab\tab Division: " + Convert.ToString(dt.Rows[0]["Division"]).ToUpper() + @" \cf0\ql");
+
+            strmomreport.Append("");
+            strmomreport.Append(@"\par");
+            strmomreport.Append(@"\par");
+
+
+            strmomreport.Append(@"{");
+
+            strmomreport.Append(@"\trowd\intbl\clvertalt\clbrdrt\brdrs\brdrw10\brdrcf17 \clbrdrl\brdrs\brdrw10\brdrcf17 \clbrdrb\brdrs\brdrw10\brdrcf17 \clbrdrr\brdrs\brdrw10\brdrcf17 \cltxlrtb\clftsWidth3\clwWidth9576\clshdrawnil");
+            strmomreport.Append(@"\cltxlrtb\clftsWidth3\clwWidth1500\clshdrawnil\trowd\trautofit1\cellx1\clvertalt\clbrdrt\brdrs\brdrw10\brdrcf17 \clbrdrl\brdrs\brdrw10\brdrcf17 \clbrdrb\brdrs\brdrw10\brdrcf17 \clbrdrr\brdrs\brdrw10\brdrcf17 \cltxlrtb\clftsWidth3\clwWidth9576\clshdrawnil");
+            strmomreport.Append(@"\cltxlrtb\clftsWidth3\clwWidth1500\clshdrawnil\trowd\cellx2\clvertalt\clbrdrt\brdrs\brdrw10\brdrcf17 \clbrdrl\brdrs\brdrw10\brdrcf17 \clbrdrb\brdrs\brdrw10\brdrcf17 \clbrdrr\brdrs\brdrw10\brdrcf17 \cltxlrtb\clftsWidth3\clwWidth9576\clshdrawnil");
+            strmomreport.Append(@"\cltxlrtb\clftsWidth3\clwWidth5000\clshdrawnil\trowd\trautofit1\cellx3\clvertalt\clbrdrt\brdrs\brdrw10\brdrcf17 \clbrdrl\brdrs\brdrw10\brdrcf17 \clbrdrb\brdrs\brdrw10\brdrcf17 \clbrdrr\brdrs\brdrw10\brdrcf17 \cltxlrtb\clftsWidth3\clwWidth9576\clshdrawnil");
+            strmomreport.Append(@"\cltxlrtb\clftsWidth3\clwWidth1500\clshdrawnil\trowd\trautofit1\cellx4\clvertalt\clbrdrt\brdrs\brdrw10\brdrcf17 \clbrdrl\brdrs\brdrw10\brdrcf17 \clbrdrb\brdrs\brdrw10\brdrcf17 \clbrdrr\brdrs\brdrw10\brdrcf17 \cltxlrtb\clftsWidth3\clwWidth9576\clshdrawnil");
+            strmomreport.Append(@"}");
+            strmomreport.Append(@"{");
+            strmomreport.Append(@"\fs20 \b \insrsid12612071 \hich\af1\dbch\af31505\loch\f1  Sr\b0\cell\qc");
+            strmomreport.Append(@"\fs20 \b \insrsid12612071 \hich\af1\dbch\af31505\loch\f1  RN \b0\cell\qc");
+            strmomreport.Append(@"\fs20 \b \insrsid12612071 \hich\af1\dbch\af31505\loch\f1  Name  \b0\cell\qc");
+            strmomreport.Append(@"\fs20 \b \insrsid12612071 \hich\af1\dbch\af31505\loch\f1  GR No  \b0\cell\qc");
+
+            strmomreport.Append(@"}");
+
+            for (int k = 0; k < dt.Rows.Count; k++)
+            {
+                strmomreport.Append(@"{");
+                strmomreport.Append(@"\trowd\intbl\clvertalt\clbrdrt\brdrs\brdrw10\brdrcf17 \clbrdrl\brdrs\brdrw10\brdrcf17 \clbrdrb\brdrs\brdrw10\brdrcf17 \clbrdrr\brdrs\brdrw10\brdrcf17 \cltxlrtb\clftsWidth3\clwWidth9576\clshdrawnil");
+                strmomreport.Append(@"\cltxlrtb\clftsWidth3\clwWidth600\clshdrawnil\cellx1\clvertalt\clbrdrt\brdrs\brdrw10\brdrcf17 \clbrdrl\brdrs\brdrw10\brdrcf17 \clbrdrb\brdrs\brdrw10\brdrcf17 \clbrdrr\brdrs\brdrw10\brdrcf17 \cltxlrtb\clftsWidth3\clwWidth9576\clshdrawnil");
+                strmomreport.Append(@"\cltxlrtb\clftsWidth3\clwWidth600\clshdrawnil\cellx2\clvertalt\clbrdrt\brdrs\brdrw10\brdrcf17 \clbrdrl\brdrs\brdrw10\brdrcf17 \clbrdrb\brdrs\brdrw10\brdrcf17 \clbrdrr\brdrs\brdrw10\brdrcf17 \cltxlrtb\clftsWidth3\clwWidth9576\clshdrawnil");
+                strmomreport.Append(@"\cltxlrtb\clftsWidth3\clwWidth5000\clshdrawnil\cellx3\clvertalt\clbrdrt\brdrs\brdrw10\brdrcf17 \clbrdrl\brdrs\brdrw10\brdrcf17 \clbrdrb\brdrs\brdrw10\brdrcf17 \clbrdrr\brdrs\brdrw10\brdrcf17 \cltxlrtb\clftsWidth3\clwWidth9576\clshdrawnil");
+                strmomreport.Append(@"\cltxlrtb\clftsWidth3\clwWidth700\clshdrawnil\cellx4\clvertalt\clbrdrt\brdrs\brdrw10\brdrcf17 \clbrdrl\brdrs\brdrw10\brdrcf17 \clbrdrb\brdrs\brdrw10\brdrcf17 \clbrdrr\brdrs\brdrw10\brdrcf17 \cltxlrtb\clftsWidth3\clwWidth9576\clshdrawnil");
+                strmomreport.Append(@"\row }");
+
+                strmomreport.Append(@"{");
+                strmomreport.Append(@"\trowd\intbl\clvertalt\clvertalt\clbrdrt\brdrs\brdrw10\brdrcf17 \clbrdrl\brdrs\brdrw10\brdrcf17 \clbrdrb\brdrs\brdrw10\brdrcf17 \clbrdrr\brdrs\brdrw10\brdrcf17 \cltxlrtb\clftsWidth3\clwWidth9576\clshdrawnil");
+                strmomreport.Append(@"\cltxlrtb\clftsWidth3\clwWidth600\clshdrawnil\trowd\trautofit1\cellx1\clvertalt\clbrdrt\brdrs\brdrw10\brdrcf17 \clbrdrl\brdrs\brdrw10\brdrcf17 \clbrdrb\brdrs\brdrw10\brdrcf17 \clbrdrr\brdrs\brdrw10\brdrcf17 \cltxlrtb\clftsWidth3\clwWidth9576\clshdrawnil");
+                strmomreport.Append(@"\cltxlrtb\clftsWidth3\clwWidth600\clshdrawnil\trowd\cellx2\clvertalt\clbrdrt\brdrs\brdrw10\brdrcf17 \clbrdrl\brdrs\brdrw10\brdrcf17 \clbrdrb\brdrs\brdrw10\brdrcf17 \clbrdrr\brdrs\brdrw10\brdrcf17 \cltxlrtb\clftsWidth3\clwWidth9576\clshdrawnil");
+                strmomreport.Append(@"\cltxlrtb\clftsWidth3\clwWidth5000\clshdrawnil\trowd\trautofit1\cellx3\clvertalt\clbrdrt\brdrs\brdrw10\brdrcf17 \clbrdrl\brdrs\brdrw10\brdrcf17 \clbrdrb\brdrs\brdrw10\brdrcf17 \clbrdrr\brdrs\brdrw10\brdrcf17 \cltxlrtb\clftsWidth3\clwWidth9576\clshdrawnil");
+                strmomreport.Append(@"\cltxlrtb\clftsWidth3\clwWidth700\clshdrawnil\trowd\trautofit1\cellx4\clvertalt\clbrdrt\brdrs\brdrw10\brdrcf17 \clbrdrl\brdrs\brdrw10\brdrcf17 \clbrdrb\brdrs\brdrw10\brdrcf17 \clbrdrr\brdrs\brdrw10\brdrcf17 \cltxlrtb\clftsWidth3\clwWidth9576\clshdrawnil");
+                strmomreport.Append(@"{");
+                for (int i = 0; i < 4; i++)
+                    if (i == 0)
+                        strmomreport.Append(@"\fs20 \insrsid12612071 \hich\af1\dbch\af31505\loch\f1    " + (k + 1) + @" \cell\qc");
+                    else if (i == 1)
+                        strmomreport.Append(@"\fs20  " + dt.Rows[k]["roll_number"].ToString() + @"\cf0\ql \cell\qc");
+                    else if (i == 2)
+                        strmomreport.Append(@"\fs20  " + dt.Rows[k]["Name"].ToString() + @"\cf0\ql \cell\qc");
+                    else if (i == 3)
+                        strmomreport.Append(@"\fs20  " + dt.Rows[k]["gr_number"].ToString() + @"\cf0\ql \cell\qc");
+
+                strmomreport.Append(@"}");
+                strmomreport.Append(@"}");
+            }
+            strmomreport.Append(@"{");
+            strmomreport.Append(@"\trowd\intbl\clvertalt\clbrdrt\brdrs\brdrw10\brdrcf17 \clbrdrl\brdrs\brdrw10\brdrcf17 \clbrdrb\brdrs\brdrw10\brdrcf17 \clbrdrr\brdrs\brdrw10\brdrcf17 \cltxlrtb\clftsWidth3\clwWidth9576\clshdrawnil");
+            strmomreport.Append(@"\cltxlrtb\clftsWidth3\clwWidth600\clshdrawnil\cellx1\clvertalt\clbrdrt\brdrs\brdrw10\brdrcf17 \clbrdrl\brdrs\brdrw10\brdrcf17 \clbrdrb\brdrs\brdrw10\brdrcf17 \clbrdrr\brdrs\brdrw10\brdrcf17 \cltxlrtb\clftsWidth3\clwWidth9576\clshdrawnil");
+            strmomreport.Append(@"\cltxlrtb\clftsWidth3\clwWidth600\clshdrawnil\cellx2\clvertalt\clbrdrt\brdrs\brdrw10\brdrcf17 \clbrdrl\brdrs\brdrw10\brdrcf17 \clbrdrb\brdrs\brdrw10\brdrcf17 \clbrdrr\brdrs\brdrw10\brdrcf17 \cltxlrtb\clftsWidth3\clwWidth9576\clshdrawnil");
+            strmomreport.Append(@"\cltxlrtb\clftsWidth3\clwWidth5000\clshdrawnil\cellx3\clvertalt\clbrdrt\brdrs\brdrw10\brdrcf17 \clbrdrl\brdrs\brdrw10\brdrcf17 \clbrdrb\brdrs\brdrw10\brdrcf17 \clbrdrr\brdrs\brdrw10\brdrcf17 \cltxlrtb\clftsWidth3\clwWidth9576\clshdrawnil");
+            strmomreport.Append(@"\cltxlrtb\clftsWidth3\clwWidth700\clshdrawnil\cellx4\clvertalt\clbrdrt\brdrs\brdrw10\brdrcf17 \clbrdrl\brdrs\brdrw10\brdrcf17 \clbrdrb\brdrs\brdrw10\brdrcf17 \clbrdrr\brdrs\brdrw10\brdrcf17 \cltxlrtb\clftsWidth3\clwWidth9576\clshdrawnil");
+            strmomreport.Append(@"\row }");
+            strmomreport.Append(@"}");
+            strmomreport.Append("}");
+
+
+
+            using (StreamWriter sw = new StreamWriter(HttpContext.Current.Server.MapPath("../reportfiles/studentlist.doc"), false))
+            {
+                sw.Write(strmomreport);
+                sw.Close();
+                strmomreport = null;
+            }
+            status = "Success";
+        }
+        catch (Exception)
+        {
+            status = "Error";
+
+        }
+        return status;
+    }
+
+    [WebMethod]
+    public static string CreateAdmitCard()
+    {
+        string strmsg = "Error";
+        OperationClass opration = new OperationClass();
+        Document_AdmitCard pr = new Document_AdmitCard();
+
+        try
+        {
+            DataTable dt = (DataTable)HttpContext.Current.Session["AdmitCards"];
+            // HttpContext.Current.Session[""] = dt;
+            if (dt.Rows.Count > 0)
+            {
+                pr.CreateHTMLFileAdmitCard(dt, "StudentAdmitCard");
+                strmsg = "Success";
+            }
+            //strmsg = CreateWordFile(dt);
+        }
+        catch (Exception)
+        {
+            strmsg = "Error";
+        }
+        return strmsg;
+    }
+
+
+    public string CreateHTMLFileAdmitCard(DataTable dtdetails, string FileName)
+    {
+        Int32 i = 0;
+        OperationClass operation = new OperationClass();
+        try
+        {
+            string dataLogo = "";
+            string path = HttpContext.Current.Server.MapPath("../Images/Picture3.png");
+
+            //using (FileStream fs = new FileStream(path, FileMode.Open))
+            //{
+            //    byte[] byt = new byte[fs.Length];
+            //    fs.Read(byt, 0, (int)fs.Length);
+            //    dataLogo = HexEncoding.ToString(byt);
+            //}
+
+            DataView dvV = new DataView(dtdetails);
+            DataTable dtfiler = dvV.ToTable(true, "Name", "Std", "Div");
+            if (!Directory.Exists(HttpContext.Current.Server.MapPath("../reportfiles/")))
+                Directory.CreateDirectory(HttpContext.Current.Server.MapPath("../reportfiles/"));
+            FileInfo ff = new FileInfo(HttpContext.Current.Server.MapPath("../reportfiles/" + FileName + ".html"));
+            if (ff.Exists)
+                ff.Delete();
+
+            string schoolName = string.Format(@"select companyname from tblcompanymaster where isselected=1");
+            string name = operation.ExecuteScalar4Command(schoolName);
+            string schoolAddress = string.Format(@"select address from tblcompanymaster where isselected=1");
+            string address = operation.ExecuteScalar4Command(schoolAddress);
+            string moti2 = string.Format(@" https://barcode.tec-it.com/barcode.ashx?data=Name%3A{0}%0AStd/Div%3A{1}+/+{2}%0ARe-Open+On%3A+{3}%0ASchool+Start%3A+{4}%0ASchool+Close%3A+{5}&code=QRCode&translate-esc=true&imagetype=Png&dmsize=Default&eclevel=L", dtfiler.Rows[0]["name"], dtfiler.Rows[0]["Std"], dtfiler.Rows[0]["div"], dtdetails.Rows[0]["reopen_on"], dtdetails.Rows[0]["at_am"], dtdetails.Rows[0]["to_am"]);            
+            StringBuilder sb = new StringBuilder();
+            string[] arrYear = HttpContext.Current.Session["acadmicyear"].ToString().Split('-');
+            sb.Append("<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0 Transitional//EN\">");
+            sb.Append("<head>");
+            sb.Append("<style type='text/css'>  .outertabletoptd  { text-align: center; border: solid 1px; border-color:#000000; border-left:0; } ");
+            sb.Append(" .signborder { border:solid 1px; text-align: center; border-bottom:0; border-right:0;}");
+            sb.Append(" .rightborder  { border-right:solid 1px; text-align: center; }");
+            sb.Append(" .bottomborder  { border-bottom:solid 1px; text-align: center; }");
+            sb.Append(" .bottomtopborder  { border-bottom:solid 1px; border-top:solid 1px; text-align: center; }");
+            sb.Append(" .righttopborder  { border-top:solid 1px; border-right:solid 1px; text-align: center; }");
+            sb.Append(" .startborder  { border-top:solid 1px; border-right:0; text-align: center; border-left: }");
+            sb.Append(" .topborder  { border-top:solid 1px; text-align: center; }");
+            sb.Append(" .leftborder  { border-left:solid 1px; text-align: center; }");
+            sb.Append(" .lefttopborder  { border-left:solid 1px; border-top:solid 1px; text-align: center; }");
+            sb.Append(" .leftbottomborder  { border-left:solid 1px; border-bottom:solid 1px;  text-align: center; }");
+            sb.Append(" .leftbottomtopborder  { border-left:solid 1px; border-bottom:solid 1px; border-top:solid 1px;  text-align: center; }");
+            sb.Append(" .leftbottomrightborder  { border-left:solid 1px;border-right:solid 1px;border-top:solid 1px;  text-align: center; }");
+            sb.Append(" .zerorightborder  { border:solid 1px; }");
+            sb.Append("div { border-top:solid 1px; border-bottom:solid 1px;  }");
+            sb.Append("</style>");
+            sb.Append("</head>"); int vs = 0; int cont = 1;
+            for (int v = 0; v < dtdetails.Rows.Count; v++)
+            {
+                DataView dvdetailss = new DataView(dtdetails, "Name='" + Convert.ToString(dtfiler.Rows[v][0]).ToString().Replace("'", "''").Trim()+ "'", "Div", DataViewRowState.CurrentRows);
+                DataTable dtnew = dvdetailss.ToTable();
+
+                sb.AppendFormat(@"<div style='font-size:8.0pt; font-family: book antiqua; border: solid 1px;' class=''>
+<table cellspacing='0' cellpadding='2' style='font-size:30.0pt; font-family:Lucida Fax; width:100%;'>
+<tr>
+<td rowspan='3' style='text-align:left; width:15%; display: table-header-group;'><img style='width:77px;height:76px;margin-left: 6px;margin-top: 4px;' src='{0}'></td>
+<td style='font-family:calibri;width:75%; font-size:14pt;line-height:21.5px; text-align:center;'>
+<span style='font-size:15.5pt;font-weight:bold;font-family: book antiqua'>{1}
+<span style='list-style-type:none;display: list-item;font-family:Times New Roman;font-size:11pt;font-weight:bold;'>{2}
+<span style='list-style-type:none;display: list-item;font-family:Times New Roman;font-size:16pt;font-weight:bold;'><u>Admit Card</u></span>
+</span></span></td>
+<td rowspan='3' style='text-align:right; width:15%; display: table-header-group;'><img style='width: 90px;height: 74px;margin-top: 4px;margin-left: -5px;' src='{11}'></td>
+</table>
+<table border='0' cellspacing='0' cellpadding='4' style='font-size:12.0pt;font-weight:bold; font-family:Arial; width:100%;' class=''>
+<tr><td style='text-align:right;'>Date : {10}&emsp;</td></tr>
+<tr><td>&emsp; {3} {4} admitted in STD. {5} and DIV. {6} </td></tr>
+<tr><td>&emsp; The school timings are 8:30 am to {9}</td></tr>
+<tr><td>&emsp; &emsp; The school will be re-open on {7} at {8} to {9}</td></tr>
+<tr><td>&emsp; &emsp; Please Bring this card on the first day of school.</td></tr>
+<tr><td style='font-weight:normal;'>&emsp; Note : School uniform / Books / Notebook &amp; workbook will be available in the school</td></tr>
+<tr><td>&emsp; Office on Dt.&emsp; &emsp; &emsp;&emsp; between 09:00 am to 01:00 pm.</td></tr>
+<tr><td style='text-align:center'>&emsp; &emsp; &emsp; &emsp; &emsp; &emsp; &emsp; &emsp; &emsp; &emsp; &emsp; &emsp; &emsp; &emsp; &emsp;&emsp; &emsp; Clerk Signature</td></tr>
+</table>
+</div>", Convert.ToString(operation.MakeImageSrcData(HttpContext.Current.Server.MapPath("../Images/Picture3.png"))), name, address,
+       dtnew.Rows[0]["MrMs"], dtnew.Rows[0]["Name"], dtnew.Rows[0]["Std"], dtnew.Rows[0]["Div"],
+       dtnew.Rows[0]["reopen_on"], dtnew.Rows[0]["at_am"], dtnew.Rows[0]["to_am"],
+       Convert.ToString(DateTime.Today.ToString("dd/MM/yyyy")), moti2);
+                if (Convert.ToInt32(dtdetails.Rows.Count) > vs)
+                {
+                    sb.Append("<p style='line-height:15px;'></p>");
+                    vs += 1;
+
+                }
+
+                if (cont >= 3)
+                {
+                    sb.Append("<p style='page-break-after:always'></p>");
+                    cont = 0;
+                }
+                if (cont < 3)
+                {
+                    cont++;
+                }
+
+            }
+            using (StreamWriter sw = new StreamWriter(HttpContext.Current.Server.MapPath("../reportfiles/") + FileName + ".html", false))
+            {
+                sw.WriteLine(sb);
+                sw.Close();
+                sb = null;
+            }
+        }
+        catch (Exception m)
+        {
+
+        }
+        return FileName + ".html";
+    }
+
+
+}

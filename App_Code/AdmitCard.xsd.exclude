@@ -1,0 +1,35 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<xs:schema id="AdmitCard" targetNamespace="http://tempuri.org/AdmitCard.xsd" xmlns:mstns="http://tempuri.org/AdmitCard.xsd" xmlns="http://tempuri.org/AdmitCard.xsd" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata" xmlns:msprop="urn:schemas-microsoft-com:xml-msprop" attributeFormDefault="qualified" elementFormDefault="qualified">
+  <xs:annotation>
+    <xs:appinfo source="urn:schemas-microsoft-com:xml-msdatasource">
+      <DataSource DefaultConnectionIndex="0" FunctionsComponentName="QueriesTableAdapter" Modifier="AutoLayout, AnsiClass, Class, Public" SchemaSerializationMode="IncludeSchema" xmlns="urn:schemas-microsoft-com:xml-msdatasource">
+        <Connections />
+        <Tables />
+        <Sources />
+      </DataSource>
+    </xs:appinfo>
+  </xs:annotation>
+  <xs:element name="AdmitCard" msdata:IsDataSet="true" msdata:UseCurrentLocale="true" msprop:Generator_UserDSName="AdmitCard" msprop:Generator_DataSetName="AdmitCard">
+    <xs:complexType>
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:element name="AdmitCard" msprop:Generator_UserTableName="AdmitCard" msprop:Generator_RowDeletedName="AdmitCardRowDeleted" msprop:Generator_RowChangedName="AdmitCardRowChanged" msprop:Generator_RowClassName="AdmitCardRow" msprop:Generator_RowChangingName="AdmitCardRowChanging" msprop:Generator_RowEvArgName="AdmitCardRowChangeEvent" msprop:Generator_RowEvHandlerName="AdmitCardRowChangeEventHandler" msprop:Generator_TableClassName="AdmitCardDataTable" msprop:Generator_TableVarName="tableAdmitCard" msprop:Generator_RowDeletingName="AdmitCardRowDeleting" msprop:Generator_TablePropName="_AdmitCard">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Name" msprop:Generator_UserColumnName="Name" msprop:Generator_ColumnVarNameInTable="columnName" msprop:Generator_ColumnPropNameInRow="Name" msprop:Generator_ColumnPropNameInTable="NameColumn" type="xs:string" minOccurs="0" />
+              <xs:element name="Std" msprop:Generator_UserColumnName="Std" msprop:Generator_ColumnVarNameInTable="columnStd" msprop:Generator_ColumnPropNameInRow="Std" msprop:Generator_ColumnPropNameInTable="StdColumn" type="xs:string" minOccurs="0" />
+              <xs:element name="Div" msprop:Generator_UserColumnName="Div" msprop:Generator_ColumnVarNameInTable="columnDiv" msprop:Generator_ColumnPropNameInRow="Div" msprop:Generator_ColumnPropNameInTable="DivColumn" type="xs:string" minOccurs="0" />
+              <xs:element name="am_to" msprop:Generator_UserColumnName="am_to" msprop:Generator_ColumnVarNameInTable="columnam_to" msprop:Generator_ColumnPropNameInRow="am_to" msprop:Generator_ColumnPropNameInTable="am_toColumn" type="xs:string" minOccurs="0" />
+              <xs:element name="reopen_on" msprop:Generator_UserColumnName="reopen_on" msprop:Generator_ColumnVarNameInTable="columnreopen_on" msprop:Generator_ColumnPropNameInRow="reopen_on" msprop:Generator_ColumnPropNameInTable="reopen_onColumn" type="xs:string" minOccurs="0" />
+              <xs:element name="year" msprop:Generator_UserColumnName="year" msprop:Generator_ColumnVarNameInTable="columnyear" msprop:Generator_ColumnPropNameInRow="year" msprop:Generator_ColumnPropNameInTable="yearColumn" type="xs:string" minOccurs="0" />
+              <xs:element name="at_am" msprop:Generator_UserColumnName="at_am" msprop:Generator_ColumnVarNameInTable="columnat_am" msprop:Generator_ColumnPropNameInRow="at_am" msprop:Generator_ColumnPropNameInTable="at_amColumn" type="xs:string" minOccurs="0" />
+              <xs:element name="to_am" msprop:Generator_UserColumnName="to_am" msprop:Generator_ColumnVarNameInTable="columnto_am" msprop:Generator_ColumnPropNameInRow="to_am" msprop:Generator_ColumnPropNameInTable="to_amColumn" type="xs:string" minOccurs="0" />
+              <xs:element name="Sr_No" msprop:Generator_UserColumnName="Sr_No" msprop:Generator_ColumnVarNameInTable="columnSr_No" msprop:Generator_ColumnPropNameInRow="Sr_No" msprop:Generator_ColumnPropNameInTable="Sr_NoColumn" type="xs:string" minOccurs="0" />
+              <xs:element name="Date" msprop:Generator_UserColumnName="Date" msprop:Generator_ColumnVarNameInTable="columnDate" msprop:Generator_ColumnPropNameInRow="Date" msprop:Generator_ColumnPropNameInTable="DateColumn" type="xs:string" minOccurs="0" />
+              <xs:element name="MrMs" msprop:Generator_UserColumnName="MrMs" msprop:Generator_ColumnPropNameInRow="MrMs" msprop:Generator_ColumnVarNameInTable="columnMrMs" msprop:Generator_ColumnPropNameInTable="MrMsColumn" type="xs:string" minOccurs="0" />
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

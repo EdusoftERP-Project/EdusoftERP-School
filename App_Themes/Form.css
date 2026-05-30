@@ -1,0 +1,590 @@
+﻿/* form.css */
+
+*
+{
+	margin: 0;
+	padding: 0;
+}
+
+form
+{
+	margin: 0;
+	padding: 0;
+	font-size: 100%;
+	min-width: 560px;
+	max-width: 620px;
+	width: 590px;
+}
+
+form fieldset
+{
+	clear: both;
+	font-size: 100%;
+	border-color: #000000;
+	border-width: 1px 0 0 0;
+	border-style: solid none none none;
+	padding: 10px;
+	margin: 0 0 0 0;
+}
+
+form fieldset legend
+{
+	font-size: 150%;
+	font-weight: normal;
+	color: #000000;
+	margin: 0 0 0 0;
+	padding: 0 5px;
+}
+
+label
+{
+	font-size: 100%;
+}
+label1
+{
+	font-size: 100%;
+	float: right;
+}
+
+label u
+{
+	font-style: normal;
+	text-decoration: underline;
+}
+
+input, select, textarea
+{
+	font-family: Tahoma, Arial, sans-serif;
+	font-size: 100%;
+	color: #000000;
+}
+
+textarea
+{
+	overflow: auto;
+}
+
+form div
+{
+	clear: left;
+	display: block;
+	width: 354px;
+	zoom: 1;
+	margin: 5px 0 0 0;
+	padding: 1px 3px;
+}
+
+
+
+form fieldset div.notes h4
+{
+	background-image: url(/images/icon_info.gif);
+	background-repeat: no-repeat;
+	background-position: top left;
+	padding: 3px 0 3px 27px;
+	border-width: 0 0 1px 0;
+	border-style: solid;
+	border-color: #666666;
+	color: #666666;
+	font-size: 110%;
+}
+
+form fieldset div.notes p
+{
+	margin: 0em 0em 1.2em 0em;
+	color: #666666;
+}
+
+form fieldset div.notes p.last
+{
+	margin: 0em;
+}
+
+form div fieldset
+{
+	clear: none;
+	border-width: 1px;
+	border-style: solid;
+	border-color: #666666;
+	margin: 0 0 0 144px;
+	padding: 0 5px 5px 5px;
+	width: 197px;
+}
+
+form div fieldset legend
+{
+	font-size: 100%;
+	padding: 0 3px 0 9px;
+}
+
+form div.required fieldset legend
+{
+	font-weight: bold;
+}
+
+form div label
+{
+	display: block;
+	float: left;
+	width: 130px;
+	padding: 3px 5px;
+	margin: 0 0 5px 0;
+	text-align: right;
+}
+
+form div.optional label, label.optional
+{
+	font-weight: normal;
+}
+
+form div.required label, label.required
+{
+	font-weight: bold;
+}
+
+form div label.labelCheckbox, form div label.labelRadio
+{
+	float: none;
+	display: block;
+	width: 200px;
+	zoom: 1;
+	padding: 0;
+	margin: 0 0 5px 142px;
+	text-align: left;
+}
+
+form div fieldset label.labelCheckbox, form div fieldset label.labelRadio
+{
+	margin: 0 0 5px 0;
+	width: 170px;
+}
+
+form div img
+{
+	float: left;
+	border: 1px solid #000000;
+	margin: 0 0 5px 0;
+}
+
+p.error
+{
+	background-color: #ff0000;
+	background-image: url(/images/icon_error.gif);
+	background-repeat: no-repeat;
+	background-position: 3px 3px;
+	color: #ffffff;
+	padding: 3px 3px 5px 27px;
+	border: 1px solid #000000;
+	margin: auto 100px;
+}
+
+form div.error
+{
+	background-color: #ffffe1;
+	background-image: url(/images/required_bg.gif);
+	background-repeat: no-repeat;
+	background-position: top left;
+	color: #666666;
+	border: 1px solid #ff0000;
+}
+
+form div.error p.error
+{
+	background-image: url(/images/icon_error.gif);
+	background-position: top left;
+	background-color: transparent;
+	border-style: none;
+	font-size: 88%;
+	font-weight: bold;
+	margin: 0 0 0 118px;
+	width: 200px;
+	color: #ff0000;
+}
+
+form div select, form div textarea
+{
+	width: 200px;
+	padding: 1px 3px;
+	margin: 0 0 0 0;
+}
+
+form div input.inputText, form div input.inputPassword
+{
+	width: 120px;
+	padding: 1px 3px;
+	margin: 0 0 0 0;
+	text-transform:uppercase;
+}
+
+form div input.inputFile
+{
+	width: 211px;
+}
+
+form div select.selectOne, form div select.selectMultiple
+{
+	width: 211px;
+	padding: 1px 3px;
+}
+
+form div input.inputCheckbox, form div input.inputRadio, input.inputCheckbox, input.inputRadio
+{
+	display: inline;
+	height: auto;
+	width: auto;
+	background-color: transparent;
+	border-width: 0;
+	padding: 0;
+	margin: 0 0 0 140px;
+}
+form div input.inputCheckbox, form div input.inputRadio, input.inputCheckbox, input.inputRadio :hover
+{
+	color: #000000;
+	text-decoration: underline;
+}
+form div.submit
+{
+	width: 214px;
+	padding: 0 0 0 146px;
+}
+
+form div.submit div
+{
+	display: inline;
+	float: left;
+	text-align: left;
+	width: auto;
+	padding: 0;
+	margin: 0;
+}
+
+form div input.inputSubmit, form div input.inputButton, input.inputSubmit, input.inputButton
+{
+	background-color: #cccccc;
+	color: #000000;
+	width: auto;
+	padding: 0 6px;
+	margin: 0;
+}
+
+form div.submit div input.inputSubmit, form div.submit div input.inputButton
+{
+	float: right;
+	margin: 0 0 0 5px;
+}
+
+form div small
+{
+	display: block;
+	margin: 0 0 5px 142px;
+	padding: 1px 3px;
+	font-size: 88%;
+	zoom: 1;
+}
+/* form.import.css */
+
+label img
+{
+	behavior: url(/behaviors/label_img.htc);
+}
+
+form fieldset legend
+{
+	line-height: 150%;
+}
+
+form input, form select, form textarea
+{
+	background-color: #ffffff;
+}
+
+form textarea.expanding
+{
+	overflow: auto;
+	overflow-x: auto;
+	overflow-y: visible;
+}
+
+div.optional label:before
+{
+	content: '';
+}
+
+div.required label:before
+{
+	content: '';
+}
+
+form div label.labelCheckbox, form div label.labelRadio, label.labelCheckbox, label.labelRadio
+{
+	display: block;
+	width: 190px;
+	zoom: 1;
+	padding: 4px 0 0 18px;
+	text-indent: -18px;
+	line-height: 120%;
+}
+
+form div label.labelCheckbox input.inputCheckbox, form div label.labelRadio input.inputRadio, label.labelCheckbox input.inputCheckbox, label.labelRadio input.inputRadio
+{
+	margin: 0;
+}
+
+form div fieldset input.inputText, form div fieldset input.inputPassword, form div fieldset input.inputFile, form div fieldset textarea.inputTextarea
+{
+	width: 160px;
+	margin: 0 0 0 18px;
+	margin: expression(setCntr(), '0px 0 0 -124px');
+}
+
+form div label.compact
+{
+	display: inline;
+	width: auto;
+	padding: 4px 10px 0 0;
+	text-indent: 0;
+	margin: 0 0 0 0;
+}
+
+form div.wide label
+{
+	float: none;
+	display: block;
+}
+
+form div label.wide
+{
+	width: 348px;
+}
+
+form div.wide input.inputText, form div.wide input.inputPassword, form div.wide input.inputFile, form div.wide select, form div.wide textarea
+{
+	width: 344px;
+	margin: 0;
+}
+
+form div.notes p, form div small
+{
+	line-height: 125%;
+}
+
+form div.wide small
+{
+	margin: 0 0 5px 0;
+}
+
+.table
+{
+	font-family: verdana,arial,sans-serif;
+	font-size: 11px;
+	color: #333333;
+	border-width: 1px;
+	border-color: #999999;
+	border-collapse: collapse;
+}
+.table th
+{
+	background: #b5cfd2 url('cell-blue.jpg');
+	border-width: 1px;
+	padding: 8px;
+	border-style: solid;
+	border-color: #999999;
+}
+.table td
+{
+	background: #dcddc0 url('cell-grey.jpg');
+	border-width: 1px;
+	padding: 8px;
+	border-style: solid;
+	border-color: #999999;
+}
+
+
+
+
+ul.dropdown,
+ul.dropdown li,
+ul.dropdown ul {
+ list-style: none;
+ margin: 0;
+ padding: 0;
+}
+
+ul.dropdown {
+ position: relative;
+ z-index: 597;
+ float: left;
+}
+
+ul.dropdown li {
+ float: left;
+ line-height: 1.3em;
+ vertical-align: middle;
+ zoom: 1;
+}
+
+ul.dropdown li.hover,
+ul.dropdown li:hover {
+ position: relative;
+ z-index: 599;
+ cursor: default;
+}
+
+ul.dropdown ul {
+ visibility: hidden;
+ position: absolute;
+ top: 100%;
+ left: 0;
+ z-index: 598;
+ width: 100%;
+}
+
+ul.dropdown ul li {
+ float: none;
+}
+
+ul.dropdown ul ul {
+ top: 1px;
+ left: 99%;
+}
+
+ul.dropdown li:hover > ul {
+ visibility: visible;
+}
+
+
+
+ul.dropdown {
+ font: bold 12px Arial, Helvetica, sans-serif;
+}
+
+	ul.dropdown li {
+	 padding: 7px 12px;
+	 background-color: #000;
+	 color: #fff;
+	}
+
+	ul.dropdown li.hover,
+	ul.dropdown li:hover {
+	 background-color: #222;
+	}
+
+	ul.dropdown a:link,
+	ul.dropdown a:visited { color: #fff; text-decoration: none; }
+	ul.dropdown a:hover { color: #fff; text-decoration: underline; }
+	ul.dropdown a:active { color: #fff; }
+
+
+/* ----- END LEVEL */
+
+
+	/* ----- NON-FIRST LEVEL */
+
+	ul.dropdown ul {
+	 margin-left: -6px;
+	 width: 170px;
+	 padding-bottom: 9px;
+	 background: url('../dropdown_pane.png') 0 100% no-repeat;
+	 color: #000;
+	 font-size: 11px;
+	 font-weight: normal;
+	}
+
+		ul.dropdown ul li {
+		 background-color: transparent;
+		 color: #000;
+		}
+
+		ul.dropdown ul li.hover,
+		ul.dropdown ul li:hover {
+		 background-color: transparent;
+		}
+
+		ul.dropdown ul li.empty {
+		 padding: 12px 12px 7px !important;
+		 font-weight: bold;
+		}
+
+		ul.dropdown ul a:link,
+		ul.dropdown ul a:visited { color: #000; }
+		ul.dropdown ul a:hover { color: #000; text-decoration: none; }
+		ul.dropdown ul a:active { color: #000; }
+
+			ul.dropdown ul ul {
+			 display: none;
+			}
+
+			ul.dropdown ul ul li {}
+
+ul.dropdown *.dir {
+ padding-right: 12px;
+ background-image: none;
+ background-position: 100% 50%;
+ background-repeat: no-repeat;
+}
+
+/* ----- END LEVEL */
+
+
+
+
+/* Components override */
+
+ul.dropdown-horizontal ul *.dir {
+ padding-right: 15px;
+ background-image: url(../../../../images/adobe.com/nav-arrow-right.png);
+ background-position: 100% 50%;
+ background-repeat: no-repeat;
+}
+
+
+
+
+ul.dropdown li a { /* Moved from 'custom' section */
+ display: block;
+ padding: 7px 12px;
+}
+
+
+/* ------------- Override default */
+
+ul.dropdown li {
+ padding: 0;
+}
+
+
+/* ------------- Reinitiate default: post-override activities  */
+
+ul.dropdown li.dir {
+ padding: 7px 20px 7px 12px;
+}
+
+ul.dropdown ul li.dir {
+ padding-right: 15px;
+}
+
+
+/* ------------- Custom */
+
+ul.dropdown li {
+
+}
+
+
+/* Especially for IE6 or lower */
+
+ul.dropdown ul a {
+ padding: 4px 5px 4px 12px;
+ /*width: 139px;*/
+}
+
+ul.dropdown ul a:hover {
+ padding: 3px 5px 3px 11px;
+ border: solid 1px #ddd;
+ background-color: #eee;
+ font-weight: bold;
+}
+
+ul.dropdown ul a.dir {
+ /*width: 129px;*/
+}

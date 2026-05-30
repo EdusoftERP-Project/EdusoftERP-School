@@ -1,0 +1,42 @@
+Create Proc [dbo].[Arvind_GetAppAnalysisSectionData]    
+@acadmic_year int  
+as          
+begin          
+ select  BatchCode, batchId from tblbatchcodemaster where acadmic_year=@acadmic_year and isnull(isactive,0)=1 order by seqence_no  
+         
+end
+go
+CREATE Proc [dbo].[Arvind_GetStandardData]    
+@acadmic_year int,  
+@BatchCode varchar(250)  
+as          
+begin           
+   select Batch_for,Batch_ID from tblBatchmaster where upper(BatchCode) =@BatchCode  and acadmic_year=@acadmic_year   order by seqence_no      
+end
+
+go
+Create Proc [dbo].[Arvind_GetDivisionData]    
+@acadmic_year int,  
+@BatchCode varchar(250),  
+@Class_Name varchar(250)  
+as          
+begin           
+   select distinct batchcode,Class_Name,division,class_id from tblclassmaster where batchcode=@BatchCode and Class_Name=@Class_Name and acadmic_year=@acadmic_year  
+end
+go
+CREATE Proc [dbo].[Arvind_GetAppAnalysisReportData]   --exec [Arvind_GetAppAnalysisReportData] 'Primary','I','A',1  
+@Batch_Code varchar(250),    
+@Class_Name varchar(50),    
+@Division varchar(15),    
+@Year int    
+as                
+begin                
+  select Batch_Code 'Section', Class_Name 'Standard',Division, Applicant_type 'StudentCode',  
+  case when  isnull(Userid,'Not Installed')= 'Not Installed' then 'Not Installed' else 'Installed' end 'Status Install',isnull(Convert(varchar,CreatedDate,103),'-') 'Installed On'  
+  from tbladmissionfeemaster as a left join  DevicesRegistration  on Applicant_type=Userid   
+  where a.Acadmic_Year=@Year and upper(Applicant_type)!='NEW'   
+  and Batch_Code=iif(@Batch_Code='--ALL--',Batch_Code,@Batch_Code)   
+  and Class_Name=iif(@Class_Name='--ALL--',Class_Name,@Class_Name)   
+  and Division=iif(@Division='--ALL--',Division,@Division) --order by Applicant_type  
+end    
+    

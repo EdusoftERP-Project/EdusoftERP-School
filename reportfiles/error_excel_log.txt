@@ -1,0 +1,6 @@
+System.Threading.ThreadAbortException: Thread was being aborted.
+   at System.Threading.Thread.AbortInternal()
+   at System.Threading.Thread.Abort(Object stateInfo)
+   at System.Web.HttpResponse.AbortCurrentThread()
+   at System.Web.HttpResponse.End()
+   at Reports_DailyCollectionSectionWise.createExcel(String dtsb, String FileName, String HearderName) in d:\Arvind\Family Project\School Project\Demo School Project\EdusoftERP-School\Reports\DailyCollectionSectionWise.aspx.cs:line 4224

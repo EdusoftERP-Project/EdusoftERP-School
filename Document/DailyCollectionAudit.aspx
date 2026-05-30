@@ -1,0 +1,394 @@
+﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasterPage/MasterPage.master" AutoEventWireup="true" CodeFile="SubjectwiseSSCResult.aspx.cs" Inherits="Document_SubjectwiseSSCResult" %>
+
+<asp:Content ID="Content1" ContentPlaceHolderID="ContentPlaceHolder1" Runat="Server">
+
+ <style>
+        a
+        {
+            color: #E8FAFA;
+        }
+        a:hover
+        {
+            color: #ABD5DA;
+            text-decoration: none;
+        }
+    </style>
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $('#ddldivision').focus();
+            fngetDivison();
+        });
+        function fngetDivison() {
+            debugger;
+
+            $.ajax
+            ({
+                type: "POST",
+                url: "SubjectwiseSSCResult.aspx/GetDivision",
+                data: "{standard:'" + $('#ddlclass option:selected').text() + "'}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                    if (msg.d.length > 0) {
+                        $('#ddldivision').get(0).options.length = 0
+                        $('#ddldivision').get(0).options[0] = new Option("YYY", "0");
+                        $.each(msg.d, function (index, item) {
+                            $('#ddldivision').get(0).options[$('#ddldivision').get(0).options.length] = new Option(item.Division, item.strClass);
+                        });
+                        $('#ddldivision').focus();
+                    }
+                },
+                error: function (msg) {
+                    jAlert('Loading Error', 'Error Message', function (r) {
+                        $('#ddldivision').focus();
+                    });
+                    return;
+                }
+            });
+        }
+        function fngetdata() {
+            debugger;
+
+            $.ajax
+            ({
+                type: "POST",
+                url: "SubjectwiseSSCResult.aspx/GetSSCDetails",
+                data: "{Standard:'" + $('#ddlclass option:selected').text() + "',Division:'" + $('#ddldivision option:selected').text() + "',BatchCode:'" + $('#ddldivision option:selected').text() + "'}",
+                //                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+
+                    if (msg.d.length > 0) {
+
+                        $('#autocompleteTable').show();
+                        addTableRowDetails('#autocompleteTable', msg);
+                        $('#ddlclass').focus();
+                        $('#btnsubmit').prop('disabled', true);
+                        $('#btndownload').prop('disabled', false);
+                    }
+                    else {
+                        jAlert('Record not found', 'Error Message', function (r) {
+                            $('#ddldivision').focus();
+                        });
+                        return;
+                    }
+                },
+
+
+                error: function (msg) {
+                    jAlert('Loading Error', 'Error Message', function (r) {
+                        $('#ddldivision').focus();
+                    });
+                    return;
+                }
+            });
+        }
+
+
+
+        function addTableRowDetails(jQtable, msg) {
+            debugger;
+            deleteRow('autocompleteTable');
+            var Access = '<%= Session["Access"] %>';
+            var table = document.getElementById(jQtable.replace('#', ''));
+            jQtable = $(jQtable);
+            for (var z = 0; z < msg.d.length; z++) {
+                var count = table.rows.length;
+                jQtable.each(function () {
+                    var $table = $(this);
+                    var n = $('tr:last td', this).length + 1;
+                    var tds;
+                    if (((count) % 2) === 0)
+                        tds = "<tr class='odd'>";
+                    else
+                        tds = "<tr class='even'>";
+
+                    for (var i = 0; i < n; i++) {
+                        switch (i) {
+                            case 0:
+                                tds += "<td style='width:5%;'align='center'>";
+                                tds += count;
+                                tds += "</td>";
+                                break;
+                            case 1:
+                                tds += "<td style='width:7%;'align='left' >";
+                                tds += msg.d[z].StudentCode
+                                tds += "</td>";
+                                break;
+                            case 2:
+                                tds += "<td style='width:5%;'align='left' >";
+                                tds += msg.d[z].RollNumber;
+                                tds += "</td>";
+                                break;
+                            case 3:
+                                tds += "<td style='width:25%;'align='left' >";
+                                tds += msg.d[z].Name
+                                tds += "</td>";
+                                break;
+
+
+                            case 4:
+                                tds += "<td style='width:25%;'align='left' >";
+                                tds += msg.d[z].subject1
+                                tds += "</td>";
+                                break;
+                            case 5:
+                                tds += "<td style='width:25%;'align='left' >";
+                                tds += msg.d[z].subject2
+                                tds += "</td>";
+                                break;
+                            case 6:
+                                tds += "<td style='width:25%;'align='left' >";
+                                tds += msg.d[z].subject3
+                                tds += "</td>";
+                                break;
+                            case 7:
+                                tds += "<td style='width:25%;'align='left' >";
+                                tds += msg.d[z].subject4
+                                tds += "</td>";
+                                break;
+                            case 8:
+                                tds += "<td style='width:25%;'align='left' >";
+                                tds += msg.d[z].subject5
+                                tds += "</td>";
+                                break;
+                            case 9:
+                                tds += "<td style='width:25%;'align='left' >";
+                                tds += msg.d[z].subject6
+                                tds += "</td>";
+                                break;
+                            case 10:
+                                tds += "<td style='width:25%;'align='left' >";
+                                tds += msg.d[z].subject7
+                                tds += "</td>";
+                                break;
+                            case 11:
+                                tds += "<td style='width:25%;'align='left' >";
+                                tds += msg.d[z].subject8
+                                tds += "</td>";
+                                break;
+                            case 12:
+                                tds += "<td style='width:25%;'align='left' >";
+                                tds += msg.d[z].subject9
+                                tds += "</td>";
+                                break;
+                            case 13:
+                                tds += "<td style='width:25%;'align='left' >";
+                                tds += msg.d[z].subject10
+                                tds += "</td>";
+                                break;
+//                      
+                        }
+                    }
+                    tds += '</tr>';
+                    if ($('tbody', this).length > 0) {
+                        $('tbody', this).append(tds);
+                    }
+                    else {
+                        $(this).append(tds);
+                    }
+                });
+            }
+            $('#autocompleteTable input:text').each(function (index) {
+                var textbox = $(this)[0];
+                keypress(textbox);
+                fnkeydown(textbox);
+            });
+        }
+
+
+
+        function deleteRow(tableID) {
+            try {
+                var table = document.getElementById(tableID);
+                var rowCount = table.rows.length;
+                for (var i = 1; i < rowCount; i++) {
+                    var row = table.rows[i];
+                    table.deleteRow(i);
+                    rowCount--;
+                    i--;
+                }
+            }
+            catch (e) {
+                alert(e);
+            }
+        }
+        function OnRadioClick() {
+            $('#autocompleteTable').html('');
+            $('#autocompleteTable').append("<tr><td align='center' rowspan='2' style='font-weight: bold;'>Sr No</td><td align='center' rowspan='2' style='font-weight: bold;'>Category</td><td align='center' colspan='3' style='font-weight: bold;'>No of Student Appear in Board Exam</td><td align='center' colspan='3' style='font-weight: bold;'>No of Student Passed in Board Exam</td></tr><tr><td align='center' style='font-weight: bold;'>Boys</td><td align='center' style='font-weight: bold;'>Girls</td><td align='center' style='font-weight: bold;'>Total</td><td align='center' style='font-weight: bold;'>Boys</td><td align='center' style='font-weight: bold;'>Girls</td><td align='center' style='font-weight: bold;'>Total</td></tr>");
+            $('#ddlclass').val("0");
+            $('#ddldivision').val("0");
+            //            deleteRow('autocompleteTable');
+            $('#autocompleteTable').hide();
+            $('#btnsubmit').prop('disabled', null);
+            //            $('#rbtexisting').prop('checked', null);
+            //            $('#rbtnew').prop('checked', 'checked');
+            //            if (ratio.value == "2") {
+            //                $('#rbtexisting').prop('checked', 'checked');
+            //                $('#rbtnew').prop('checked', null);
+            //            }
+            $('#ddldivision').focus();
+        }
+
+
+        function ShowmodaldialogueBox() {
+            debugger;
+
+
+
+            $.ajax
+            ({
+                type: "POST",
+                url: "SubjectwiseSSCResult.aspx/CreateMarksListinHtml",
+                data: "{}",
+
+                contentType: "application/json;charset=utf-8",
+                dataType: "json",
+                success: function () {
+                    // getExcelFile(0);
+                    // window.open('../reports/ReportViewer.aspx?FileName=BonafideCertificate.html', null, 'status:no;dialogWidth:1024px;dialogHeight:700px;dialogHide:true;help:no;scroll:yes');
+                    window.open('../reportfiles/Admin/StudentsList1.html', null, 'status:no;dialogWidth:1024px;dialogHeight:700px;dialogHide:true;help:no;scroll:yes');
+                },
+                error: function (msg) {
+                    jAlert('Error while creating file.', 'Error Message', function (r) {
+                        $('#btnsubmit').focus();
+                    });
+                    // document.body.style.cursor = "default";
+                    $('#btndownload').attr('disabled', 'disabled');
+                    $('#btnbtndownload').attr('disabled', 'disabled');
+                }
+            });
+        }
+   
+
+      
+    </script>
+
+ <input type="hidden" id="hiddenstudentid" enableviewstate="true" />
+    <span style="color: maroon; font-family: Book Antiqua; font-size: medium;" id="SpanTitle">
+          Reports >> SSC Subjectwise Report </span>
+   <div class="header" style="padding-left: 15%; background-color: #060613">
+        <table style="font-size: 14px;">
+            <tr>
+                <td id="g43">
+                    <a href="BoardResult.aspx">
+                        <input type="radio" value="9"  id="rbtmonth" class="inputRadio"
+                            name="menu" onclick="window.open('BoardResult.aspx','_self');" />&nbsp;&nbsp;DIVISION WISE RESULT&nbsp;&nbsp;
+                        </a>
+                </td>
+                <td id="g44">
+                    <a href="SSCCategoryWIseDocument.aspx">
+                        <input type="radio" value="3"  id="rbtcomputer" class="inputRadio" name="menu" onclick="window.open('SSCCategoryWIseDocument.aspx','_self');" />&nbsp;&nbsp; CATEGORYWISE REPORT&nbsp;&nbsp;
+                    </a>
+                </td>
+                <td id="g45">
+                    <a href="BoardTopperDocument.aspx">
+                        <input type="radio" value="4" id="Radio1" class="inputRadio" name="menu" onclick="window.open('BoardTopperDocument.aspx','_self');" />&nbsp;&nbsp;TOPPERS LIST&nbsp;&nbsp;
+                    </a>
+                </td>
+                <td id="g46">
+                    <a href="SummarysscDocument.aspx">
+                        <input type="radio" value="5" id="Radio2"  class="inputRadio" name="menu" onclick="window.open('SummarysscDocument.aspx','_self');" />&nbsp;&nbsp; SUMMARY REPORT&nbsp;&nbsp;
+                    </a>
+                </td>
+                 <td id="g47">
+                    <a href="SubjectwiseSSCResult.aspx">
+                        <input type="radio" value="6" checked="checked" id="Radio3"  class="inputRadio" name="menu"
+                            onclick="window.open('SubjectwiseSSCResult.aspx','_self');" />&nbsp;&nbsp;SUBJECTWISE RESULT&nbsp;&nbsp; </a>
+                </td>
+            </tr>
+        </table>
+    </div>
+    <div class="form">
+        <table class="data-table" width="100%" id="table1">
+            <tr>
+                <td class="Label" align="right" style="width: 40%;">
+                    Standard&nbsp;&nbsp;
+                </td>
+                <td class="Label" align="left" style="width: 66px">
+                    <select id="ddlclass" style="width: 140px;" disabled="disabled" class="form-control input-sm">
+                        <option value="0">TENTH</option>
+                    </select>
+                </td>
+            </tr>
+            <tr>
+                <td class="Label" align="right" style="width: 40%;">
+                    Division&nbsp;&nbsp;
+                </td>
+                <td class="Label" align="left" style="width: 66px">
+                    <select id="ddldivision" style="width: 140px;" class="form-control input-sm">
+                        <option>YYY</option>
+                    </select>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="3" align="center">
+                    <input class="button" id="btnsubmit" value="Submit" type="button" onclick="fngetdata();" />
+                    <%--<input class="button" id="btnview" value="Display" type="button" disabled="disabled"
+                        onclick="ShowmodaldialogueBox();"style="display:none;" />--%>
+
+                    <input class="button" id="btndownload" value="Display" type="button" disabled="disabled"
+                        onclick="ShowmodaldialogueBox();" />
+                    <input class="button btn-danger" id="btnclear" value="Clear" type="button" onclick="OnRadioClick();" />
+                    <input class="button" id="btnexit" value="Exit" type="button" onclick="window.location='../Home/HomeDashboard'" />
+                </td>
+            </tr>
+            <%--   <tr>
+                <td colspan="2" align="right">
+                </td>
+                <td>
+                    <strong>&emsp;&emsp;&emsp;&emsp;&emsp;Pass- P / Fail- F / Absent- A</strong>
+                </td>
+            </tr>--%>
+            <table id="autocompleteTable" class="data-table" align="center" style="width: 100%;">
+                <tr>
+                     <td align="center">
+                        <b>Sr No</b>
+                    </td>
+                    <td align="center">
+                        <b>Student Code</b>
+                    </td>
+                    <td align="center">
+                        <b>Roll No</b>
+                    </td>
+                    <td align="center">
+                        <b>Student Name</b>
+                    </td>
+                     <td align="center">
+                        <b>ENGLISH</b>
+                    </td>
+                     <td align="center">
+                        <b>HINDI</b>
+                    </td>
+                     <td align="center">
+                        <b>MARATHI</b>
+                    </td>
+                     <td align="center">
+                        <b>MATHS</b>
+                    </td>
+                     <td align="center">
+                        <b>I.T.C</b>
+                    </td>
+                  
+                     <td align="center">
+                        <b>SCIENCE</b>
+                    </td>
+                     <td align="center">
+                        <b> SOCIAL SCIENCE-1</b>
+                    </td>
+                     <td align="center">
+                        <b> SOCIAL SCIENCE-2</b>
+                    </td>
+                      <td align="center">
+                        <b> SOCIAL SERVICE</b>
+                    </td>
+                    <td align="center">
+                        <b>Total</b>
+                    </td>
+                </tr>
+            </table>
+        </table>
+    </div>
+</asp:Content>
+

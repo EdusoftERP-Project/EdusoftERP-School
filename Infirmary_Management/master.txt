@@ -1,0 +1,18 @@
+<li id="400" style="" class="dropdown"><a  href="#" class="dropdown-toggle" data-toggle="dropdown" style="background-color: transparent" >
+                <b><span class="rahulCEO">•</span><font color="#ffffff"class="rahulTCEO">&nbsp;Infirmary Management</font></b> </a>
+                <ul class="dropdown-menu" style="">               
+                   
+                        <li id="1"><a href="../Infirmary%20Management/InjuryMaster.aspx" style=" color:Red;">Injury Master</a></li>
+                        <li id="2"><a href="../Infirmary%20Management/ClassRoomMaster.aspx" style=" color:Red;">Classroom Master</a></li>
+                        <li id="3"><a href="../Infirmary%20Management/ParentCommunicationMaster.aspx" style=" color:Red;">Parent Communication Master</a></li>
+                        <li id="4"><a href="../Infirmary%20Management/FirstAidEntryGrid.aspx" style=" color:blue;">FirstAid Entry</a> </li>
+                      <%--  <li id="4"><a href="../Infirmary%20Management/FirstAidReport.aspx" style="color:green">FirstAid Report</a></li>--%>
+                   <li id="4"> <a href="../Infirmary%20Management/FirstAidReportGrid.aspx" style="color:green">FirstAid Report</a></li>
+
+
+
+                    </li>
+                    
+                 
+           </ul>
+            </li>  

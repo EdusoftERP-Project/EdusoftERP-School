@@ -1,0 +1,4480 @@
+﻿<%@ master language="C#" autoeventwireup="true" inherits="MasterPage" CodeFile="MasterPage.master.cs" %>
+
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head runat="server">
+    <%--<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>--%>
+    <script src="../Javascript/jquery-3.6.0.min.js" type="text/javascript"></script>
+    <script src="../js/CommonFunction.js"></script> 
+
+    <script>
+        var Eye_light_switcher = function () {
+            // Check localStorage for saved theme
+            var savedTheme = localStorage.getItem('theme');
+            if (savedTheme) {
+                $('body').addClass(savedTheme);
+                if (savedTheme === 'sala-Eye-scheme') {
+                    $('.toddler').text($('.dl-switcher .Eye').attr('data-text'));
+                } else {
+                    $('.toddler').text($('.dl-switcher .light').attr('data-text'));
+                }
+            }
+
+            // Event handler for the toggle switch
+            $('.dl-switcher').on('click', function (e) {
+                e.preventDefault();
+                var _this = $(this),
+                    body = $('body'),
+                    toddler = _this.find('.toddler');
+
+                // Toggle the theme
+                if (_this.hasClass('sala-Eye-scheme')) {
+                    var text = _this.find('.light').attr('data-text');
+                    toddler.text(text);
+                    localStorage.removeItem('theme'); // Remove theme preference
+                } else {
+                    var text = _this.find('.Eye').attr('data-text');
+                    toddler.text(text);
+                    localStorage.setItem('theme', 'sala-Eye-scheme'); // Save dark theme preference
+                }
+
+                _this.toggleClass('sala-Eye-scheme');
+                body.toggleClass('sala-Eye-scheme');
+            });
+        };
+
+        // Call the function to initialize the theme switcher
+        $(document).ready(function () {
+            Eye_light_switcher();
+        });
+    </script>
+    <style>
+        /* Enhanced Menu Animations */
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.2);
+                opacity: 0.8;
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* Menu Item Animations */
+        .menu-item-animated {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .enhanced-dropdown {
+            animation: slideIn 0.3s ease-out;
+        }
+
+        /* Submenu Hover Effects */
+        .submenu-item:hover {
+            /* Removed background change on hover */
+        }
+
+        /* Top Menu Link Styles */
+        .top-menu-link {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .top-menu-link::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 2px;
+           /* background: linear-gradient(90deg, transparent, #fff, transparent);*/
+            transition: all 0.3s ease;
+            transform: translateX(-50%);
+        }
+
+        .top-menu-link:hover::before {
+            width: 80%;
+        }
+
+        /* Dropdown Menu Enhancements */
+        .dropdown-menu {
+            transition: all 0.3s ease;
+        }
+
+        .dropdown-menu li {
+            transition: all 0.2s ease;
+        }
+
+        .dropdown-menu li:hover {
+            transform: translateX(3px);
+        }
+
+        /* Submenu Link Styles */
+        .submenu-link {
+            position: relative;
+        }
+
+        .submenu-link:hover .fa-caret-right {
+            transform: translateX(3px) !important;
+        }
+
+        /* 💎 Professional Click/Open States - Fixes Black Background Issue */
+        .navbar-nav > .open > a,
+        #Ul1.nav > .open > a {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.08) 100%) !important;
+            color: #ffffff !important;
+            border-radius: 6px 6px 0 0;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+            position: relative;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+        }
+
+        /* Prevent white/light background on hover */
+        .navbar-nav > li > a:hover,
+        .navbar-nav > li > a:focus,
+        #Ul1.nav > li > a:hover,
+        #Ul1.nav > li > a:focus {
+            background: transparent !important;
+            color: #ffffff !important;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+        }
+
+        .navbar-nav > li > a {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        }
+
+        /* Elegant underline for active/open menu */
+        .navbar-nav > .open > a::after,
+        #Ul1.nav > .open > a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 15%;
+            width: 70%;
+            height: 3px;
+            background: #ffffff;
+            border-radius: 3px 3px 0 0;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .navbar-nav > li > a:active {
+            background: rgba(255, 255, 255, 0.1) !important;
+            transform: translateY(1px);
+        }
+
+        .dropdown-menu > li:active,
+        .dropdown-menu > li:focus {
+            background-color: rgba(64, 64, 189, 0.08) !important;
+        }
+
+
+.dropdown-submenu {
+    position: relative;
+}
+
+/* Default Right Side */
+.dropdown-menu.submenu-auto {
+    position: absolute;
+    top: 0;
+    left: 100%;
+    margin-top: -1px;
+    display: none;
+}
+
+/* Show on hover */
+.dropdown-submenu:hover > .dropdown-menu {
+    display: block;
+}
+
+/* Flip to Left */
+.dropdown-menu.submenu-auto.flip {
+    left: auto;
+    right: 100%;
+}
+
+/* Optional smooth animation */
+.dropdown-menu {
+    transition: all 0.3s ease;
+}
+
+
+        .navbar .dropdown-menu > .dropdown:hover .dropdown-menu.subleftside {
+            display: block;
+        }
+
+        #nav2 .dropdown-menu > .dropdown:hover .dropdown-menu.subrightside {
+            display: block !important;
+        }
+
+        .goog-te-combo {
+            width: 130px;
+        }
+
+        .tran {
+            position: absolute;
+            top: 28px;
+            right: 0px;
+        }
+
+
+
+
+
+        .VIpgJd-ZVi9od-l4eHX-hSRGPd {
+            display: none;
+        }
+
+
+
+
+        
+        .texttranslate {
+            /*transform: rotate(270deg) translate(0%, -180%);*/
+            transform: rotate(270deg) translate(-85%, 95%);
+            display: inline-block;
+            position: fixed;
+            top: 36%;
+            /*left: 2%;*/
+            right:0%;
+            cursor: pointer;
+            z-index: 9;
+        }
+
+
+
+        /* General styles */
+        body.sala-Eye-scheme {
+            background-color: #f3eebecc /*#333*/;
+            color: #fff;
+        }
+
+        .dl-switcher {
+            transform: rotate(90deg) translate(0%, -180%);
+            display: inline-block;
+            position: fixed;
+            top: 53%;
+            left: -92px;
+            cursor: pointer;
+            z-index: 9;
+        }
+
+            .dl-switcher .item {
+                background-color: #dddddd;
+                display: inline-block;
+                border-radius: 14px;
+            }
+
+                .dl-switcher .item .state {
+                    display: inline-block;transform:rotate(180deg);
+                    font-size: 16px;
+                    padding: 4px 12px;
+                    font-weight: 500;
+                    color: #111111;
+                }
+
+            .dl-switcher .toddler {
+                transform:rotate(180deg);
+                display: inline-block;
+                font-size: 16px;
+                padding: 4px 12px;
+                font-weight: 500;
+                color: #111111;
+                background-color: #ffffff;
+                position: absolute;
+                top: 0;
+                right: 0;
+                border-radius: 14px;
+                transition: all 0.3s;
+                box-shadow: -1px 0 4px rgba(23, 22, 26, 0.05);
+                z-index: 1;
+            }
+
+            .dl-switcher.sala-Eye-scheme .toddler {
+                right: 56%;
+            }
+
+        #rightin {
+            padding-right: 0px !important;
+        }
+
+        @media screen and (max-device-width:900px) {
+            #A6 {
+                margin-left: -75px !important;
+            }
+
+            #A3 {
+                margin-left: -55px !important;
+                margin-right: 0px !important;
+                position: relative;
+                right: 24px !important;
+            }
+
+            #A7 {
+                margin-left: -39px !important;
+                margin-right: 0px !important;
+                position: relative;
+                right: 40px !important;
+            }
+        }
+
+        @media screen and (max-device-width:800px) {
+
+            .texttranslate {
+                left: 5%;
+            }
+        }
+
+        @media screen and (min-device-width:1400px) and (max-device-width: 1500px) {
+
+
+
+            #aspnetForm {
+                zoom: 1 !important;
+            }
+
+
+
+
+            #robo {
+                zoom: 1.0 !important;
+            }
+        }
+
+        @media screen and (min-device-width:1517.780px) and (max-device-width: 1800px) {
+
+
+
+            #aspnetForm {
+                zoom: 1.0 !important;
+            }
+
+
+
+
+            #robo {
+                zoom: 1.10 !important;
+            }
+        }
+
+        @media screen and (min-device-width:1800px) and (max-device-width: 2026px) {
+
+            #h1{
+
+                line-height: 1.5 !important;
+            }
+
+
+            .navbar-nav li a {
+                font-size: 14px;
+            }
+
+
+            #aspnetForm {
+                zoom: 1.05 !important;
+            }
+
+
+
+
+            #robo {
+                zoom: 1.09 !important;
+            }
+        }
+
+        @media screen and (min-device-width:2026px) and (max-device-width: 2520px) {
+
+            #h1 {
+                line-height: 1 !important;
+            }
+
+            #aspnetForm {
+                zoom: 1.10 !important;
+            }
+
+
+
+
+            #robo {
+                zoom: 1.08 !important;
+            }
+        }
+
+        @media screen and (min-device-width:2520px) and (max-device-width: 2698px) {
+
+
+            .navbar-nav li a {
+                font-size: 24px;
+            }
+
+            #h1 {
+                line-height: 1 !important;
+            }
+
+
+
+            #aspnetForm {
+                zoom: 1.15 !important;
+            }
+
+
+
+
+            #robo {
+                zoom: 0.9 !important;
+            }
+        }
+
+        @media screen and (min-device-width:2699px) {
+
+
+            .navbar-nav li a {
+                font-size: 17px !important;
+            }
+
+
+            #h1 {
+                font-size: 50px;
+                line-height: 2 !important;
+                position: absolute;
+                top: 0px;
+            }
+
+
+            #aspnetForm {
+                zoom: 1.15 !important;
+            }
+
+
+
+
+            #robo {
+                zoom: 1.25 !important;
+            }
+        }
+
+        #collapse1 {
+            padding-left: 0px !important;
+        }
+
+        @media (min-width:1000px) and (max-width: 1080px) {
+
+
+            #nav2 ul li a {
+                padding-right: 5px !important;
+                font-size: 10px !important;
+                padding-left: 0px !important;
+            }
+        }
+
+        @media(min-width: 2023.500px) and (max-width:2698px) {
+
+            body {
+                zoom: 1.25;
+            }
+
+            #divCircle5 {
+                bottom: 59%;
+            }
+
+
+            #divCircle3 {
+                right: 17%;
+            }
+
+
+            #divCircle6 {
+                left: 17%;
+                bottom: 60%;
+            }
+
+            #divCircle7 {
+                left: 1.5%;
+            }
+        }
+
+        @media(min-width: 595px) {
+
+
+
+            #vnav {
+                width: 100% !important;
+            }
+
+            #nav2 {
+                width: 100% !important;
+            }
+        }
+
+        /*  /////////////////////////////   media query between 895px to 900 px ///////////*/
+
+
+        @media(min-width: 895px) and (max-width:999px) {
+
+            #rightin{
+
+                padding-top: 0px !important;
+            }
+
+
+            #academicyear900 {
+                font-size: 12px;
+            }
+
+
+            #academic_year {
+                font-size: 9px;
+                width: 66px !important;
+                height: 19px !important;
+            }
+
+            #user111 {
+                font-size: 11px !important;
+            }
+
+            #username111 {
+                font-size: 11px !important;
+            }
+
+            #nav2 {
+                height: auto !important;
+            }
+
+                #nav2 ul li a {
+                    padding-right: 1px !important;
+                    font-size: 9px !important;
+                    padding-left: 0px !important;
+                }
+
+            #vnav ul li a {
+                padding-right: 9px !important;
+                padding-left: 0px !important;
+                font-size: 8px !important;
+            }
+
+
+
+
+            #Div4 {
+                margin-left: 9px !important;
+                font-size: 12px;
+            }
+
+            #Div3 {
+                font-size: 12px;
+            }
+
+            #mainul {
+            }
+
+            #container3 {
+                position: absolute;
+                left: 100px;
+                margin: 0 auto;
+            }
+
+
+
+            #vig6 {
+                display: flex !important;
+            }
+
+            #vig6_1 {
+                width: 32% !important;
+                margin-right: 2px !important;
+            }
+              #vig6_1_2 {
+                width: 32% !important;
+            }
+
+              .new1 img{
+                  width: 40px !important;
+
+              }
+
+
+
+            #vig6_1_2 {
+                width: 32% !important;
+            }
+
+            #vig3 {
+                position: absolute;
+                font-size: 20px;
+                top: 1100px;
+                right: 0px;
+                left: 350px;
+                width: 250px;
+            }
+
+            #vig1 {
+                position: absolute;
+                top: 1300px;
+                left: 140px;
+            }
+
+            #vig2 {
+                position: absolute;
+                top: 1300px;
+                left: 800px;
+            }
+
+
+
+            #vig6 {
+                margin-left: 0px !important;
+                width: 1030px !important;
+            }
+
+
+          
+
+            #divCircle1 {
+                width: 430px !important;
+                left: 0px;
+            }
+
+            #divCircle2 {
+                width: 430px !important;
+                left: 0px;
+            }
+
+            #divCircle3 {
+                width: 430px !important;
+                left: 0px;
+            }
+
+
+            #divCircle5 {
+                width: 480px !important;
+                left: 200px !important;
+                top: 246px !important;
+            }
+
+            #divCircle6 {
+                width: 430px !important;
+                left: 0px;
+                top: auto;
+               bottom: 481px;
+            }
+
+            #divCircle4 {
+                width: 430px !important;
+                
+                left: 430px;
+
+                 bottom: 1319px !important;
+
+            }
+
+            #divCircle7 {
+                width: 430px !important;
+                left: 450px;
+                bottom: 600px;
+            }
+
+            #divCircle7_1{
+
+                position: relative;
+    height: 100px;
+    right: 452px;
+    bottom: 120px;
+            }
+        }
+
+
+
+
+        /* Important */
+.submenu-item {
+    position: relative;
+}
+
+/* Default Right */
+.submenu-item > .dropdown-menu {
+    top: 0;
+    left: 100%;
+    right: auto;
+}
+
+/* Auto Flip Left */
+.submenu-item > .dropdown-menu.flip {
+    left: auto !important;
+    right: 100% !important;
+}
+
+        @media (min-width: 1000px) and (max-width:1225.360px ) {
+
+            #divCircle7_1{
+
+                position: absolute;
+                right: 126%;
+                width: 94%;
+    top: 119px;
+
+            }
+
+            #new01{
+
+                    top: 46% !important;
+
+            }
+
+            .new1{
+
+                padding-right: 10px !important;
+                padding-left: 15px !important;
+            }
+
+            .new0 img{
+
+                width: 40px !important;
+            }
+
+            #academic_year {
+                width: 78px !important;
+            }
+
+            #Div3 {
+                font-size: 13px !important;
+            }
+
+
+            #Div4 {
+                margin-left: 10px !important;
+                font-size: 13px !important;
+            }
+
+            #container3 {
+                position: absolute;
+                left: 100px;
+                margin: 0 auto;
+            }
+
+
+            #nav2 ul li a {
+                font-size: 10px !important;
+            }
+
+
+            #mainul {
+                padding-left: 16px;
+            }
+
+            #vnav ul li a {
+                font-size: 11px !important;
+                padding-right: 0px;
+                padding-left: 0px !important;
+            }
+
+
+
+
+
+            #vig6 {
+                display: flex !important;
+            }
+
+            #vig6_1 {
+                width: 35% !important;
+                margin-right: 0px !important;
+            }
+
+            #vig3 {
+                position: absolute;
+                font-size: 20px;
+                top: 1558px;
+                right: 0px;
+                left: 350px;
+                width: 250px;
+            }
+
+            #vig1 {
+                position: absolute;
+                top: 1300px;
+                left: 140px;
+            }
+
+            #vig2 {
+                position: absolute;
+                top: 1300px;
+                left: 800px;
+            }
+
+
+
+            #vig6 {
+                width: 100% !important;
+            }
+
+
+            #vig6_1_2 {
+               width: 35% !important;
+            }
+
+            #vig6_1_3{
+
+                width: 35% !important;
+            }
+
+            #divCircle1 {
+                width: 430px !important;
+                left: 50px;
+            }
+
+            #divCircle2 {
+                width: 430px !important;
+                left: 50px;
+            }
+
+            #divCircle3 {
+                width: 430px !important;
+                left: 50px;
+            }
+
+
+            #divCircle5 {
+                width: 480px !important;
+                left: 280px !important;
+                top: 242px !important;
+            }
+
+            #divCircle6 {
+                width: 430px !important;
+               left: 5%;
+                top: auto;
+               bottom: 480px;
+            }
+
+            #divCircle4 {
+                width: 430px !important;
+               bottom: 1202px !important;
+                left: 580px;
+            }
+
+            #divCircle7 {
+                width: 430px !important;
+                left: 580px;
+                bottom: 600px;
+            }
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        .secodary-header {
+            font-size: 2.7vw;
+        }
+
+        #collapse1 {
+            width: 1400px;
+        }
+
+        #nav2 {
+            height: 60px;
+            background-color: var(--color-1);
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+        }
+
+        .links-container1 {
+            height: 100%;
+            width: 100%;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+        }
+
+        nav2 a {
+            height: 100%;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            color: var(--text-color);
+        }
+
+            nav2 a:hover {
+                background-color: var(--accent-color);
+            }
+
+        nav2 .home-link {
+            margin-left: auto;
+        }
+
+        nav2 svg {
+            fill: var(--text-color);
+        }
+
+        #sidebar-active1 {
+            display: none;
+        }
+
+        .open-sidebar-button1, .close-sidebar-button1 {
+            display: none;
+        }
+
+
+
+
+
+
+
+        @media (min-width: 1349px) and (max-width:1498.890px ) {
+
+
+            #nav2 ul li a {
+                padding-left: 8px !important;
+            }
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        @media (min-width: 1079.200px) and (max-width: 1225.360px) {
+
+
+
+
+            #nav2 {
+                height: auto !important;
+            }
+
+
+
+
+
+            #collapse1 {
+                height: auto !important;
+            }
+
+            #nav2 ul li a {
+                padding-left: 2px;
+                padding-right: 2px;
+            }
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        @media (min-width: 200px) and (max-width: 260px) {
+            .secodary-header {
+                font-size: 7.9vw;
+            }
+        }
+
+
+        @media (min-width: 260px) and (max-width: 314px) {
+            .secodary-header {
+                font-size: 5.9vw;
+            }
+        }
+
+        /* Styles for viewport widths up to 200px */
+        @media (max-width: 200px) {
+            .secodary-header {
+                font-size: 9.9vw;
+            }
+        }
+
+        @media (min-width:314px) and (max-width: 600px) {
+
+            .secodary-header {
+                font-size: 3.5vw;
+            }
+        }
+
+
+
+
+        /*   zomm 90%      90%                  */
+
+
+        @media (min-width:1498.890px) and (max-width: 1686.250px) {
+
+
+            #vnav ul li a {
+                font-size: 13px;
+                padding-right: 2px !important;
+                padding-left: 15px !important;
+            }
+
+
+
+            #nav2 ul li a {
+                font-size: 14px;
+                padding-right: 7px !important;
+                padding-left: 9px !important;
+            }
+        }
+
+
+
+
+
+
+
+
+
+        @media (min-width:1348px) and (max-width: 1498.890px) {
+
+
+            #Ul1 {
+                padding-left: 1%;
+            }
+
+            #mainul {
+                padding-left: 1%;
+            }
+
+
+            #vnav ul li a {
+                padding-right: 12px !important;
+                padding-left: 0px !important;
+            }
+
+
+
+            #nav2 ul li a {
+                padding-right: 6px !important;
+                padding-left: 4px !important;
+            }
+        }
+
+
+        @media (min-width:1226.360px) and (max-width: 1348px) {
+
+
+
+            #mainul {
+                padding-left: 1%;
+            }
+
+
+            #vnav ul li a {
+                padding-right: 3px !important;
+                padding-left: 1px !important;
+            }
+
+
+
+            #nav2 ul li a {
+                padding-right: 2px !important;
+                padding-left: 2px !important;
+            }
+        }
+
+        @media(max-width: 599px) {
+
+
+            #aug1 {
+                width: 380px;
+            }
+        }
+
+
+
+        @media(max-width: 900px) {
+
+
+
+
+
+
+
+
+
+            #rightin {
+                padding-right: 0px !important;
+                left: 5% !important;
+            }
+
+
+            #vig3 {
+                left: 170px;
+            }
+
+
+
+            #divCircle {
+                left: 2.5%;
+            }
+
+
+            #divCircle1, #divCircle2, #divCircle3 {
+                left: 3%;
+            }
+
+
+
+
+            #A5 {
+                width: 100px !important;
+                position: relative;
+                left: 70%;
+            }
+
+            #A4 {
+                position: relative;
+                left: 50%;
+            }
+
+
+
+
+            #Div3_1 {
+                display: block !important;
+                z-index: 1000;
+                position: absolute;
+                top: 80px !important;
+                font-size: 18px;
+                top: 120px;
+                left: 287px;
+                width: max-content;
+            }
+
+            #Div4_1 {
+                display: block !important;
+                z-index: 1;
+                position: absolute;
+                width: 300px;
+                left: 280px;
+                top: 140px;
+            }
+
+
+
+
+
+            #Div3 {
+                display: none !important;
+            }
+
+            #Div4 {
+                font-size: 20px;
+            }
+
+
+            .navbar-nav li a {
+                font-size: 20px !important;
+            }
+
+
+
+
+
+
+            #svg1 {
+                position: relative;
+                bottom: 10px;
+                left: 6px;
+            }
+
+
+            #vnav {
+                border-radius: 20px;
+            }
+
+
+            #academic_year {
+                position: relative;
+                left: 2px;
+                z-index: 1;
+                width: 80px;
+            }
+
+
+
+            #nav2 {
+                display: block;
+                background-color: #03a84e;
+                border-radius: 25px;
+                position: relative;
+                bottom: 25px;
+                left: 0px;
+                width: 590px;
+                height: 58px;
+            }
+
+
+
+
+
+
+
+
+
+            #a400 {
+                left: 0px !important;
+                top: 10px !important;
+            }
+
+            #400 {
+                position: relative !important;
+                top: 10px !important;
+                left: 315px !important;
+            }
+
+            #ul400 {
+                position: relative !important;
+            }
+
+
+
+
+
+            #vig11 {
+                display: flex !important;
+            }
+
+
+
+            #collapse1 {
+                width: 430px;
+            }
+
+
+
+
+
+            .links-container1 {
+                top: 200px !important;
+            }
+
+
+            #collapse1 {
+                display: block !important;
+            }
+
+
+            .links-container1 {
+                flex-direction: column;
+                align-items: flex-start;
+                position: absolute;
+                top: 50px !important;
+                left: -100%;
+                z-index: 10;
+                width: 300px;
+                background-color: var(--color-1);
+                box-shadow: -5px 0 5px rgba(0, 0, 0, 0.25);
+                transition: 0.75s ease-out;
+            }
+
+            nav2 a {
+                box-sizing: border-box;
+                height: auto;
+                width: 100%;
+                padding: 20px 30px;
+                justify-content: flex-start;
+            }
+
+            .open-sidebar-button1, .close-sidebar-button1 {
+                padding: 20px;
+                display: block;
+            }
+
+            #sidebar-active1:checked ~ .links-container1 {
+                left: 0;
+            }
+
+            #sidebar-active1:checked ~ #overlay {
+                height: 100%;
+                width: 100%;
+                position: fixed;
+                top: 0;
+                right: 0;
+                z-index: 9;
+            }
+        }
+
+  </style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <link href="../App_Themes/navmenu.css" rel="stylesheet" type="text/css" />
+    <link href="../App_Themes/Theme1/datePickerCalender.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="../App_Themes/jquery-ui-1.8.9.custom.css" />
+    <link href="../App_Themes/jquery.alerts.css" rel="stylesheet" type="text/css" />
+    <link rel="SHORTCUT ICON" href="../signumlogo.png" />
+    <link href="../App_Themes/StyleSheet.css" rel="stylesheet" type="text/css" />
+    <link href="../css/jquery-ui-1.9.2.custom.min.css" rel="stylesheet" type="text/css"></link>
+
+<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.5.0/css/font-awesome.min.css"/>
+    <%--<link href="../App_Themes/datePickerCalender.css" rel="stylesheet" type="text/css" />--%>
+    <%-- <title>
+      <%= Session["Sname"]%></title>--%>
+    <script type="text/javascript" src="../Javascript/json2.js"></script>
+    <script src="../Javascript/jquery-1.7.1.js" type="text/javascript"></script>
+    <script type="text/javascript" src="../Javascript/jquery-1.7.1.min.js"></script>
+    <script src="../Javascript/jquery.alerts.js" type="text/javascript"></script>
+    <script type="text/javascript" src="../Javascript/jquery-ui-1.8.9.custom.min.js"></script>
+    <script type="text/javascript" src="../Javascript/dateInputmask.js"></script>
+    <script src="../Javascript/jquery-1.10.2.min.js" type="text/javascript"></script>
+    <%--<script src="../js/bootstrap-datepicker.js" type="text/javascript"></script>--%>
+    <script src="../Javascript/bootstrap.min.js" type="text/javascript"></script>
+
+
+
+    <meta name="viewport" content="width=device-width, ">
+    <link href="../Javascript/bootstrap.min.css" rel="stylesheet" type="text/css" />
+
+    <title>Edusoft-ERP</title>
+    <!-- Script code for google translator API -->
+    <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+    <script type="text/javascript">
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({ pageLanguage: 'en' }, 'google_translate_element');
+        }
+    </script>
+
+
+
+
+    <style>
+        #btnclear {
+            border-color: #2e6da4 !important;
+            background-color: lightgrey !important;
+           }
+
+
+
+
+
+        @media only screen and (max-width: 595px) {
+
+
+            #vnav {
+                width: 590px !important;
+            }
+        }
+
+
+        @media only screen and (max-width: 900px) {
+
+
+
+
+
+
+
+
+            #nmenu {
+                float: left;
+                left: 20px;
+            }
+
+
+            .subheader-info-right {
+                padding-top: 0px !important;
+                position: relative;
+                left: 0px;
+            }
+        }
+    </style>
+
+    <style>
+        @media only screen and (max-width: 900px) {
+            #Div4 {
+                display: none;
+            }
+
+            #A6 {
+                top: 5px;
+            }
+        }
+    </style>
+    <!-- End of google translator API -->
+    <script type="text/javascript" language="javascript">
+        jQuery.noConflict();
+        $(document).ready(function () {
+
+            var User132 = '<%=Session["Name"]%>';
+            if (User132.toLowerCase() != "superadmin" && User132.toLowerCase() != "admin") {
+                $("#StaffLeave").show();
+            }
+            else {
+                $("#StaffLeave").hide();
+            }
+             
+            $('#wait').hide();
+
+            $('#SpanTitle').hide();
+
+
+            //add new on btnclear and btnExit start code
+            $('input[type="button"][value="Clear"],input[type="button"][value="CLEAR"]').val('Refresh');
+            $('input[type="button"][value="Exit"]');
+
+            $('input[type="button"][value="Refresh"]');
+
+            $('input[type="button"][value="EXIT"]');
+            $('input[type="button"][onclick="window.location=\'..Home/HomPg.aspx\'"]').text('Home/HomeDashboard');
+
+
+
+            //add new on btnclear and btnExit end code
+            $('input[type="button"]').removeClass('button').addClass('btn btn-primary');
+            $('input[type="button"]').css('font-size:small');
+            $('select').addClass('ddlbox');
+
+            FinalAcadmicYear();
+            fninsert1();
+            TodayAdmission1();
+            Birthday1();
+            Birthdaystaff1();
+            GetEnquiryCount1();
+            var User = '<%=Session["Name"]%>';
+            if (User.toLowerCase() == "superadmin") {
+                 
+                $("#9").show();
+                $('#AboutInsthack').show();
+                $("#grouphack").show();
+                //$("#google_translate_element").show();
+                $("#texttranslate").show();
+                $("#MenuStatus").show();
+            }
+            else {
+                $("#9").hide();
+                $('#AboutInsthack').hide();
+                $("#grouphack").hide();
+                //$("#google_translate_element").hide();
+                $("#texttranslate").hide();
+                $("#MenuStatus").hide();
+            }
+            var Userpp = '<%=Session["New_UserName_forDisplay"]%>';
+            if (Userpp.toLowerCase() == "superadmin") {
+                 
+                $('#AboutInsthack').show();
+                $("#grouphack").show();
+                //$("#google_translate_element").show();
+                $("#MenuStatus").show();
+                $("#texttranslate").show();
+            }
+            else {
+                $('#AboutInsthack').hide();
+                $("#grouphack").hide();
+                //$("#google_translate_element").hide();
+                $("#MenuStatus").hide();
+                $("#texttranslate").hide();
+
+            }
+            $('#autocompleteTable').removeClass('data-table').addClass('table table-condensed table-bordered data-table');
+            fnGetProfileImage();
+
+
+        });
+
+        $(function () {
+            $('input').bind('keypress', function (event) {
+                var regex = new RegExp("^([1-zA-Z0-1@.\s]{1,255})$");
+                var key = String.fromCharCode(!event.charCode ? event.which : event.charCode);
+            });
+            $('#tabs li a').click(function () {
+                var t = $(this).attr('href');
+                if ($(this).hasClass('inactive')) {
+                    $('#tabs li a').addClass('inactive');
+                    $(this).removeClass('inactive');
+                }
+                $(this).addClass('active');
+            });
+        });
+
+        function checkTime(i) {
+            if (i < 10) { i = "0" + i };  // add zero in front of numbers < 10
+            return i;
+        }
+        function LTrim(value) {
+            var re = /\s*((\S+\s*)*)/;
+            return value.replace(re, "$1");
+        }
+        function RTrim(value) {
+            var re = /((\s*\S+)*)\s*/;
+            return value.replace(re, "$1");
+        }
+        function DoBlur(fld) {
+            //            fld.className = 'normalfld';
+        }
+        function DoFocus(fld) {
+            //            fld.className = 'focusfld';
+        }
+        function validateEmail(sEmail) {
+            var filter = /^([\w-\.]+)@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.)|(([\w-]+\.)+))([a-zA-Z]{2,4}|[0-9]{1,3})(\]?)$/;
+            if (filter.test(sEmail)) {
+                return true;
+            }
+            else {
+                return false;
+            }
+        }
+        function Numericvalidation() {
+            if ((event.keyCode >= 48 && event.keyCode <= 57) || (event.keyCode >= 96 && event.keyCode <= 105) ||
+                (event.keyCode == 8) || (event.keyCode == 9) || (event.keyCode == 12) || (event.keyCode == 27) ||
+                (event.keyCode == 37) || (event.keyCode == 39) || (event.keyCode == 46)) {
+                return true;
+            }
+            else {
+                return false;
+            }
+        }
+
+
+
+        function alert1() {
+            alert('your session expires in 5 minutes');
+        }
+
+        function alert2() {
+            alert('2 minutes remaining');
+        }
+
+        function redirecttolog() {
+             
+            window.open("../frmLogin");
+        }
+
+
+
+        function startTimer(duration, display) {
+            var start = Date.now(),
+                diff,
+                minutes,
+                seconds;
+            function timer() {
+                // get the number of seconds that have elapsed since 
+                // startTimer() was called
+                diff = duration - (((Date.now() - start) / 1000) | 0);
+
+                // does the same job as parseInt truncates the float
+                minutes = (diff / 60) | 0;
+                seconds = (diff % 60) | 0;
+
+                minutes = minutes < 10 ? "0" + minutes : minutes;
+                seconds = seconds < 10 ? "0" + seconds : seconds;
+
+                if (minutes == 05 && seconds == 00) {
+                    alert1();
+
+                }
+
+
+                else if (minutes == 02 && seconds == 00) {
+                    alert2();
+                }
+
+
+                else if (minutes == 00 && seconds == 01) {
+                    redirecttolog();
+                }
+
+
+
+                display.textContent = minutes + ":" + seconds;
+
+                if (diff <= 0) {
+                    // add one second so that the count down starts at the full duration
+                    // example 05:00 not 04:59
+                    start = Date.now() + 1000;
+                }
+            };
+            // we don't want to wait a full second before the timer starts
+            timer();
+            setInterval(timer, 1000);
+        }
+
+        window.onload = function () {
+             
+            var fiveMinutes = 60 * 30,
+                display = document.querySelector('#time22');
+            startTimer(fiveMinutes, display);
+        };
+
+
+
+
+
+
+        document.onkeyup = function (e) {
+            e = e || window.event;
+            var key = e.key.toLowerCase();
+
+            // Alt + A → Add Admission
+            if (e.altKey && !e.ctrlKey && key === 'a') {
+                window.location.href = "../Registration/AdmissionEntry.aspx";
+                return false;
+            }
+
+            // Alt + R → Re-Admission
+            if (e.altKey && !e.ctrlKey && key === 'r') {
+                window.location.href = "../Registration/RenewAdmission.aspx";
+                return false;
+            }
+
+            // Alt + J → Fee Collection
+            if (e.altKey && !e.ctrlKey && key === 'j') {
+                window.location.href = "../Fee_collection/AllFeeEntry.aspx";
+                return false;
+            }
+
+            // Alt + S → Student Master
+            if (e.altKey && !e.ctrlKey && key === 's') {
+                window.location.href = "../Master/StudentsMaster.aspx";
+                return false;
+            }
+
+            // Alt + E → Add Enquiry
+            if (e.altKey && !e.ctrlKey && key === 'e') {
+                window.location.href = "../Enquiry/enquiryregistration.aspx";
+                return false;
+            }
+
+            // Alt + V → Add Visitor
+            if (e.altKey && !e.ctrlKey && key === 'v') {
+                window.location.href = "../Visitor/visitor_entry.aspx";
+                return false;
+            }
+            // Ctrl + Alt + C → Collection Report
+            if (e.ctrlKey && e.altKey && key === 'c') {
+                e.preventDefault();
+                window.location.href = "../Reports/collectionreport.aspx";
+                return false;
+            }
+            // Ctrl + Alt + P → Pending Report
+            if (e.ctrlKey && e.altKey && key === 'p') {
+                e.preventDefault();
+                window.location.href = "../Reports/PendingFeeReport.aspx";
+                return false;
+            }
+            // Ctrl + Alt + D → Student List
+            if (e.ctrlKey && e.altKey && key === 'd') {
+                window.location.href = "../Document/StudentList.aspx";
+                return false;
+            }
+            // Ctrl + Alt + T → Staff List
+            if (e.ctrlKey && e.altKey && key === 't') {
+                e.preventDefault();
+                window.location.href = "../HR/EmployeeList.aspx";
+                return false;
+            }
+
+            // Ctrl + Alt + N → Enquiry Report
+            if (e.ctrlKey && e.altKey && key === 'n') {
+                window.location.href = "../Enquiry/enquirystudentlist.aspx";
+                return false;
+            }
+
+            // Ctrl + Alt + V → Visitor Report
+            if (e.ctrlKey && e.altKey && key === 'v') {
+                e.preventDefault();
+                window.location.href = "../Visitor/VisitorReport.aspx";
+                return false;
+            }
+            // Alt + H → Home
+            if (e.altKey && !e.ctrlKey && key === 'h') {
+                window.location.href = "../Home/HomPg.aspx";
+                return false;
+            }
+
+            // Alt + Q → Find
+            if (e.altKey && !e.ctrlKey && key === 'q') {
+                window.location.href = "../Search/SearchEngine.aspx";
+                return false;
+            }
+
+            // Alt + L → Logout
+            if (e.altKey && !e.ctrlKey && key === 'l') {
+                window.location.href = "../frmLogin.aspx";
+                return false;
+            }
+
+
+
+
+            // Alt + Y → Total Enquiries (unused)
+            if (e.altKey && !e.ctrlKey && key === 'y') {
+                window.location.href = "../Enquiry/EnquiryRegistrFollowup.aspx?value=5";
+                return false;
+            }
+
+            // Alt + M → New Enquiries (unused)
+            if (e.altKey && !e.ctrlKey && key === 'm') {
+                window.location.href = "../Enquiry/enquirystudentlist.aspx";
+                return false;
+            }
+
+            // Alt + T → Admission Taken (unused in Alt)
+            if (e.altKey && !e.ctrlKey && key === 't') {
+                window.location.href = "../Enquiry/EnquiryRegistrFollowup.aspx?value=1";
+                return false;
+            }
+
+            // Alt + I → Not Interested / Rejected (unused)
+            if (e.altKey && !e.ctrlKey && key === 'i') {
+                window.location.href = "../Enquiry/EnquiryRegistrFollowup.aspx?value=2";
+                return false;
+            }
+
+            // Alt + B → Follow-Up (unused)
+            if (e.altKey && !e.ctrlKey && key === 'b') {
+                window.location.href = "../Enquiry/EnquiryRegistrFollowup.aspx?value=0";
+                return false;
+            }
+        };
+
+        //document.onkeyup = function (e) {
+        //     
+        //    var e = e || window.event; // for IE to cover IEs window event-object
+        //    if (e.altKey && e.which == 65) {
+        //         
+
+        //        document.location.replace("../Entry/AdmissionEntry");
+
+        //        return false;
+        //    }
+        //    //            if (e.altKey && e.which == 72) {
+        //    //                 
+
+        //    //                document.location.replace("../Home/HomPg");
+
+        //    //                return false;
+        //    //            }
+        //    if (e.altKey && e.which == 75) {
+        //         
+
+        //        document.location.replace("../Reports/Dailycollection");
+
+        //        return false;
+        //    }
+        //    if (e.altKey && e.which == 73) {
+        //         
+
+        //        document.location.replace("../Entry/AllFeeEntry");
+
+        //        return false;
+        //    }
+        //    if (e.altKey && e.which == 82) {
+        //         
+
+        //        document.location.replace("../Retrieval/StudentRetrival");
+
+        //        return false;
+        //    }
+
+
+        //    if (e.altKey && e.which == 83) {
+        //         
+
+        //        document.location.replace("../Master/StudentsMaster");
+
+        //        return false;
+        //    }
+        //    if (e.altKey && e.which == 67) {
+        //         
+
+        //        document.location.replace("../Entry/ChequeBounce");
+
+        //        return false;
+        //    }
+        //    if (e.altKey && e.which == 72) {
+        //         
+
+        //        document.location.replace("../Entry/Attendence");
+
+        //        return false;
+        //    }
+        //}
+
+
+
+        function fngetStd(batch, standard) {
+             
+            $('#wait').show();
+            $.ajax
+                ({
+                    type: "POST",
+                    url: "../MasterPage/Default.aspx/GetStandardDetail",
+                    data: "{batchcode:'" + batch + "'}",
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (msg) {
+                        if (msg.d.length > 0) {
+
+                            $('#ddlclass').children('option').remove();
+                            $('#ddlclass').get(0).options[0] = new Option("Select", "0");
+                            for (var i = 0; i < msg.d.length; i++)
+                                $("#ddlclass").append("<option value='" + (msg.d[i].strClass) + "'>" + (msg.d[i].strClass) + "</option>");
+
+                            //                        $('#ddldivision').val(selectval);
+                            if (standard != "0")
+                                $('#ddlclass')[0].value = standard;
+                        }
+                        $('#wait').hide();
+                    },
+                    error: function (msg) {
+                        jAlert('Loading Error', 'Error Message', function (r) {
+                            $('#ddlclass').focus();
+                        });
+                        $('#wait').hide();
+                        return;
+                    }
+                });
+        }
+        function fnNumericvalidation(control) {
+            $(control).bind('keydown', function (e) {
+                var key = e.which;
+                if ((key >= 48 && key <= 57) && key != 192 && key != 187 && key != 189 ||
+                    (key >= 96 && key <= 105) || (key == 8) || (key == 9) ||
+                    (key == 12) || (key == 27) || (key == 37) || (key == 39) || (key == 46)) {
+                    return true;
+                }
+                else {
+                    return false;
+                }
+            });
+        }
+        function fnAlphavalidation(control) {
+            $(control).bind('keydown', function (e) {
+                var key = e.which;
+                if ((key == 65 || key == 66 || key == 67 || key == 68) ||
+                    (key == 8) || (key == 9)) {
+                    return true;
+                }
+                else {
+                    return false;
+                }
+            });
+        }
+        function autocomplete(control, array) {
+            $(control).autocomplete({ source: array, selectFirst: true });
+        }
+
+
+
+
+        $.fn.focusNextInputField = function () {
+            return this.each(function () {
+                var fields = $(this).parents('form:eq(0),body').find('input', 'textarea');
+                var index = fields.index(this);
+                if (index > -1 && (index + 1) < fields.length) {
+                    if (fields.eq(index + 1).disabled == false)
+                        fields.eq(index + 1).focus();
+                }
+                return false;
+            });
+        };
+
+
+
+
+
+        function keypress(control) {
+            if (event.keyCode == 13) {
+                $('#' + control.id).focusNextInputField();
+            }
+        }
+        $(function () {
+            var $inp = $('input:text');
+            $(':input:enabled:visible:first').focus();
+            $inp.bind('keydown', function (e) {
+                var key = e.which;
+                if (key == 13) {
+                    e.preventDefault();
+                    var nxtIdx = $inp.index(this) + 1;
+                    if ($(":input:text:eq(" + nxtIdx + ")").length > 0) {
+                        if ($(":input:text:eq(" + nxtIdx + ")")[0].disabled == false)
+                            $(":input:text:eq(" + nxtIdx + ")").focus();
+                        else {
+                            nxtIdx = $inp.index(this) + 2;
+                            if ($(":input:text:eq(" + nxtIdx + ")").length > 0) {
+                                if ($(":input:text:eq(" + nxtIdx + ")")[0].disabled == false)
+                                    $(":input:text:eq(" + nxtIdx + ")").focus();
+                                else {
+                                    nxtIdx = $inp.index(this) + 3;
+                                    if ($(":input:text:eq(" + nxtIdx + ")").length > 0) {
+                                        if ($(":input:text:eq(" + nxtIdx + ")")[0].disabled == false)
+                                            $(":input:text:eq(" + nxtIdx + ")").focus();
+                                    }
+                                    else {
+                                        nxtIdx = $inp.index(this) + 4;
+                                        if ($(":input:text:eq(" + nxtIdx + ")").length > 0) {
+                                            if ($(":input:text:eq(" + nxtIdx + ")")[0].disabled == false)
+                                                $(":input:text:eq(" + nxtIdx + ")").focus();
+                                        }
+                                        else {
+                                            nxtIdx = $inp.index(this) + 5;
+                                            if ($(":input:text:eq(" + nxtIdx + ")").length > 0) {
+                                                if ($(":input:text:eq(" + nxtIdx + ")")[0].disabled == false)
+                                                    $(":input:text:eq(" + nxtIdx + ")").focus();
+                                            }
+                                            else {
+                                                nxtIdx = $inp.index(this) + 6;
+                                                if ($(":input:text:eq(" + nxtIdx + ")").length > 0) {
+                                                    if ($(":input:text:eq(" + nxtIdx + ")")[0].disabled == false)
+                                                        $(":input:text:eq(" + nxtIdx + ")").focus();
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+        function fngetTodaysDate() {
+            var m_names = new Array("January", "February", "March",
+                "April", "May", "June", "July", "August", "September",
+                "October", "November", "December");
+            var d = new Date();
+            var curr_date = d.getDate();
+            var curr_month = d.getMonth();
+            var curr_year = d.getFullYear();
+            return curr_date + "-" + m_names[curr_month] + "-" + curr_year;
+        }
+        function fngetDate() {
+            var d = new Date();
+            var currentDate = d.getDate();
+            var currentMonth = d.getMonth() + 1;
+            var currentYear = d.getFullYear();
+            if (currentDate <= 9)
+                currentDate = '0' + currentDate;
+            if (currentMonth <= 9)
+                currentMonth = '0' + currentMonth;
+            return currentDate + "/" + currentMonth + "/" + currentYear;
+        }
+        function fngetYear() {
+            var d = new Date();
+            return d.getFullYear();
+        }
+        function fngetDate1() {
+            var d = new Date();
+            return d.getDate();
+        }
+
+        function fngettime() {
+             
+            var currentTime = new Date(),
+                hours = currentTime.getHours(),
+                minutes = currentTime.getMinutes();
+            Seconds = currentTime.getSeconds();
+            if (minutes < 10) {
+                minutes = "0" + minutes;
+            }
+
+            return hours + ":" + minutes + ":" + Seconds;
+        }
+
+        function fngetDateMMDDYYYY() {
+            var d = new Date();
+            var currentDate = d.getDate();
+            var currentMonth = d.getMonth() + 1;
+            var currentYear = d.getFullYear();
+            if (currentDate <= 9)
+                currentDate = '0' + currentDate;
+            if (currentMonth <= 9)
+                currentMonth = '0' + currentMonth;
+            return currentMonth + "/" + currentDate + "/" + currentYear;
+        }
+        function fnGetWeekDay(date) {
+            var d = new Date(date);
+            var weekday = new Array(7);
+            weekday[0] = "Sunday";
+            weekday[1] = "Monday";
+            weekday[2] = "Tuesday";
+            weekday[3] = "Wednesday";
+            weekday[4] = "Thursday";
+            weekday[5] = "Friday";
+            weekday[6] = "Saturday";
+            return weekday[d.getDay()];
+        }
+        function fnLastRecordNumber(url, data) {
+            $.ajax
+                ({
+                    type: "POST",
+                    url: url,
+                    data: data,
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    async: false,
+                    success: function (msg) {
+                        return msg.d;
+                    },
+                    error: function (msg) {
+                        alert('Error Description:' + msg.d);
+                    }
+                });
+        }
+        function AssignTextboxToAllowNumeric(control) {
+            $(control).keydown(function (event) {
+                AllowNumericValues(event);
+            });
+        }
+        function AllowNumericValues(event) {
+            if (event.keyCode == 46 || event.keyCode == 8 || event.keyCode == 9 || event.keyCode == 27 || event.keyCode == 13 ||
+                (event.keyCode == 65 && event.ctrlKey === true) || (event.keyCode >= 35 && event.keyCode <= 39)) {
+                return;
+            }
+            else {
+                if (event.shiftKey || (event.keyCode < 48 || event.keyCode > 57) && (event.keyCode < 96 || event.keyCode > 105)) {
+                    event.preventDefault();
+                }
+            }
+        }
+        function createTextboxwithvalueDisabled(count, fieldName, width, value, Disabled) {
+             
+            var textBox = "";
+            if (Disabled == 0)
+                textBox = "<input type='text' onFocus='DoFocus(this);' onBlur='DoBlur(this);' name=" + fieldName + " id=txt" + fieldName + "_" + count + " style='width:" + width + ";text-transform:uppercase;'   value='" + value + "' />";
+            else
+                textBox = "<input type='text' onFocus='DoFocus(this);' onBlur='DoBlur(this);' name=" + fieldName + " id=txt" + fieldName + "_" + count + " style='width:" + width + ";text-transform:uppercase;'   value='" + value + "' disabled='disabled'/>";
+            return textBox;
+        }
+        function createTextboxwithvalue(count, fieldName, width, value) {
+             
+            var textBox = "<input type='text' onFocus='DoFocus(this);' onBlur='DoBlur(this);' name=" + fieldName + " id=txt" + fieldName + "_" + count + " style='width:" + width + ";text-transform:uppercase;' maxlength='38'   value='" + value + "' />";
+            return textBox;
+        }
+
+        function createTextboxwithvalueforCyclictest(count, fieldName, width, value) {
+             
+            var textBox = "<input type='text' onFocus='DoFocus(this);'  onBlur='DoBlur(this);' name=" + fieldName + " id=txt" + fieldName + "_" + count + " style='width:" + width + ";text-transform:uppercase;'    value='" + value + "' />";
+            return textBox;
+        }
+        function createcheckBox(count, fieldName) {
+            var checkbox = "<input type='checkbox' name=checkbox" + count + " id='chk" + fieldName + "' value='' /> ";
+            return checkbox;
+        }
+        function createcheckBoxWithcheck(count, fieldName, checked) {
+            var checkbox;
+            if (checked)
+                checkbox = "<input type='checkbox' name='" + fieldName + "' id='chk" + count + "' value='1' checked='checked' /> ";
+            else
+                checkbox = "<input type='checkbox' name='" + fieldName + "' id='chk" + count + "' value='0' /> ";
+
+            return checkbox;
+        }
+        function createDateTextbox(count, fieldName) {
+            var DatePickertextBox = "<input type='text' onFocus='DoFocus(this);' onBlur='DoBlur(this);' name=" + fieldName + " id=txtDate_" + fieldName + "_" + count + " style='width:150px;'  value='' />";
+            return DatePickertextBox;
+        }
+        function createDateTextboxwithvalue(count, fieldName, value) {
+            var DatePickertextBox = "<input type='text' onFocus='DoFocus(this);' onBlur='DoBlur(this);' name=" + fieldName + " id=txtDate_" + fieldName + "_" + count + " style='width:150px;'  value=" + value + " />";
+            return DatePickertextBox;
+        }
+
+        function createNumericTextboxwithvalue(count, fieldName, width, maxlength, value) {
+            var DatePickertextBox = "<input type='text' onFocus='DoFocus(this);' onBlur='DoBlur(this);' name='" + fieldName + "' id='txtNumeric" + fieldName + "_" + count + "' style='width:" + width + "' maxlength='" + maxlength + "'  value='" + value + "' />";
+            return DatePickertextBox;
+        }
+        function createNumericTextboxwithvalueDisabled(count, fieldName, width, maxlength, value, Disabled) {
+            var DatePickertextBox = "";
+            if (Disabled == 0)
+                DatePickertextBox = "<input type='text' onFocus='DoFocus(this);' onBlur='DoBlur(this);' name='" + fieldName + "' id='txtNumeric" + fieldName + "_" + count + "' style='width:" + width + "' maxlength='" + maxlength + "'  value='" + value + "' />";
+            else
+                DatePickertextBox = "<input type='text' onFocus='DoFocus(this);' onBlur='DoBlur(this);' name='" + fieldName + "' id='txtNumeric" + fieldName + "_" + count + "' style='width:" + width + "' maxlength='" + maxlength + "'  value='" + value + "' disabled='disabled' />";
+
+            return DatePickertextBox;
+        }
+
+        function createNumericTextbox(count, fieldName, width, maxlength) {
+            var DatePickertextBox = "<input type='text' onFocus='DoFocus(this);' onBlur='DoBlur(this);' name='" + fieldName + "' id='txtNumeric" + fieldName + "_" + count + "' style='width:" + width + "' maxlength='" + maxlength + "'  value='' />";
+            return DatePickertextBox;
+        }
+        function createNumericTextboxes(count, fieldName, width, maxlength) {
+            var DatePickertextBox = "<input type='text' onFocus='DoFocus(this);' onBlur='DoBlur(this);' name='" + fieldName + "' id='txtNumeric" + fieldName + "_" + count + "' style='width:" + width + "' maxlength='" + maxlength + "'  value='NA' />";
+            return DatePickertextBox;
+        }
+        function createNumericTextboxDisabled(count, fieldName, width, maxlength, Disabled) {
+            var DatePickertextBox = "";
+            if (Disabled == 0)
+                DatePickertextBox = "<input type='text' onFocus='DoFocus(this);' onBlur='DoBlur(this);' name='" + fieldName + "' id='txtNumeric" + fieldName + "_" + count + "' style='width:" + width + "' maxlength='" + maxlength + "'  value='' />";
+            else
+                DatePickertextBox = "<input type='text' onFocus='DoFocus(this);' onBlur='DoBlur(this);' name='" + fieldName + "' id='txtNumeric" + fieldName + "_" + count + "' style='width:" + width + "' maxlength='" + maxlength + "'  value='' disabled='disabled'/>";
+            return DatePickertextBox;
+        }
+
+        function createDropDown(mySplitValueList, FieldName) {
+            var DropDownList = "<select id=ddl" + FieldName + " style='width:150px;' onFocus='DoFocus(this);' onBlur='DoBlur(this);' />";
+            DropDownList += "<option value=''>Select</option>";
+            for (j = 0; j < mySplitValueList.length; j++) {
+                DropDownList += "<option value=''>" + mySplitValueList[j].Remarks + "</option>";
+            }
+            DropDownList += "</select>";
+            alert(DropDownList);
+            return DropDownList;
+        }
+        function createLabel(fieldName, FieldLabel) {
+            var label = "<label align='left' style='width:150px;' id=" + fieldName + ">" + FieldLabel + "  </label>";
+        }
+        function createNumericTextbox_checkNA(count, fieldName, width, maxlength) {
+            var DatePickertextBox = "<input type='text' onFocus='DoFocus(this);' onBlur='onblurcheckvalue(this);' name='" + fieldName + "' id='txtNumeric" + fieldName + "_" + count + "' style='width:" + width + "' maxlength='" + maxlength + "'  value='' />";
+            return DatePickertextBox;
+        }
+        function onblurcheckvalue(fld) {
+            fld.className = 'normalfld';
+            if (fld.value.toLowerCase().indexOf('a') != -1)
+                fld.value = "NA";
+            else if (fld.value.toLowerCase().indexOf('n') != -1)
+                fld.value = "NA";
+        }
+
+        function fngetBatchCodeOnKeyPress(control) {
+            $('#wait').show();
+            if ($(control)[0].value != "") {
+                $.ajax
+                    ({
+                        type: "POST",
+                        url: "../MasterPage/Default.aspx/GetBatchCodeOnKeyEnter",
+                        data: "{BatchCode:'" + $(control)[0].value + "'}",
+                        contentType: "application/json; charset=utf-8",
+                        dataType: "json",
+                        success: function (msg) {
+                            $(control).autocomplete
+                                ({
+                                    source: msg.d,
+                                    selectFirst: true,
+                                    select: function (event, ui) {
+                                        var loc_array = ui.item.value.split('|');
+                                        $(control)[0].value = LTrim(RTrim(loc_array[0]));
+                                        return false;
+                                    }
+                                });
+                            $('#wait').hide();
+                        },
+                        error: function (msg) {
+                            jAlert('Error Description:' + msg.d, 'Error Message', function (r) {
+                                control.focus();
+                            });
+                            $('#wait').hide();
+                            return;
+                        }
+                    });
+            }
+        }
+        $(document).ready(function () {
+            GetMenuDetails11();
+
+        });
+
+
+        // DEBUG: Set to true to always fetch fresh menu data (ignore cache)
+        var FORCE_REFRESH_MENU = false;
+
+        function GetMenuDetails11() {
+             
+            $('#wait').show();
+            var menuData = sessionStorage.getItem("menuaccess");
+            // Check if we need to fetch menu data from server
+            if (FORCE_REFRESH_MENU || !menuData || menuData === "null" || menuData === "") {
+                $.ajax({
+                    type: "POST",
+                    url: "../MasterPage/Default.aspx/GetMenuAccessDetails11",
+                    data: "",
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (msg) {
+                         
+                        if (msg && msg.d && msg.d.menuTree) {
+                            var menuTree = msg.d.menuTree;
+                            sessionStorage.setItem("menuaccess", JSON.stringify(menuTree));
+                            console.log("Menu Data from Server:", JSON.stringify(menuTree, null, 2));
+                            renderMenus(menuTree);
+                        } else {
+                            console.error("Invalid menu data received from server");
+                            alert("Menu data could not be loaded. Please refresh the page.");
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.error("Error loading menu access details:", error);
+                        alert("Failed to load menu. Please check your connection and try again.");
+                    },
+                    complete: function () {
+                        $('#wait').hide();
+                    }
+                });
+            } else {
+                // Use cached menu data
+                try {
+                    var menuTree = JSON.parse(menuData);
+                    console.log("Menu Data from Cache:", JSON.stringify(menuTree, null, 2));
+                    renderMenus(menuTree);
+                } catch (e) {
+                    console.error("Error parsing cached menu data:", e);
+                    sessionStorage.removeItem("menuaccess");
+                    GetMenuDetails11(); // Retry
+                }
+                $('#wait').hide();
+            }
+        }
+
+
+        ///arvind
+        function ValidateAccess(menuArray) {
+            var currentUrl = window.location.pathname.toLowerCase();
+            currentUrl = currentUrl.replace(/^\/+/, "");
+            var Aru_AccessHold = false;
+            for (var i = 0; i < menuArray.length; i++) {
+                if (menuArray[i].LicenseNo && menuArray[i].state === "1") {
+                    var pageRoute = menuArray[i].LicenseNo.toLowerCase();
+                    if (currentUrl.includes(pageRoute)) {
+                        Aru_AccessHold = true;
+                        break;
+                    }
+                }
+            }
+            var hasQueryString = window.location.search && window.location.search.length > 0;
+            if (!Aru_AccessHold && currentUrl.toLowerCase() !== "erploginscreen" && !hasQueryString) {
+                var userName = '<%= Session["UserName"] %>';
+                if (userName.toLowerCase() !== 'admin' && userName.toLowerCase() !== 'superadmin') {
+                    jAlert('You are not allowed to access this page. Please contact the administrator.', 'Access Denied',
+                        function () {
+                            window.location.href = '/ERPLoginScreen';
+                        }
+                    );
+                }
+            }
+        }
+        // Helper function to render menus
+        function renderMenus(menuTree) {
+            if (!menuTree || menuTree.length === 0) {
+                console.warn("No menu items to render");
+                return;
+            }
+
+            // Clear and render first menu (mainul)
+            var mainUl = document.getElementById("mainul");
+            if (mainUl && menuTree.length > 0) {
+                mainUl.innerHTML = "";
+                buildBootstrapMenu(menuTree[0], mainUl, 0);
+                autoFlipSubmenus()
+                mainUl.style.display = "block";
+                console.log("Main menu rendered successfully");
+            } else {
+                console.error("mainul element not found or no menu data for index 0");
+            }
+
+            // If there's a second menu and Ul1 exists, render it
+            if (menuTree.length > 1) {
+                var ul1 = document.getElementById("Ul1");
+                if (ul1) {
+                    ul1.innerHTML = "";
+                    buildBootstrapMenu(menuTree[1], ul1, 0);
+                    autoFlipSubmenus();
+                    ul1.style.display = "block";
+                    console.log("Secondary menu (Ul1) rendered successfully");
+                } else {
+                    console.warn("Ul1 element not found, skipping secondary menu");
+                }
+            }
+        }
+
+        function buildBootstrapMenu1(data, parentUl, level) {
+            if (!data || !Array.isArray(data)) {
+                console.error("Invalid data passed to buildBootstrapMenu:", data);
+                return;
+            }
+
+            data.forEach((item, index) => {
+                if (!item || !item.Menu_Name) {
+                    console.warn("Skipping invalid menu item:", item);
+                    return;
+                }
+
+                var li = document.createElement("li");
+                li.id = item.Menu_ID;
+
+                // Enhanced color handling with fallback
+                var menuColor = item.Color && item.Color.trim() !== "" ? item.Color : "#4040bd";
+
+                // Create lighter shade for hover effect
+                var lighterColor = adjustColorBrightness(menuColor, 40);
+
+                // =========================
+                // TOP LEVEL MENU
+                // =========================
+                if (level === 0) {
+                    li.className = "nav-item dropdown menu-item-animated";
+
+                    var a = document.createElement("a");
+                    a.href = "#";
+                    a.className = "nav-link dropdown-toggle top-menu-link";
+                    a.setAttribute("data-toggle", "dropdown");
+                    a.style.cssText = `
+                        position: relative;
+                        transition: all 0.3s ease;
+                        padding: 14px 10px;
+                        border-radius: 5px;
+                    `;
+
+                    // Removed hover listeners to prevent color/background change
+                    /*
+                    a.addEventListener('mouseenter', function () {
+                        this.style.background = `linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05))`;
+                        this.style.transform = 'translateY(-2px)';
+                        this.style.boxShadow = `0 4px 8px rgba(0,0,0,0.2)`;
+                    });
+
+                    a.addEventListener('mouseleave', function () {
+                        this.style.background = '';
+                        this.style.transform = 'translateY(0)';
+                        this.style.boxShadow = 'none';
+                    });
+                    */
+
+                    a.innerHTML = `
+                        <b style="display: flex; align-items: center; gap: 5px;">
+                            <span class="menu-icon" >•</span>
+                            <font color="${menuColor}" style="
+                                font-weight: 600;
+                                letter-spacing: 0.5px;
+                                text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+                                filter: brightness(1.3);
+                            ">
+                                ${item.Menu_Name}
+                            </font>
+                        </b>`;
+
+                    li.appendChild(a);
+                }
+
+                // =========================
+                // SUB MENU (LEVEL 2+)
+                // =========================
+                else {
+                    li.className = item.Children && item.Children.length > 0
+                        ? "dropdown submenu-item"
+                        : "submenu-item";
+
+                    var a = document.createElement("a");
+                    a.href = item.Url ? item.Url : "#";
+                    a.style.cssText = `
+                        transition: all 0.3s ease;
+                        padding: 8px 15px;
+                        display: block;
+                        border-left: 3px solid ;
+                    `;
+
+                    if (item.Children && item.Children.length > 0) {
+                        a.className = "dropdown-toggle submenu-link";
+                        a.setAttribute("data-toggle", "dropdown");
+                    } else {
+                        a.className = "submenu-link";
+                    }
+
+                    // Removed hover listeners to prevent color/background change
+                    /*
+                    a.addEventListener('mouseenter', function () {
+                        this.style.background = `linear-gradient(90deg, ${item.Color}15, )`;
+                        this.style.borderLeftColor = item.Color;
+                        this.style.paddingLeft = '20px';
+                        this.style.transform = 'translateX(5px)';
+                    });
+
+                    a.addEventListener('mouseleave', function () {
+                        this.style.background = '';
+                        this.style.borderLeftColor = '';
+                        this.style.paddingLeft = '15px';
+                        this.style.transform = 'translateX(0)';
+                    });
+                    */
+
+                    a.innerHTML = `
+                        <b style="display: flex; align-items: center; justify-content: space-between;">
+                            <span style="display: flex; align-items: center; gap: 8px;">
+                                <i class="fa fa-circle" style="
+                                    font-size: 6px;
+                                    color: ${item.Color};
+                                    opacity: 0.7;
+                                "></i>
+                                <font style="
+                                    font-size: 15px;
+                                    color: ${item.Color};
+                                    font-weight: 500;
+                                ">
+                                    ${item.Menu_Name}
+                                </font>
+                            </span>
+                            ${item.Children && item.Children.length > 0
+                            ? `<i class="fa fa-caret-right" style="
+                                    color: ${item.Color};
+                                    opacity: 0.6;
+                                    transition: transform 0.3s ease;
+                                "></i>`
+                            : ''}
+                        </b>`;
+
+                    li.appendChild(a);
+                }
+
+                // =========================
+                // CHILD MENU
+                // =========================
+                if (item.Children && item.Children.length > 0) {
+                    var ul = document.createElement("ul");
+
+                    if (level === 0) {
+                        ul.className = "dropdown-menu enhanced-dropdown";
+                        ul.style.cssText = `
+                            border: none;
+                            border-radius: 8px;
+                            box-shadow: rgb(0 0 0) 0px 10px 30px;
+                            padding: 10px 0;
+                            margin-top: 5px;
+                            background: linear-gradient(135deg, #ffffff, #f8f9fa);
+                            border-top: 3px solid ${menuColor};
+                        `;
+                    } else {
+                        var sideClass = (item.Srno == 0) ? "subleftside" : "subrightside";
+                        ul.className = "dropdown-menu enhanced-dropdown " + sideClass;
+                        ul.style.cssText = `
+                            border: none;
+                            border-radius: 8px;
+                            box-shadow: rgb(0 0 0) 0px 10px 30px;
+                            padding: 8px 0;
+                            background: #ffffff;
+                            border-left: 3px solid ${menuColor};
+                        `;
+                    }
+
+                    buildBootstrapMenu(item.Children, ul, level + 1);
+                    li.appendChild(ul);
+                }
+
+                parentUl.appendChild(li);
+            });
+        }
+        function buildBootstrapMenu(data, parentUl, level) {
+            if (!data || !Array.isArray(data)) return;
+
+            data.forEach((item) => {
+
+                var li = document.createElement("li");
+                li.id = item.Menu_ID;
+
+                var menuColor = item.Color && item.Color.trim() !== "" ? item.Color : "#4040bd";
+
+                // =========================
+                // TOP LEVEL
+                // =========================
+                if (level === 0) {
+
+                    li.className = "nav-item dropdown menu-item-animated";
+
+                    var a = document.createElement("a");
+                    a.href = "#";
+                    a.className = "nav-link dropdown-toggle top-menu-link";
+                    a.setAttribute("data-toggle", "dropdown");
+
+                    a.innerHTML = `
+                <b style="display:flex;align-items:center;gap:5px;">
+                    <span class="menu-icon">•</span>
+                    <font color="${menuColor}" style="font-weight:600;">
+                        ${item.Menu_Name}
+                    </font>
+                </b>`;
+
+                    li.appendChild(a);
+                }
+
+                // =========================
+                // SUB LEVEL
+                // =========================
+                else {
+
+                    li.className = item.Children && item.Children.length > 0
+                        ? "dropdown submenu-item"
+                        : "submenu-item";
+
+                    var a = document.createElement("a");
+                    a.href = item.Url ? item.Url : "#";
+                    a.className = item.Children && item.Children.length > 0
+                        ? "dropdown-toggle submenu-link"
+                        : "submenu-link";
+
+                    a.innerHTML = `
+                <b style="display:flex;justify-content:space-between;">
+                    <span style="display:flex;align-items: center;gap:8px;">
+                        <i class="fa fa-circle" style="font-size:6px;color:${menuColor};"></i>
+                        <span style="font-size:15px;color:${menuColor};">
+                            ${item.Menu_Name}
+                        </span>
+                    </span>
+                    ${item.Children && item.Children.length > 0
+                            ? `<i class="fa fa-caret-right" style="color:${menuColor};"></i>`
+                            : ''}
+                </b>`;
+
+                    li.appendChild(a);
+                }
+
+                // =========================
+                // CHILD MENU
+                // =========================
+                if (item.Children && item.Children.length > 0) {
+
+                    var ul = document.createElement("ul");
+
+                    if (level === 0) {
+
+                        ul.className = "dropdown-menu enhanced-dropdown";
+                        ul.style.cssText = `
+                    border:none;
+                    border-radius:8px;
+                    box-shadow:rgb(0 0 0) 0px 10px 30px;
+                    padding:10px 0;
+                    margin-top:5px;
+                    background:#ffffff;
+                    border-top:3px solid ${menuColor};
+                `;
+
+                    } else {
+
+                        // ✅ Removed Srno logic
+                        ul.className = "dropdown-menu enhanced-dropdown";
+                        ul.style.cssText = `
+                    border:none;
+                    border-radius:8px;
+                    box-shadow:rgb(0 0 0) 0px 10px 30px;
+                    padding:8px 0;
+                    background:#ffffff;
+                    border-left:3px solid ${menuColor};
+                `;
+                    }
+
+                    buildBootstrapMenu1(item.Children, ul, level + 1);
+                    li.appendChild(ul);
+                }
+
+                parentUl.appendChild(li);
+            });
+        }
+
+        function autoFlipSubmenus() {
+
+            document.querySelectorAll('.submenu-item').forEach(function (menuItem) {
+
+                menuItem.addEventListener('mouseenter', function () {
+
+                    const submenu = this.querySelector('.dropdown-menu');
+                    if (!submenu) return;
+
+                    submenu.classList.remove('flip');
+
+                    // temporarily show to calculate
+                    submenu.style.visibility = 'hidden';
+                    submenu.style.display = 'block';
+
+                    const rect = submenu.getBoundingClientRect();
+
+                    if (rect.right > window.innerWidth) {
+                        submenu.classList.add('flip');
+                    }
+
+                    submenu.style.visibility = '';
+                    submenu.style.display = '';
+                });
+
+            });
+
+        }
+
+
+        // Helper function to adjust color brightness
+        function adjustColorBrightness(color, percent) {
+            var num = parseInt(color.replace("#", ""), 16),
+                amt = Math.round(2.55 * percent),
+                R = (num >> 16) + amt,
+                G = (num >> 8 & 0x00FF) + amt,
+                B = (num & 0x0000FF) + amt;
+            return "#" + (0x1000000 + (R < 255 ? R < 1 ? 0 : R : 255) * 0x10000 +
+                (G < 255 ? G < 1 ? 0 : G : 255) * 0x100 + (B < 255 ? B < 1 ? 0 : B : 255))
+                .toString(16).slice(1);
+        }
+
+        function ValidateAlpha(evt) {
+            var keyCode = (evt.which) ? evt.which : evt.keyCode
+            //  if ((keyCode < 65 || keyCode > 90) && (keyCode < 97 || keyCode > 122) && keyCode != 32 && keyCode != 32)
+            if ((keyCode < 65 || keyCode > 90) && (keyCode < 97 || keyCode > 122) && keyCode != 32 && keyCode != 39 && keyCode != 45 && keyCode != 46 && keyCode != 8)
+                return false;
+            return true;
+        }
+
+        function fngetStandard(BatchCode) {  //old
+             
+            $('#wait').show();
+            $.ajax({
+                type: "POST",
+                url: "../MasterPage/Default.aspx/GetStandard",
+                data: "{BatchCode:'" + BatchCode + "'}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                    if (msg.d.length > 0 || msg.d[0] != "") {
+                        $('#ddlclass').children('option').remove();
+                        $("#ddlclass").append('<option value="0">SELECT</option>');
+                        for (var i = 0; i < msg.d.length; i++) {
+                            $("#ddlclass").append("<option>" + (msg.d[i].ClassFor).toUpperCase() + "</option>");
+                        }
+                    }
+                    $('#wait').hide();
+                },
+                error: function (msg) {
+                    jAlert('Error Description:' + msg.d, 'Error Message', function (r) {
+
+                    });
+                    $('#wait').hide();
+                    return;
+                }
+            });
+        }
+
+
+
+        function fngetStandardexam(BatchCode) {// same methd for exam
+             
+            $('#wait').show();
+            $.ajax({
+                type: "POST",
+                url: "../MasterPage/Default.aspx/GetStandardexam",
+                data: "{BatchCode:'" + BatchCode + "'}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                    if (msg.d.length > 0 || msg.d[0] != "") {
+                        $('#ddlclass').children('option').remove();
+                        $("#ddlclass").append('<option value="0">SELECT</option>');
+                        for (var i = 0; i < msg.d.length; i++) {
+                            $("#ddlclass").append("<option>" + (msg.d[i].ClassFor).toUpperCase() + "</option>");
+                        }
+                    }
+                    $('#wait').hide();
+                },
+                error: function (msg) {
+                    jAlert('Error Description:' + msg.d, 'Error Message', function (r) {
+
+                    });
+                    $('#wait').hide();
+                    return;
+                }
+            });
+        }
+
+
+
+
+        function fngetStandardclass(BatchCode, ratio) {
+            $('#wait').show();
+            $.ajax({
+                type: "POST",
+                url: "../MasterPage/Default.aspx/GetStandard",
+                data: "{BatchCode:'" + BatchCode + "'}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                    if (ratio == "3" || ratio == "4") {
+                        if (msg.d.length > 0 || msg.d[0] != "") {
+                            $('#ddlclass_notebook').children('option').remove();
+                            $("#ddlclass_notebook").append('<option value="0">----Select----</option>');
+                            for (var i = 0; i < msg.d.length; i++) {
+                                $("#ddlclass_notebook").append("<option>" + (msg.d[i].ClassFor).toUpperCase() + "</option>");
+                            }
+                        }
+                    }
+                    else if (ratio == "7" || ratio == "8") {
+                        if (msg.d.length > 0 || msg.d[0] != "") {
+                            $('#ddlclass_other').children('option').remove();
+                            $("#ddlclass_other").append('<option value="0">----Select----</option>');
+                            for (var i = 0; i < msg.d.length; i++) {
+                                $("#ddlclass_other").append("<option>" + (msg.d[i].ClassFor).toUpperCase() + "</option>");
+                            }
+                        }
+                    }
+                    else {
+                        if (msg.d.length > 0 || msg.d[0] != "") {
+                            $('#ddlclass_order').children('option').remove();
+                            $("#ddlclass_order").append('<option value="0">Select</option>');
+                            for (var i = 0; i < msg.d.length; i++) {
+                                $("#ddlclass_order").append("<option>" + (msg.d[i].ClassFor).toUpperCase() + "</option>");
+                            }
+                        }
+                    }
+                    $('#wait').hide();
+                },
+                error: function (msg) {
+                    jAlert('Error Description:' + msg.d, 'Error Message', function (r) {
+
+                    });
+                    $('#wait').hide();
+                    return;
+                }
+            });
+        }
+        function fngetbatchcode(radio) {
+             
+            $('#wait').show();
+            $.ajax({
+                type: "POST",
+                url: "../MasterPage/Default.aspx/GetBatchcodemaster",
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                     
+                    var CheckSection = '<%= Session["AssignedSectionStatus"] %>';
+                    if (parseInt(radio) == "1") {
+                        if (msg.d.length > 0 || msg.d[0] != "") {
+                            if (CheckSection == "0" || CheckSection == null) {
+                                $('#ddlbatch').children('option').remove();
+                                //$("#ddlbatch").append('<option value="0">Select</option>');
+                                $("#ddlbatch").append('<option value="0">SELECT</option>');
+                                for (var i = 0; i < msg.d.length; i++) {
+                                    $("#ddlbatch").append("<option>" + (msg.d[i].BatchCode).toUpperCase() + "</option>");
+                                }
+                            }
+                            else {
+                                $('#ddlbatch').children('option').remove();
+                                $("#ddlbatch").append('<option value="-1">SELECT</option>');
+                                for (var i = 0; i < msg.d.length; i++) {
+                                    $("#ddlbatch").append("<option>" + (msg.d[i].BatchCode).toUpperCase() + "</option>");
+                                }
+                            }
+                        }
+                    }
+                    else if (parseInt(radio) == "2") {
+                        if (msg.d.length > 0 || msg.d[0] != "") {
+                            if (CheckSection == "0" || CheckSection == null) {
+                                $('#ddlbatchcode').children('option').remove();
+                                $("#ddlbatchcode").append('<option value="0">SELECT</option>');
+                                $("#ddlbatch").append('<option value="1">YYY</option>');
+                                for (var i = 0; i < msg.d.length; i++) {
+                                    $("#ddlbatchcode").append("<option>" + (msg.d[i].BatchCode).toUpperCase() + "</option>");
+                                }
+                            }
+                            else {
+                                $('#ddlbatchcode').children('option').remove();
+                                $('#ddlbatch').children('option').remove();
+                                $("#ddlbatch").append('<option value="-1">SELECT</option>');
+                                $("#ddlbatchcode").append('<option value="-1">SELECT</option>');
+                                for (var i = 0; i < msg.d.length; i++) {
+                                    $("#ddlbatchcode").append("<option>" + (msg.d[i].BatchCode).toUpperCase() + "</option>");
+                                }
+                                for (var i = 0; i < msg.d.length; i++) {
+                                    $("#ddlbatch").append("<option>" + (msg.d[i].BatchCode).toUpperCase() + "</option>");
+                                }
+                            }
+                        }
+                    }
+                    else if (parseInt(radio) == "3") {
+                        if (msg.d.length > 0 || msg.d[0] != "") {
+                            if (CheckSection == "0" || CheckSection == null) {
+                                $('#ddlbatch').children('option').remove();
+                                // $("#ddlbatch").append('<option value="0">Select</option>');
+                                $("#ddlbatch").append('<option value="1">YYY</option>');
+                                for (var i = 0; i < msg.d.length; i++) {
+                                    $("#ddlbatch").append("<option>" + (msg.d[i].BatchCode).toUpperCase() + "</option>");
+                                }
+                            }
+                            else {
+                                $('#ddlbatch').children('option').remove();
+                                $("#ddlbatch").append('<option value="-1">SELECT</option>');
+                                for (var i = 0; i < msg.d.length; i++) {
+                                    $("#ddlbatch").append("<option>" + (msg.d[i].BatchCode).toUpperCase() + "</option>");
+                                }
+                            }
+                        }
+                    }
+                    else if (parseInt(radio) == "4") {
+                        if (msg.d.length > 0 || msg.d[0] != "") {
+                            if (CheckSection == "0" || CheckSection == null) {
+                                $('#ddlbatch').children('option').remove();
+                                // $("#ddlbatch").append('<option value="0">Select</option>');
+                                $("#ddlbatch").append('<option value="1">YYY</option>');
+                                for (var i = 0; i < msg.d.length; i++) {
+                                    $("#ddlbatch").append("<option>" + (msg.d[i].BatchCode).toUpperCase() + "</option>");
+                                }
+                            }
+                            else {
+                                $('#ddlbatch').children('option').remove();
+                                $("#ddlbatch").append('<option value="-1">YYY</option>');
+                                for (var i = 0; i < msg.d.length; i++) {
+                                    $("#ddlbatch").append("<option>" + (msg.d[i].BatchCode).toUpperCase() + "</option>");
+                                }
+                            }
+                        }
+                    }
+                    else if (parseInt(radio) == "5") {
+                        if (msg.d.length > 0 || msg.d[0] != "") {
+                            if (CheckSection == "0" || CheckSection == null) {
+                                $('#ddlbatch').children('option').remove();
+                                // $("#ddlbatch").append('<option value="0">Select</option>');
+                                $("#ddlbatch").append('<option value="0">ALL</option>');
+                                for (var i = 0; i < msg.d.length; i++) {
+                                    $("#ddlbatch").append("<option>" + (msg.d[i].BatchCode).toUpperCase() + "</option>");
+                                }
+                            }
+                            else {
+                                $('#ddlbatch').children('option').remove();
+                                $("#ddlbatch").append('<option value="-1">ALL</option>');
+                                for (var i = 0; i < msg.d.length; i++) {
+                                    $("#ddlbatch").append("<option>" + (msg.d[i].BatchCode).toUpperCase() + "</option>");
+                                }
+                            }
+                        }
+                    }
+                    else if (parseInt(radio) == "6") {
+                        if (msg.d.length > 0 || msg.d[0] != "") {
+                            if (CheckSection == "0" || CheckSection == null) {
+                                $('#ddlbatch').children('option').remove();
+                                // $("#ddlbatch").append('<option value="0">Select</option>');
+                                for (var i = 0; i < msg.d.length; i++) {
+                                    $("#ddlbatch").append("<option>" + (msg.d[i].BatchCode).toUpperCase() + "</option>");
+                                }
+                                fngetStandard(msg.d[0].BatchCode);
+                            }
+                            else {
+                                $('#ddlbatch').children('option').remove();
+                                for (var i = 0; i < msg.d.length; i++) {
+                                    $("#ddlbatch").append("<option>" + (msg.d[i].BatchCode).toUpperCase() + "</option>");
+                                }
+                                fngetStandard(msg.d[0].BatchCode);
+                            }
+                        }
+                    }
+                    else if (parseInt(radio) == "7") {
+                        if (msg.d.length > 0 || msg.d[0] != "") {
+                            if (CheckSection == "0" || CheckSection == null) {
+                                $('#ddlbatch1').children('option').remove();
+                                $("#ddlbatch1").append('<option value="0">YYY</option>');
+                                for (var i = 0; i < msg.d.length; i++) {
+                                    $("#ddlbatch1").append("<option>" + (msg.d[i].BatchCode).toUpperCase() + "</option>");
+                                }
+                            }
+                            else {
+                                $('#ddlbatch1').children('option').remove();
+                                $("#ddlbatch1").append('<option value="-1">YYY</option>');
+                                for (var i = 0; i < msg.d.length; i++) {
+                                    $("#ddlbatch1").append("<option>" + (msg.d[i].BatchCode).toUpperCase() + "</option>");
+                                }
+                            }
+                        }
+                    }
+                    else if (parseInt(radio) == "8") {
+                        if (msg.d.length > 0 || msg.d[0] != "") {
+                            if (CheckSection == "0" || CheckSection == null) {
+                                $('#ddlbatch').children('option').remove();
+                                $("#ddlbatch").append('<option value="0">ALL</option>');
+                                for (var i = 0; i < msg.d.length; i++) {
+                                    $("#ddlbatch").append('<option value="' + msg.d[i].BatchID + '">' + msg.d[i].BatchCode.toUpperCase() + '</option>');
+
+                                }
+                            }
+                            else {
+                                $('#ddlbatch').children('option').remove();
+                                $("#ddlbatch").append('<option value="-1">ALL</option>');
+                                for (var i = 0; i < msg.d.length; i++) {
+                                    $("#ddlbatch").append('<option value="' + msg.d[i].BatchID + '">' + msg.d[i].BatchCode.toUpperCase() + '</option>');
+                                }
+                            }
+                        }
+                    }
+                    $('#wait').hide();
+                },
+                error: function (msg) {
+                    jAlert('Error Description:' + msg.d, 'Error Message', function (r) {
+
+                    });
+                    $('#wait').hide();
+                    return;
+                }
+            });
+        }
+        function fngetbatchcodes(cnt) {
+            $('#wait').show();
+            $.ajax({
+                type: "POST",
+                url: "../MasterPage/Default.aspx/GetBatchcodemastercourse",
+                data: "{ID: '" + cnt + "' }",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                     
+                    if (msg.d.length > 0 || msg.d[0] != "") {
+                        $('#ddlbatch').children('option').remove();
+                        //  $("#ddlbatch").append('<option value="0">Select</option>');
+                        for (var i = 0; i < msg.d.length; i++) {
+                            $("#ddlbatch").append("<option>" + (msg.d[i].BatchCode).toUpperCase() + "</option>");
+                        }
+                        fngetStandard(msg.d[0].BatchCode);
+                    }
+                    $('#wait').hide();
+
+                },
+                error: function (msg) {
+                    jAlert('Error Description:' + msg.d, 'Error Message', function (r) {
+
+                    });
+                    $('#wait').hide();
+                    return;
+                }
+            });
+
+        }
+
+
+        function fngetbatchcodesexam(cnt) {
+            $('#wait').show();
+            $.ajax({
+                type: "POST",
+                url: "../MasterPage/Default.aspx/GetBatchcodemastercourseexam",
+                data: "{ID: '" + cnt + "' }",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                     
+                    if (msg.d.length > 0 || msg.d[0] != "") {
+                        $('#ddlbatch').children('option').remove();
+                        //  $("#ddlbatch").append('<option value="0">Select</option>');
+                        for (var i = 0; i < msg.d.length; i++) {
+                            $("#ddlbatch").append("<option>" + (msg.d[i].BatchCode).toUpperCase() + "</option>");
+                        }
+                        fngetStandardexam(msg.d[0].BatchCode);
+                    } $('#wait').hide();
+
+
+                },
+                error: function (msg) {
+                    jAlert('Error Description:' + msg.d, 'Error Message', function (r) {
+
+                    });
+                    $('#wait').hide();
+                    return;
+                }
+            });
+
+        }
+
+
+        function fngetDivison(batch, standard) {
+            $('#wait').show();
+            $.ajax
+                ({
+                    type: "POST",
+                    url: "../MasterPage/Default.aspx/GetDivision",
+                    data: "{batchcode:'" + batch + "',classname:'" + standard + "'}",
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (msg) {
+
+                        if (msg.d.length > 0) {
+                            $('#ddldivision').get(0).options.length = 0
+                            $('#ddldivision').get(0).options[0] = new Option("SELECT", "0");
+                            $.each(msg.d, function (index, item) {
+                                $('#ddldivision').get(0).options[$('#ddldivision').get(0).options.length] = new Option(item.Division, item.Division);
+                            });
+                            $('#ddldivision').focus();
+                        }
+                        $('#wait').hide();
+                    },
+                    error: function (msg) {
+                        jAlert('Loading Error', 'Error Message', function (r) {
+                            $('#ddldivision').focus();
+                        });
+                        $('#wait').hide();
+                        return;
+                    }
+                });
+        }
+
+
+
+
+        function fngetout() {
+            $('#wait').show();
+             
+            $.ajax
+                ({
+                    type: "POST",
+                    //url: "frmlogin.aspx/SignIn",
+                    //data: "{UserName:'" + $('#txtUserName')[0].value + "',Password:'" + $('#txtPassword')[0].value + "'}",
+                    url: "../frmlogin.aspx/CheckLogIN",
+                    data: "{UserName:'" + 1 + "',Password:'" + 2 + "',DropVal:'" + 9 + "'}",
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (msg) {
+                         
+                        switch (msg.d) {
+
+                            case 5:
+                                window.location = "../frmLogin";
+                                window.close();
+
+                                return
+                                break;
+                        }
+                        $('#wait').hide();
+                    },
+                    error: function () {
+                        jAlert('Error occured.', 'Information Message', function (r) {
+                            $('#txtUserName').focus();
+                        });
+                        $('#wait').hide();
+                        return
+                    }
+                });
+        }
+
+
+        function fnAccessApply(controlArr) {
+            var Access = '<%= Session["Access"] %>';
+            for (var i = 0; i < controlArr.length; i++) {
+                if (controlArr[i] != "") {
+                    switch (Access.toLowerCase()) {
+                        case "f":
+                            $(controlArr[i]).prop('disabled', null);
+                            break;
+                        case "m":
+                            if (i == 2 || i == 4)
+                                $(controlArr[i]).attr('disabled', 'disabled');
+                            else
+                                $(controlArr[i]).prop('disabled', null);
+                            break;
+                        case "v":
+                            $(controlArr[i]).attr('disabled', 'disabled');
+                            break;
+                        case "n":
+                            $(controlArr[i]).attr('disabled', 'disabled');
+                            break;
+                    }
+                }
+            }
+        }
+        function disabled() {
+            window.history.forward();
+        }
+        disabled();
+        window.onload = disabled;
+        window.onpageshow = function (evt) {
+            if (evt.presisted)
+                disabled()
+        }
+        window.onunload = function () { void (0) }
+
+
+        function FinalAcadmicYear(targetId) {
+            $.ajax({
+                type: "POST",
+                url: "../MasterPage/Default.aspx/GetFinalAcadmicYear",
+                data: JSON.stringify({ Acadmic: '' }), // Use JSON.stringify for data
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                    if (msg && msg.d) { // Simplified null and "null" checks
+                        if (msg.d.length > 0) {
+                            var $target = $('#' + targetId); // Use parameter to target specific select element
+                            $target.empty(); // Clear existing options
+                            $.each(msg.d, function (index, item) {
+                                $target.append(new Option(item.Acadmicyear, item.ID));
+                            });
+                            $.each(msg.d, function (index, item) {
+                                if (item.Isselected) {
+                                    $target.val(item.ID);
+                                }
+                            });
+                        }
+                    }
+                },
+                error: function (msg) {
+                    alert("An error occurred: " + msg.statusText); // Improved error message
+                    document.body.style.cursor = "default";
+                }
+            });
+        }
+
+
+        function setAcademicYear(control) {
+            $('#wait').show();
+            $.ajax({
+                type: "POST",
+                url: "../MasterPage/Default.aspx/GetFinalAcadmicYear",
+                data: "{Acadmic:" + control + "}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                    if (msg != "null" && msg != null) {
+                        if (msg.d != "null" && msg.d != null) {
+                            if (msg.d.length > 0) {
+                                window.location.reload();
+                            }
+                        }
+                        $('#wait').hide();
+                    }
+                    $('#wait').hide();
+                },
+                error: function (msg) {
+                    alert(msg.d);
+                    document.body.style.cursor = "default";
+                    $('#wait').hide();
+                }
+            });
+        }
+
+
+        function TodayAdmission1() {
+            $('#wait').show();
+             
+            $.ajax({
+                type: "POST",
+                url: "../Home/HomPg.aspx/Todayadmission1",
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                     
+                    if (msg.d.length > 0) {
+                        AssignvalueTextBoxes3(msg.d[0]);
+                        $('#wait').hide();
+                    }
+                    else {
+                    }
+                },
+                error: function (msg) {
+                    jAlert('Loading Error ' + msg.d, 'Error Message', function (r) {
+                        $('#wait').hide();
+                    });
+                    return;
+                }
+            });
+        }
+
+
+        function AssignvalueTextBoxes3(item) {
+             
+            if (item.Alternateno != 0) {
+                $('#button13')[0].innerHTML = item.Alternateno;
+                $(".noti1").css("background", "red");
+            }
+
+            var alterno = item.Alternateno;
+            if (alterno == 0) {
+
+            }
+        }
+
+
+
+        function Birthday1() {
+            $('#wait').show();
+             
+            $.ajax({
+                type: "POST",
+                url: "../Home/HomPg.aspx/Birthday1",
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                     
+                    if (msg.d.length > 0) {
+                        AssignvalueTextBoxes4(msg.d[0]);
+                        $('#wait').hide();
+                    }
+                    else {
+                    }
+                },
+                error: function (msg) {
+                    jAlert('Loading Error ' + msg.d, 'Error Message', function (r) {
+                        $('#wait').hide();
+                    });
+                    return;
+                }
+            });
+        }
+
+
+
+        function AssignvalueTextBoxes4(item) {
+             
+            //   $('#button12')[0].value = item.BookSetNo;
+            if (item.BookSetNo != 0) {
+                $('#button12')[0].innerHTML = item.BookSetNo;
+                $(".noti3").css("background", "red");
+            }
+            else {
+                // $('#button12')[0].innerHTML = "0";
+            }
+            var bookseat = item.BookSetNo;
+            if (bookseat == 0) {
+
+                //$('#button12').hide();
+            }
+        }
+        function GetEnquiryCount1() {
+            $.ajax({
+                type: "POST",
+                url: "../Home/HomPg.aspx/GetEnquiryCount",
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                    if (msg.d != null) {
+                        var count = parseInt(msg.d || 0);
+                        window.count = count;
+                        $('#enquiry_count_badge').html(count).show();
+                        $('#lnkEnquiryFollowup').attr('href', '../Enquiry/EnquiryRegistrFollowup.aspx?value=' + count);
+                        //console.log("Count = " + count);                        
+                    }
+                },
+                error: function () {
+                    console.log("Error in AJAX");
+                }
+            });
+        }
+        function Birthdaystaff1() {
+            $('#wait').show();
+             
+            $.ajax({
+                type: "POST",
+                url: "../Home/HomPg.aspx/staffBirthday1",
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                     
+                    if (msg.d.length > 0) {
+                        AssignvalueTextBoxes8(msg.d[0]);
+                        $('#wait').hide();
+                    }
+                    else {
+                    }
+                },
+                error: function (msg) {
+                    jAlert('Loading Error ' + msg.d, 'Error Message', function (r) {
+                        $('#wait').hide();
+                    });
+                    return;
+                }
+            });
+        }
+
+
+        function AssignvalueTextBoxes8(item) {
+             
+            //$('#button11')[0].value = item.PaidFee;
+            if (item.PaidFee != 0) {
+                $('#button15')[0].innerHTML = item.PaidFee;
+                $(".noti4").css("background", "red");
+            }
+            else {
+                //$('#Label1')[0].innerHTML = "0";
+            }
+            var paidfee = item.PaidFee;
+            if (paidfee == 0) {
+
+                // $('#Label1').hide();
+            }
+        }
+
+        function fninsert1() {
+            $('#wait').show();
+             
+            $.ajax({
+                type: "POST",
+                url: "../Home/HomPg.aspx/getlistForHomepage1",
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                     
+                    if (msg.d.length > 0) {
+                        AssignvalueTextBoxes1(msg.d[0]);
+                        $('#wait').hide();
+
+                    }
+                    else {
+                    }
+                },
+                error: function (msg) {
+                    jAlert('Loading Error ' + msg.d, 'Error Message', function (r) {
+                        $('#wait').hide();
+
+                    });
+                    return;
+                }
+            });
+        }
+
+
+        function AssignvalueTextBoxes1(item) {
+             
+            //   $('#button9')[0].value = item.ID;
+            //    $('#button9')[0].innerHTML = item.ID;
+            var idsds = item.ID;
+            if (idsds == 0) {
+
+                $('#button9').hide();
+            }
+
+        }
+
+
+
+
+
+        // ******* ADMISSION ******
+
+
+        function TodayAdmission() {
+             
+            $.ajax({
+                type: "POST",
+                url: "../Home/HomPg.aspx/Todayadmission",
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                     
+                    window.open('../reports/ReportViewer.aspx?FileName=Admission.html', null, 'status:no;dialogWidth:1024px;dialogHeight:700px;dialogHide:true;help:no;scroll:yes');
+                }
+            });
+
+        }
+
+
+        // ******* ADMISSION ******
+
+
+        // ******* BIRTHDAY ******
+
+
+        function Birthday() {
+             
+            $.ajax({
+                type: "POST",
+                url: "../Home/HomPg.aspx/Birthday",
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                     
+                    window.open('../reports/ReportViewer.aspx?FileName=Birthday.html', null, 'status:no;dialogWidth:1024px;dialogHeight:700px;dialogHide:true;help:no;scroll:yes');
+                }
+            });
+
+        }
+
+
+        // ******* BIRTHDAY ******
+
+        // ******* staff BIRTHDAY ******
+
+
+        function Birthdaystaff() {
+             
+            $.ajax({
+                type: "POST",
+                url: "../Home/HomPg.aspx/staffBirthday",
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                     
+                    window.open('../reports/ReportViewer.aspx?FileName=SaffBirthday.html', null, 'status:no;dialogWidth:1024px;dialogHeight:700px;dialogHide:true;help:no;scroll:yes');
+                }
+            });
+
+        }
+
+
+        // *******staff BIRTHDAY ******
+
+
+
+        // ******* LC ******
+
+
+        function fninsert() {
+             
+            $.ajax({
+                type: "POST",
+                url: "../Home/HomPg.aspx/getlistForHomepage",
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                     
+
+                    window.open('../reports/ReportViewer.aspx?FileName=LCReport.html', null, 'status:no;dialogWidth:1024px;dialogHeight:700px;dialogHide:true;help:no;scroll:yes');
+
+                }
+            });
+        }
+
+
+
+
+        function fngettodayadmission() {
+             
+            $.ajax
+                ({
+                    type: "POST",
+                    url: "../Home/HomPg.aspx/gettodayadmission1",
+                    data: "{ReceiptNo:'YYYY'}",
+                    contentType: "application/json;charset=utf-8",
+                    dataType: "json",
+                    success: function () {
+                        // window.open('../Entry/ReceiptViewer.aspx?FileName=bookfeereceipt.txt', null, 'status:no;dialogWidth:470px;dialogHeight:500px;dialogHide:true;help:no;scroll:no');
+                    },
+                    error: function () {
+                        $('#btndownload').attr('disabled', 'disabled');
+                        $('#btnview').attr('disabled', 'disabled');
+                    }
+                });
+        }
+
+
+
+
+
+
+        function fngetbday() {
+
+             
+
+            document.body.style.cursor = "wait";
+            $('#btndownload').attr('disabled', 'disabled');
+            //  $('#btnbtndownload').attr('disabled', 'disabled');
+            $.ajax
+                ({
+
+                    type: "POST",
+                    url: "../Home/HomPg.aspx/getbday",
+                    data: "{}",
+
+                    contentType: "application/json;charset=utf-8",
+                    dataType: "json",
+                    success: function () {
+
+                    },
+                    error: function (msg) {
+                        jAlert('Error while creating file.', 'Error Message', function (r) {
+                            $('#btnsubmit').focus();
+                        });
+
+                    }
+                });
+
+
+        }
+
+        //        //********* Dai;y Collection *****
+
+
+
+
+        function fndaily() {
+             
+            $.ajax({
+                type: "POST",
+                url: "../Home/HomPg.aspx/GetDailyCollection",
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                     
+                    if (msg.d != "null" && msg.d != null && msg.d != "0")
+                    //                if ( msg.d.length > 0) 
+                    {
+                        window.open('../reports/ReportViewer.aspx?FileName=DailyCollectionRegister.html', null, 'status:no;dialogWidth:1024px;dialogHeight:700px;dialogHide:true;help:no;scroll:yes');
+                    }
+                    else {
+
+                        jAlert('Record not found.', 'Information Message', function (r) {
+                        });
+                    }
+                }
+            });
+
+        }
+
+
+        function bigImg(x) {
+            x.style.width = "40px";
+        }
+
+        function normalImg(x) {
+            x.style.width = "28px";
+        }
+        function bigImg1(x) {
+            x.style.width = "48px";
+        }
+
+        function normalImg1(x) {
+            x.style.width = "38px";
+        }
+
+        function bigImg2(x) {
+            x.style.width = "58px";
+        }
+
+        function normalImg2(x) {
+            x.style.width = "48px";
+        }
+        function bigImg3(x) {
+            x.style.width = "50px";
+        }
+
+        function normalImg3(x) {
+            x.style.width = "40px";
+        }
+        function fnGetProfileImage() {
+
+            $('#wait').show();
+
+            $.ajax({
+                type: "POST",
+                url: "../MasterPage/Default.aspx/GetProfileImage",
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+
+                success: function (msg) {
+
+                    if (msg.d != null && msg.d !== "") {
+
+                        var profileImage = msg.d;
+
+                        $('#avatarImg')
+                            .attr('src', profileImage)
+                            .on('error', function () {
+                                // ❌ image failed to load
+                                $(this).hide();
+                                $('#avatarIcon').show();
+                            })
+                            .show();
+
+                        $('#avatarIcon').hide();
+                    }
+
+                    $('#wait').hide();
+                },
+
+                error: function () {
+                    jAlert('Error loading profile image', 'Error');
+                    $('#wait').hide();
+                }
+            });
+        }
+    </script>
+     <style>
+        .mis1 {
+            position: fixed;
+            width: 58px;
+            height: 56px;
+            bottom: 300px;
+            right: 26px;
+            background-color: #25d366;
+            color: #FFF;
+            border-radius: 50px;
+            text-align: center;
+            font-size: 30px;
+            box-shadow: 2px 2px 3px #999;
+            z-index: 100;
+        }
+
+
+        .helpline {
+            position: fixed;
+            width: 58px;
+            height: 56px;
+            bottom: 230px;
+            right: 26px;
+            background-color: #25d366;
+            color: #FFF;
+            border-radius: 50px;
+            text-align: center;
+            font-size: 30px;
+            box-shadow: 2px 2px 3px #999;
+            z-index: 100;
+        }
+
+
+
+
+
+        .support {
+            position: fixed;
+            width: 58px;
+            height: 56px;
+            bottom: 160px;
+            right: 26px;
+            background-color: #25d366;
+            color: #FFF;
+            border-radius: 50px;
+            text-align: center;
+            font-size: 30px;
+            box-shadow: 2px 2px 3px #999;
+            z-index: 100;
+        }
+
+
+
+        .float {
+            position: fixed;
+            width: 58px;
+            height: 56px;
+            bottom: 90px;
+            right: 26px;
+            background-color: #25d366;
+            color: #FFF;
+            border-radius: 50px;
+            text-align: center;
+            font-size: 30px;
+            box-shadow: 2px 2px 3px #999;
+            z-index: 100;
+        }
+
+        .my-float {
+            margin-top: 16px;
+        }
+
+
+/*        Avnish                  */
+        ul > li:last-child ul {
+            right: 4px;
+            /*right: auto;*/
+            left: auto;
+        }
+
+        body {
+            font-family: Book Antiqua;
+        }
+
+        table, th, td {
+            font-family: Book Antiqua;
+        }
+
+
+
+     
+
+       
+	  
+
+/*        #loading-image {
+            position: absolute;
+            top: 120px;
+            left: 607px;
+            z-index: 10000;
+        }*/
+
+        .header {
+            background-color: LIGHTSEAGREEN;
+        }
+
+        .dropdown-menu > li {
+            padding: 3.5px 7px;
+            background-color: White;
+            color: Black;
+            font-weight: bolder;
+            font-family: Book Antiqua;
+        }
+
+        .dropdown, .dropdown-toggle {
+            width: auto;
+            /*padding-left: 1px;*/
+            font-size: small;
+        }
+
+        #btndownload {
+            background-color: green;
+        }
+
+        #btnbtndownload {
+            background-color: orange;
+        }
+
+        #btnclear {
+            /* background-color: Red;*/
+            color: forestgreen;
+            background-color: lightgrey;
+            font-family: bold;
+        }
+
+        #btnexit {
+            /*color: Black;
+            background-color: lightgrey;*/
+            background-color: Red;
+        }
+
+        #btnview {
+            background-color: orange;
+        }
+
+        #navbar-collapse-1 #mainul li #m:hover {
+            background-color: #17668E;
+        }
+
+        #navbar-collapse-1 #mainul #m1:hover {
+            background-color: #17668E;
+        }
+
+        .rahulCEO {
+            /* animation: color-change 2s infinite;              */
+            color: #09fd6a;
+        }
+
+        .rahulTCEO:hover {
+            text-decoration: underline;
+            color: #ffaebc;
+           
+        }
+
+        /* @keyframes color-change {        
+         25% { color: green; }         
+         75% { color: mediumpurple;}  */
+
+         /* //new added*/
+
+        /* RIGHT SIDE WRAPPER */
+        #rightin {
+            float: right;
+            margin-right: 24px;
+        }
+
+        /* MAIN WRAPPER */
+        .user-menu-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        /* ================= DROPDOWN ================= */
+
+        /* DEFAULT HIDDEN STATE */
+        .dropdown-menus {
+            display: block; /* required for animation */
+            position: absolute;
+            right: 0;
+            top: 60px;
+            width: 180px;
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            z-index: 9999;
+            opacity: 0;
+            transform: translateY(10px);
+            pointer-events: none;
+            transition: all 0.25s ease;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+        }
+
+        /* ✅ HOVER OPEN */
+        .user-menu-wrapper:hover .dropdown-menus {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        /* ✅ CLICK OPEN (JS CLASS) */
+        .dropdown-menus.show-menu {
+            opacity: 1 !important;
+            transform: translateY(0) !important;
+            pointer-events: auto !important;
+        }
+
+        /* ================= AVATAR ================= */
+
+        /* ICON */
+        .avatar-icon {
+            font-size: 42px;
+            color: #4040bd;
+            cursor: pointer;
+            display: block;
+            margin: 0.75rem;
+            padding: 0.5rem;
+            transition: 0.2s ease;
+        }
+
+        /* IMAGE */
+        .avatar-img {
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            cursor: pointer;
+            object-fit: cover;
+            display: none;
+            border: 3px solid #4040bd;
+           /* margin: 0.5rem;*/
+            transition: 0.2s ease;
+        }
+
+            /* HOVER EFFECT ON AVATAR */
+            .avatar-icon:hover,
+            .avatar-img:hover {
+                transform: scale(1.05);
+            }
+
+        /* ================= MENU ITEMS ================= */
+
+        .menunew-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            text-decoration: none;
+            color: black;
+            font-weight: bold;
+            gap: 8px;
+            transition: 0.2s;
+        }
+
+            .menunew-item:hover {
+                background: #f2f2f2;
+            }
+
+        /* ICON INSIDE MENU */
+        .menunew-icon {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* USER TEXT */
+        .menunew-user {
+            padding: 5px;
+            font-size: 15px;
+            color: #555;
+            border-bottom: 1px solid #ddd;
+        }
+
+
+        /* 🔔 Notification Button */
+        .notification-btn {
+            position: absolute;
+            top: -5px;
+            right: -8px;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #eef0ff;
+            border-radius: 50%;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+            text-decoration: none !important;
+            z-index: 2;
+        }
+
+            .notification-btn .fa-bell {
+                font-size: 14px;
+                color: #4040bd;
+            }
+
+            /* 🔴 Badge */
+            .notification-btn .notif-badge {
+                position: absolute;
+                top: -4px;
+                right: -4px;
+                background: #ff4757;
+                color: #fff;
+                font-size: 9px;
+                font-weight: bold;
+                min-width: 16px;
+                height: 16px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 50%;
+                border: 2px solid #fff;
+                animation: pulse-ring 2s infinite;
+            }
+
+        /* Pulse Animation */
+        @keyframes pulse-ring {
+            0% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(255, 71, 87, 0.5);
+            }
+
+            70% {
+                transform: scale(1.15);
+                box-shadow: 0 0 0 6px rgba(255, 71, 87, 0);
+            }
+
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(255, 71, 87, 0);
+            }
+        }
+
+        .notification-btn:hover .notif-badge {
+            animation: none;
+        }
+        /*//end*/
+    </style>
+    <script>
+        var isInitialLoading = true;
+
+        function runCounter(duration) {
+            var count = 0;
+            var counterElement = $('#counter-value');
+            var statusElement = $('#loading-status-text');
+            var statuses = ["Initializing...", "Loading...", "Preparing...", "Ready"];
+
+            $('#loading').removeClass('fade-out').show();
+
+            var interval = setInterval(function () {
+                count += Math.floor(Math.random() * 5) + 1;
+                if (count >= 100) {
+                    count = 100;
+                    clearInterval(interval);
+                    isInitialLoading = false;
+                    setTimeout(function () {
+                        // Only hide if no AJAX is currently processing
+                        if ($.active === 0) {
+                            $('#loading').addClass('fade-out');
+                        }
+                    }, 300);
+                }
+                counterElement.text(count);
+
+                if (count % 25 === 0) {
+                    var statusIdx = Math.floor(count / 25);
+                    if (statusIdx < statuses.length) {
+                        statusElement.text(statuses[statusIdx]);
+                    }
+                }
+            }, duration || 30);
+        }
+        // Global Error Handler to hide loader if JS fails
+        window.onerror = function () {
+            // $('#loading').addClass('fade-out');
+            $('#wait').hide();
+        };
+        $(document).ready(function () {
+            //  runCounter(40);
+
+            // Show loader on page navigation (Postbacks)
+            $(window).on('beforeunload', function () {
+                // $('#loading').removeClass('fade-out').show();
+                //  $('#counter-value').text('0');
+                //  $('#loading-status-text').text('NAVIGATING...');
+            });
+
+            // Global AJAX Loader Sync
+            $(document).ajaxStart(function () {
+                $('#loading').removeClass('fade-out').show();
+                // Only change text if not in initial loading phase to avoid flickering
+                if (!isInitialLoading) {
+                    //   $('#counter-value').text('...');
+                    //   $('#loading-status-text').text('PROCESSING...');
+                }
+            }).ajaxStop(function () {
+                // Only hide if initial loading animation is also done
+                if (!isInitialLoading) {
+                    //   $('#loading').addClass('fade-out');
+                }
+            });
+        });
+        if (window.history.replaceState) {
+            window.history.replaceState(null, null, window.location.href);
+        }
+        //Aru End
+
+        $(window).on('load', function () {
+             
+            CheckMenuAccessData();
+        });
+        function CheckMenuAccessData() {
+             
+            var path = window.location.pathname;
+            var output = path.startsWith("/") ? path.substring(1) : path;
+
+            $.ajax({
+                type: "POST",
+                url: "../MasterPage/Default.aspx/CheckMenuAccessData",
+                data: "{GroupName:'" + 'ADMIN' + "',UserName:'" + 'SUPERADMIN' + "',URL:'" + output + "',UserID:'" + '4448' + "'}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                     
+                    if (msg.d.length > 0) {
+                        $.each(JSON.parse(msg.d), function (index, item) {
+                             
+                        });
+                    }
+
+
+                },
+
+            });
+        }
+    </script>
+</head>
+<body id="robo">
+	<form id="form1" runat="server" style="width: 100%">
+
+
+
+
+
+		<input type="hidden" id="starttime" enableviewstate="true" />
+
+
+
+
+		<input type="hidden" id="endtime" enableviewstate="true" />
+		<nav id="page ">
+			 <div class="sms-head abc" id="vig11">
+                <img src="../images/Picture3.png" alt="Demo logo" style="float: left; margin-left: 5px; padding: 0px; width: 80px; height: 78px; padding-bottom: 0px; padding-top: 7px;" />
+                <div class="client-name">
+                    <div class="secodary-header" style="text-transform: capitalize;font-family: Book Antiqua; font-style: normal; font-style: normal; font-weight: bold;font-size:19px;">
+                      SSC Affiliated<%--<%= Session["trust"]%>--%>
+                    </div>
+
+                   <div id="aug1">
+						<div id="h1" class="secodary-header" style="text-transform: capitalize; font-family: Book Antiqua; text-align: center; line-height: 0.9 !important; /*line-height: 2;*/ font-style: normal; font-weight: bold;">
+							<%= HttpUtility.UrlDecode(Convert.ToString(Session["Sname"])) %>
+						</div>
+					</div>
+                </div>
+				<img src="../images/sit1.png" alt="Signum ITechnology Pvt. Ltd." class="signitechlogo"
+					style="float: right; margin-right: 10px; margin-top: 10px; padding: 5px; display: none;" />
+			  <%-- <div class="subheader-info-right abc" id="rightin" style="margin-top: -22px;">
+					<br />
+					<a style="color: black; font-weight: bold; height: 10px; margin-top: 5px; display: inline; position: relative;"
+						id="A6" href="../Home/HomPg.aspx">
+						<img style="width: 15px; margin-top: -7px;" src="../Images/home.png" />&nbsp;&nbsp;Dashboard</a>
+					<br />
+					<a style="float: right; color: black; font-weight: bold; display: inline; margin-right: 50px; margin-top: 5px;"
+						id="A3" href="../frmLogin.aspx">
+						<img style="width: 20px; margin-top: -7px;" src="../Images/exit.png" />&nbsp;Logout</a>
+					<br />
+					<a style="float: right; color: black; font-weight: bold; display: inline; margin-right: 65px; margin-top: 5px;"
+						id="A7" href="../Search/SearchEngine.aspx">
+						<img style="width: 20px; margin-top: -7px;" src="../Images/search.png" />&nbsp;Find</a>
+				</div>--%>
+                   
+                 <div class="subheader-info-right" id="rightin">
+                    <div class="user-menu-wrapper">
+
+                        <!-- Avatar Icon (fallback) -->
+                        <i id="avatarIcon" class="fas fa-user-circle avatar-icon"></i>
+
+                        <!-- Profile Image -->
+                        <img id="avatarImg" src="" class="avatar-img" />
+
+                        <!-- 🔔 Notification Bell -->
+                        <a id="lnkEnquiryFollowup"
+                            href="../Enquiry/EnquiryRegistrFollowup.aspx?value=0"
+                            class="notification-btn"
+                            title="View Notifications">
+                            <i class="fa fa-bell"></i>
+                            <span class="notif-badge" id="enquiry_count_badge">1</span>
+                        </a>
+
+                        <!-- Dropdown -->
+                        <div class="dropdown-menus" id="userMenu">
+                            <div class="menunew-user">
+                                User :&nbsp;&nbsp;<span id="lblUserName"><%= Session["Name"] %></span>
+                            </div>
+
+                            <a href="../Home/HomPg.aspx" class="menunew-item" title="Shortcut: Alt + H">
+                                <img src="../Images/home.png" class="menunew-icon" />
+                                Dashboard
+                            </a>
+
+                            <a href="../Search/SearchEngine.aspx" class="menunew-item" title="Shortcut: Alt + Q">
+                                <img src="../Images/search.png" class="menunew-icon" />
+                                Find
+                            </a>
+
+                            <a href="../frmLogin.aspx" class="menunew-item logout" title="Shortcut: Alt + L">
+                                <img src="../Images/exit.png" class="menunew-icon" />
+                                Logout
+                            </a>
+                        </div>
+
+                    </div>
+                </div>
+			</div>
+			<div>
+				<nav class="navbar navbar-inverse navbar-static-top marginBottom-0 navbar-expand-lg abc" role="navigation" id="vnav">
+					<div class="container-fluid">
+
+						<div>
+							<div class="navbar-header">
+								<button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar-collapse-1" id="nmenu">
+									<span class="sr-only">Toggle navigation</span> <span class="icon-bar"></span><span
+										class="icon-bar"></span><span class="icon-bar"></span>
+								</button>
+							</div>
+						</div>
+						<div class="collapse navbar-collapse" id="navbar-collapse-1" style="background-color: #4040bd; color: White; font-family: Book Antiqua;">
+							<ul class="nav navbar-nav me-auto mb-2 mb-lg-0"  id="mainul"></ul>
+						</div>
+					</div>
+				</nav>
+			</div>
+			<div class="subheader abc" style="background-color: #8b0000; color: White; font-family: Book Antiqua; display: none;">
+				<div class="subheader-info-left abc">
+					<div id="span2" style="float: left; display: inline; color: #fff; font-weight: bold; text-transform: capitalize;">
+						&nbsp;User :&nbsp;&nbsp;<%= Session["Name"]%>
+					</div>
+					<div id="span1" style="float: right; color: #fff; font-weight: bold; margin-top: -5px;">
+						Academic Year : -&nbsp;&nbsp;<%--<%= Session["acadmicyear"] %>--%><%--&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; --%>
+						<select style="color: Black; width: 100px;" name="academic_year" id="academic_year1"
+							onchange="setAcademicYear(this.value)">
+							<option>--select--</option>
+						</select>
+					</div>
+					<div id="TIME" style="float: right; display: none; color: #fff; font-weight: bold;">
+						&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Time-In -&nbsp;&nbsp;<label id="time"></label>\
+					</div>
+				</div>
+				<div class="subheader-info-right">
+					<a style="float: right; color: #fff; font-weight: bold;" id="logout" onclick="fngetout();">Logout</a>
+				</div>
+				<div class="subheader-info-right">
+					<a id="A2" style="color: white;" href="../Document/Support.aspx"><b>Support</b></a>
+				</div>
+				<div class="subheader-info-right">
+					<a id="A1" style="color: white;" href="../Retrieval/StudentRetrival.aspx"><b>Retrieval</b></a>
+				</div>
+				<div class="subheader-info-right">
+					<a style="float: right; color: #fff; font-weight: bold;" id="home" href="../Home/HomPg.aspx">Home</a>
+				</div>
+			</div>
+
+
+			<div class="abc" id="Div3_1" style="display: none; float: left; color: #fff; font-weight: bold; margin-top: 14px; /*margin-left: 11px; */text-transform: capitalize;">
+				&nbsp;&nbsp;<span style="color: #ff8c00; font-family: bolt">User</span>&nbsp;&nbsp;<span style="color: #FFAEBC; font-family:bolt;"><%-- <%= Session["Name"].ToString()%>--%> </span>
+			</div>
+
+
+			<div class="abc" id="Div4_1" style="float: left; color: #fff; font-weight: bold; margin-top: 12px; margin-left: 18px; display: none">
+				<span style="color: #ff8c00; font-family: bolt">Academic Year</span> -&nbsp;&nbsp;
+	<select name="academic_year2" id="academic_year2" onchange="setAcademicYear(this.value)"
+		style="width: 90px; color: Black; background-color: #FBE7C6">
+		<option>--select--</option>
+	</select>
+			</div>
+
+
+			<nav id="nav2" class="abc">
+				<input type="checkbox" id="sidebar-active1">
+
+				<label for="sidebar-active1" class="open-sidebar-button1">
+					<svg id="svg1" xmlns="http://www.w3.org/2000/svg" height="32" viewBox="0 -960 960 960" width="32">
+						<path d="M120-240v-80h720v80H120Zm0-200v-80h720v80H120Zm0-200v-80h720v80H120Z" />
+					</svg>
+				</label>
+				<label id="overlay1" for="sidebar-active1"></label>
+				<div class="links-container1">
+					<label for="sidebar-active1" class="close-sidebar-button1">
+						<svg xmlns="http://www.w3.org/2000/svg" height="32" viewBox="0 -960 960 960" width="32">
+							<path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z" />
+						</svg>
+					</label>
+
+
+
+					<div id="collapse1" class="collapse navbar-collapse" style="background-color: #0aab59; color: White; font-family: Book Antiqua; margin-top: -16px; width: 100%">
+						<div class="subheader-info-right" style="display: none;">
+							<a style="float: right; color: white; font-weight: bold; display: inline; margin-left: -55px;"
+								id="A4" href="../Document/Support.aspx">
+								<img style="width: 20px; margin-top: -7px;" src="../Images/support_icon.png" />Support</a>
+						</div>
+						<div class="subheader-info-right" style="display: none;">
+							<a style="float: right; color: white; font-weight: bold; display: inline; margin-left: -55px;"
+								id="A5" href="../Retrieval/StudentRetrival.aspx">
+								<img style="width: 12px; margin-top: -7px;" src="../Images/Retrieval_icon.png" />&nbsp;Retrieval</a>
+						</div>
+
+					<%--	<div class="abc" id="Div3" style="float: left; display: inline; color: #fff; font-weight: bold; margin-top: 14px; margin-left: 11px; text-transform: capitalize;">
+							&nbsp;&nbsp;<span style="color: #ff8c00; font-family: bolt">User</span>&nbsp;&nbsp;<span style="color: #FFAEBC; font-family:bolt"> <%= Session["Name"].ToString()%> </span>
+						</div>--%>
+
+						<div class="abc" id="Div4" style="float: left; color: #fff; font-weight: bold; margin-top: 12px; margin-left: 18px;">
+							<span style="color: #ff8c00; font-family: bolt">Academic Year</span> -&nbsp;&nbsp;
+	<select name="academic_year" id="academic_year" onchange="setAcademicYear(this.value)"
+		style="width: 90px; color: Black; background-color: #FBE7C6">
+		<option>--select--</option>
+	</select>
+						</div>
+
+
+
+						<script>
+                            // Call the function with the respective IDs
+                            FinalAcadmicYear('academic_year');
+
+
+
+
+
+
+                            FinalAcadmicYear('academic_year2');
+                        </script>
+
+				  <ul class="nav navbar-nav abc1" id="Ul1" style="float: right;"></ul>
+
+					</div>
+			</nav>
+			<div class="pagebody">
+				<asp:ContentPlaceHolder ID="ContentPlaceHolder1" runat="server">
+				</asp:ContentPlaceHolder>
+			</div>
+	</form>
+	<br />
+
+	<div style="display: none; margin-top: -15px;">
+		<span style="font-weight: bold; color: Green; font-size: 15px; font-family: Book Antiqua; padding-top: 0px;"><span class="app-pagefooter" style="color: Green; display: inline-block; padding-left: 4px;">A Product of<a href="http://www.signumitechnology.com/" style="color: Green; font-size: 15px;"
+			tabindex="-1" target="_blank"> Signum iTechnology Pvt. Ltd.</a>
+		</span><span style="font-weight: bold; color: Green; font-size: 100%; font-size: 15px;">
+			<b style="/* align-items: center; */
+	padding-left: 144px;">E-School Management For State Board Format</b> </span><span
+		style="padding-left: 40px; font-weight: bold; color: Green; font-size: 90%; font-size: 15px;">
+		<b style="padding-left: 269px;">Version : EdusoftERP 2022</b> </span></span>
+	</div>
+	<div id="Div1" style="display: none; text-align: left; margin-right: 37%;">
+		<a href="http://edusofterp.co.in/" target="_blank"><span style="/* margin-left: 14px; */
+			font-weight: bold; color: Navy; font-size: 90%; font-size: 15px;"><b style="margin-left: 22px;">Version : <span style="color: Red;">E</span><span style="color: Black;">dusoft</span><span
+				style="color: Blue;">ERP</span>&nbsp;2022</b></span> </a><span>
+					<img onmouseover="bigImg(this)" onmouseout="normalImg(this)" style="width: 28px; margin-top: -7px;"
+						src="../Images/test.png" onclick="TodayAdmission();" /><span id="notification_count"
+							class="noti1" style="border-radius: 25px; border: 0;"><label id="button13"></span>
+					<span>
+						<img onmouseover="bigImg1(this)" onmouseout="normalImg1(this)" style="width: 38px; margin-top: -7px;"
+							src="../Images/Collection.png" onclick="fndaily();" /><span id="Span3"
+								class="noti2" style="border-radius: 25px; border: 0; height: 14px;"><label id="Label2"></label></span>
+						<span>
+							<img onmouseover="bigImg2(this)" onmouseout="normalImg2(this)" style="width: 50px; margin-top: -7px;"
+								src="../Images/birthIcon.png" onclick="Birthday();" /><span id="notification_count"
+									class="noti3" style="border-radius: 25px; border: 0;"><label id="button12"></span>
+							<span>
+								<img onmouseover="bigImg3(this)" onmouseout="normalImg3(this)" style="width: 40px; margin-top: -7px;"
+									src="../Images/StaffIcon.png" onclick="Birthdaystaff();" /><span
+										id="notification_count" class="noti4" style="border-radius: 25px; border: 0;"><label
+											id="button15"></label></span>
+	</div>
+	<div id="loading">
+       
+	</div>
+	
+	<div class="dl-switcher">
+		<div class="item">
+			<span class="state Eye" data-text="Eye">Eye</span>
+			<span class="state light" data-text="Light">Light</span>
+		</div>
+		<div class="toddler">Light</div>
+	</div>
+
+
+	<%--code for translate--%>
+
+	<div class="texttranslate" id="texttranslate">
+		<div class="skiptranslate goog-te-gadget dropdown" style="" id="google_translate_element">
+		</div>
+		<div dir="ltr" class="skiptranslate goog-te-gadget">
+
+
+			<span style="white-space: nowrap;">
+				<a class="goog-logo-link tran" href="https://edusofterp.in" target="_blank" style="text-decoration: none !important;">
+					<span><span style="color: blue">EduSoft</span><span style="color: red">ERP</span></span>
+				</a>
+			</span>
+		</div>
+
+
+	</div>
+
+
+
+
+</body>
+
+     <script>
+         document.addEventListener("DOMContentLoaded", function () {
+
+             var icon = document.getElementById("avatarIcon");
+             var img = document.getElementById("avatarImg");
+             var menu = document.getElementById("userMenu");
+
+             // ✅ CLICK TOGGLE (mobile / fallback)
+             function toggleMenu(e) {
+                 e.stopPropagation();
+
+                 if (menu.classList.contains("show-menu")) {
+                     menu.classList.remove("show-menu");
+                 } else {
+                     menu.classList.add("show-menu");
+                 }
+             }
+
+             if (icon) icon.addEventListener("click", toggleMenu);
+             if (img) img.addEventListener("click", toggleMenu);
+
+             // ✅ CLICK OUTSIDE CLOSE
+             document.addEventListener("click", function (e) {
+                 if (!menu.contains(e.target) && !icon.contains(e.target) && !img.contains(e.target)) {
+                     menu.classList.remove("show-menu");
+                 }
+             });
+
+             // ✅ USER NAME SHORT LOGIC
+             var lbl = document.getElementById("lblUserName");
+             if (lbl) {
+                 var name = lbl.innerText.trim();
+                 if (name.length > 5) {
+                     lbl.innerText = name;
+                 }
+             }
+
+             // ✅ PROFILE IMAGE LOGIC
+             var profileImage = ""; // set from backend
+             if (profileImage) {
+                 img.src = profileImage;
+                 img.style.display = "block";
+                 icon.style.display = "none";
+             }
+
+         });
+     </script>
+<%--New Add By Arvind--%>
+<script language="javascript" type="text/javascript">    
+    var sessionTimeoutWarning = 30; // Time in minutes before session expiration to trigger warning
+    var sessionTimeout = "<%= Session.Timeout %>";  // Session timeout duration from server-side
+    var timeOnPageLoad = new Date();
+    var sessionWarningTimer;
+    var redirectToLoginPageTimer;
+
+    // Initialize timers
+    function initializeSessionTimers() {
+        sessionWarningTimer = setTimeout(SessionWarning, sessionTimeoutWarning * 60 * 1000);
+        redirectToLoginPageTimer = setTimeout(RedirectToLoginPage, sessionTimeout * 60 * 1000);
+    }
+
+    // Session Warning
+    function SessionWarning() {
+        var minutesForExpiry = sessionTimeout - sessionTimeoutWarning;
+        var message = "Your login time will expire in " + minutesForExpiry + " minutes. Do you want to extend the login time ?";
+
+        var answer = confirm(message);
+
+        if (answer) {
+            clearTimeout(redirectToLoginPageTimer);
+
+            resetTimers();
+        } else {
+            resetTimers();
+            redirectToLoginPageTimer = setTimeout(RedirectToLoginPage, sessionTimeout * 1000); // Redirect after session timeout
+        }
+    }
+
+    // Resets the session timers based on user interaction
+    function resetTimers() {
+        timeOnPageLoad = new Date();
+        sessionWarningTimer = setTimeout(SessionWarning, sessionTimeoutWarning * 60 * 1000);
+        redirectToLoginPageTimer = setTimeout(RedirectToLoginPage, sessionTimeout * 60 * 1000);
+    }
+
+    // Session timeout handling
+    function RedirectToLoginPage() {
+        window.location = "../frmlogin.aspx"; // Redirect to login page
+    }
+
+    // Initialize session timers on page load
+    window.onload = initializeSessionTimers;
+</script>
+
+<%--End Add By Arvind--%>
+</html>

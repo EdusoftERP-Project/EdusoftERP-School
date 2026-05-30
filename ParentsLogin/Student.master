@@ -1,0 +1,721 @@
+<%@ Master Language="C#" AutoEventWireup="true" CodeFile="Student.master.cs" Inherits="ParentsLogin_MasterPage"%>
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head runat="server">   
+    <meta charset="UTF-8">
+         <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <link href="../App_Themes/navmenu.css" rel="stylesheet" type="text/css" />
+    <link href="../App_Themes/Theme1/datePickerCalender.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="../App_Themes/jquery-ui-1.8.9.custom.css" />
+    <link href="../App_Themes/jquery.alerts.css" rel="stylesheet" type="text/css" />
+    <link rel="SHORTCUT ICON" href="../signumlogo.png" />
+    <link href="../App_Themes/StyleSheet.css" rel="stylesheet" type="text/css" />
+    <link href="../css/jquery-ui-1.9.2.custom.min.css" rel="stylesheet" type="text/css">
+    </link>
+    <%--<link href="../App_Themes/datePickerCalender.css" rel="stylesheet" type="text/css" />--%>
+    <%-- <title>
+      <%= Session["Sname"]%></title>--%>
+    <script type="text/javascript" src="../Javascript/json2.js"></script>
+    <script src="../Javascript/jquery-1.7.1.js" type="text/javascript"></script>
+    <script type="text/javascript" src="../Javascript/jquery-1.7.1.min.js"></script>
+    <script src="../Javascript/jquery.alerts.js" type="text/javascript"></script>
+    <script type="text/javascript" src="../Javascript/jquery-ui-1.8.9.custom.min.js"></script>
+    <script type="text/javascript" src="../Javascript/dateInputmask.js"></script>
+    <script src="../Javascript/jquery-1.10.2.min.js" type="text/javascript"></script>
+    <%--<script src="../js/bootstrap-datepicker.js" type="text/javascript"></script>--%>
+    <script src="../Javascript/bootstrap.min.js" type="text/javascript"></script>
+    <link href="../Javascript/bootstrap.min.css" rel="stylesheet" type="text/css" />
+    <title>Edusoft-ERP</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <%--moti--%>
+      <script type="text/javascript" language="javascript">
+          FinalAcadmicYear();       
+          function fngetDate() {
+              var d = new Date();
+              var currentDate = d.getDate();
+              var currentMonth = d.getMonth() + 1;
+              var currentYear = d.getFullYear();
+              if (currentDate <= 9)
+                  currentDate = '0' + currentDate;
+              if (currentMonth <= 9)
+                  currentMonth = '0' + currentMonth;
+              return currentDate + "/" + currentMonth + "/" + currentYear;
+          }
+
+          debugger;
+          function fngettime() {
+              debugger;
+              var currentTime = new Date(),
+        hours = currentTime.getHours(),
+        minutes = currentTime.getMinutes();
+              Seconds = currentTime.getSeconds();
+              if (minutes < 10) {
+                  minutes = "0" + minutes;
+              }
+
+              return hours + ":" + minutes;
+          }
+
+          function fngetDateMMDDYYYY() {
+              var d = new Date();
+              var currentDate = d.getDate();
+              var currentMonth = d.getMonth() + 1;
+              var currentYear = d.getFullYear();
+              if (currentDate <= 9)
+                  currentDate = '0' + currentDate;
+              if (currentMonth <= 9)
+                  currentMonth = '0' + currentMonth;
+              return currentMonth + "/" + currentDate + "/" + currentYear;
+          }         
+          function checkTime(i) {
+              if (i < 10) { i = "0" + i };  // add zero in front of numbers < 10
+              return i;
+          }        
+          function validateEmail(sEmail) {
+              var filter = /^([\w-\.]+)@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.)|(([\w-]+\.)+))([a-zA-Z]{2,4}|[0-9]{1,3})(\]?)$/;
+              if (filter.test(sEmail)) {
+                  return true;
+              }
+              else {
+                  return false;
+              }
+          }
+          function fnNumericvalidation(control) {
+              $(control).bind('keydown', function (e) {
+                  var key = e.which;
+                  if ((key >= 48 && key <= 57) && key != 192 && key != 187 && key != 189 ||
+                  (key >= 96 && key <= 105) || (key == 8) || (key == 9) ||
+                  (key == 12) || (key == 27) || (key == 37) || (key == 39) || (key == 46)) {
+                      return true;
+                  }
+                  else {
+                      return false;
+                  }
+              });
+          }
+          function fnAlphavalidation(control) {
+              $(control).bind('keydown', function (e) {
+                  var key = e.which;
+                  if ((key == 65 || key == 66 || key == 67 || key == 68) ||
+                      (key == 8) || (key == 9)) {
+                      return true;
+                  }
+                  else {
+                      return false;
+                  }
+              });
+          }
+          function autocomplete(control, array) {
+              $(control).autocomplete({ source: array, selectFirst: true });
+          }
+
+          function Numericvalidation() {
+              if ((event.keyCode >= 48 && event.keyCode <= 57) || (event.keyCode >= 96 && event.keyCode <= 105) ||
+              (event.keyCode == 8) || (event.keyCode == 9) || (event.keyCode == 12) || (event.keyCode == 27) ||
+              (event.keyCode == 37) || (event.keyCode == 39) || (event.keyCode == 46)) {
+                  return true;
+              }
+              else {
+                  return false;
+              }
+          }
+          function FinalAcadmicYear() {
+              $.ajax({
+                  type: "POST",
+                  url: "../ParentsLogin/Parentslogin.aspx/GetFinalAcadmicYear",
+                  data: "{Acadmic:''}",
+                  contentType: "application/json; charset=utf-8",
+                  dataType: "json",
+                  success: function (msg) {
+                      debugger;
+                      if (msg != "null" && msg != null) {
+                          if (msg.d != "null" && msg.d != null) {
+                              if (msg.d.length > 0) {
+                                  $('#academic_year').get(0).options.length = 0
+                                  $.each(msg.d, function (index, item) {
+                                      $('#academic_year').get(0).options[$('#academic_year').get(0).options.length] = new Option(item.Acadmicyear, item.ID);
+                                  });
+                                  for (var i = 0; i < msg.d.length; i++) {
+                                      if (msg.d[i].Isselected) {
+                                          $('#academic_year').val(msg.d[i].ID);
+                                      }
+                                  }
+                              }
+                          }
+                      }
+                  },
+                  error: function (msg) {
+                      alert(msg.d);
+                      document.body.style.cursor = "default";
+                  }
+              });
+          }
+          function setAcademicYear(control) {
+              debugger;
+              $.ajax({
+                  type: "POST",
+                  url: "../ParentsLogin/Parentslogin.aspx/GetFinalAcadmicYear",
+                  data: "{Acadmic:" + control + "}",
+                  contentType: "application/json; charset=utf-8",
+                  dataType: "json",
+                  success: function (msg) {
+                      if (msg != "null" && msg != null) {
+                          if (msg.d != "null" && msg.d != null) {
+                              if (msg.d.length > 0) {
+                                  window.location.reload();
+                              }
+                          }
+                      }
+                  },
+                  error: function (msg) {
+                      alert(msg.d);
+                      document.body.style.cursor = "default";
+                  }
+              });
+          }
+          var links = document.getElementsByTagName("link");
+          for (var i = 0; i < links.length; i++) {
+              if (links[i].href.includes("bootstrap.min.css")) {
+                  links[i].disabled = true;
+              }
+          }
+         </script>
+    <%--moti end--%>
+
+<style>
+/* ===== DEMO DASHBOARD EXACT DESIGN ===== */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+    font-family: 'Poppins', 'Segoe UI', Arial, sans-serif;
+    background: #e8eef6;
+    min-height: 100vh;
+}
+
+/* ===== MAIN CONTAINER ===== */
+.main-wrapper {
+    margin: 7px auto;
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 2px 24px rgba(0,0,0,0.07);
+    overflow: hidden;
+}
+
+/* ===== HEADER ===== */
+.dash-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 30px 16px 30px;
+    background: #fff;
+}
+.dash-header-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+.dash-avatar {
+    width: 58px; height: 58px;
+    border-radius: 50%;
+    border: 3px solid #2979FF;
+    background: #e3f2fd;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+}
+.dash-avatar img {
+    width: 44px; height: 44px;
+    object-fit: contain;
+}
+.dash-welcome h2 {
+    font-size: 1.88em;
+    font-weight: 700;
+    color: #222;
+    margin-bottom: 2px;
+}
+.dash-welcome-sub {
+    font-size: 0.88em;
+    color: #666;
+}
+.dash-welcome-sub b { color: #2979FF; }
+.dash-header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.btn-home {
+    background: #2979FF;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 22px;
+    font-size: 0.93em;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 7px;
+    font-family: 'Poppins', sans-serif;
+    text-decoration: none;
+    transition: background 0.18s;
+}
+.btn-home:hover { background: #1565C0; }
+.btn-logout {
+    background: #fff;
+    color: #555;
+    border: 1.5px solid #d0d5dd;
+    border-radius: 8px;
+    padding: 10px 22px;
+    font-size: 0.93em;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 7px;
+    font-family: 'Poppins', sans-serif;
+    text-decoration: none;
+    transition: all 0.18s;
+}
+.btn-logout:hover { border-color: #f44336; color: #f44336; }
+
+/* ===== SUMMARY ROW ===== */
+.dash-summary {
+    display: grid;
+    grid-template-columns: 165px 1fr 1fr 220px;
+    gap: 14px;
+    padding: 14px 30px 18px 30px;
+    align-items: stretch;
+}
+
+/* IN/OUT TIME */
+.time-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    justify-content: center;
+}
+.time-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #f5f8fc;
+    border: 1.5px solid #e6ecf5;
+    border-radius: 12px;
+    padding: 30px 14px;
+    position: relative;
+}
+.time-arrow {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: #2979FF;
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3em;
+    font-weight: 700;
+}
+.time-info .time-label {
+    font-size: 0.82em;
+    font-weight: 700;
+    color: #333;
+}
+.time-info .time-val {
+    font-size: 0.72em;
+    color: #aaa;
+    letter-spacing: 0.5px;
+    font-weight: 500;
+}
+.time-check {
+    position: absolute;
+    right: 10px; top: 50%;
+    transform: translateY(-50%);
+    color: #4CAF50;
+    font-size: 1.15em;
+}
+
+/* ATTENDANCE */
+.att-card {
+    background: #f5f8fc;
+    border: 1.5px solid #e6ecf5;
+    border-radius: 12px;
+    padding: 14px 18px;
+}
+.att-header {
+    font-size: 0.88em;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 12px;
+}
+.att-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 9px;
+}
+.att-row:last-child { margin-bottom: 0; }
+.att-dot {
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+.att-dot.blue { background: #2979FF; }
+.att-dot.green { background: #4CAF50; }
+.att-dot.red { background: #f44336; }
+.att-lbl {
+    font-size: 0.78em;
+    color: #555;
+    min-width: 90px;
+}
+.att-bar-wrap {
+    flex: 1;
+    height: 7px;
+    background: #e0e7f0;
+    border-radius: 5px;
+    overflow: hidden;
+}
+.att-bar {
+    height: 100%;
+    border-radius: 5px;
+}
+.att-bar.blue { background: #2979FF; }
+.att-bar.green { background: #4CAF50; }
+.att-bar.red { background: #f44336; }
+.att-nums {
+    font-size: 0.78em;
+    color: #555;
+    font-weight: 600;
+    min-width: 30px;
+    text-align: right;
+}
+.att-pct {
+    font-size: 0.7em;
+    color: #aaa;
+    min-width: 40px;
+    text-align: right;
+}
+
+/* FEES CHART */
+.fees-chart-card {
+    background: #f5f8fc;
+    border: 1.5px solid #e6ecf5;
+    border-radius: 12px;
+    padding: 14px 18px;
+}
+.fees-chart-title {
+    font-size: 0.88em;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 6px;
+}
+.chart-container {
+    position: relative;
+    height: 120px;
+    display: flex;
+    align-items: flex-end;
+}
+.chart-y-axis {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    padding-right: 6px;
+    padding-bottom: 18px;
+}
+.chart-y-label {
+    font-size: 0.55em;
+    color: #aaa;
+    text-align: right;
+    min-width: 28px;
+}
+.chart-bars {
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-around;
+    height: 100%;
+    border-left: 1px solid #ddd;
+    border-bottom: 1px solid #ddd;
+    padding: 0 8px;
+    padding-bottom: 0;
+    position: relative;
+}
+.chart-bar-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    flex: 1;
+}
+.chart-bar {
+    width: 80%;
+    max-width: 46px;
+    border-radius: 3px 3px 0 0;
+    min-height: 4px;
+}
+.chart-bar.academic { background: #2979FF; height: 85px; }
+.chart-bar.paid { background: #4CAF50; height: 70px; }
+.chart-bar.pending { background: #FF9800; height: 40px; }
+.chart-bar-label {
+    font-size: 0.55em;
+    color: #888;
+    text-align: center;
+    white-space: nowrap;
+    margin-top: 4px;
+}
+
+/* FEES AMOUNT */
+.fees-amt-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    justify-content: center;
+}
+.fee-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #f5f8fc;
+    border: 1.5px solid #e6ecf5;
+    border-radius: 12px;
+    padding: 25px 14px;
+}
+.fee-icon {
+    width: 38px; height: 38px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2em;
+    flex-shrink: 0;
+}
+.fee-icon.blue-bg { background: #dbeafe; }
+.fee-icon.gray-bg { background: #f0f0f0; }
+.fee-detail .fee-label {
+    font-size: 0.78em;
+    font-weight: 700;
+    color: #555;
+    letter-spacing: 0.04em;
+}
+.fee-detail .fee-val {
+    font-size: 1.18em;
+    font-weight: 700;
+    color: #222;
+}
+.fee-check {
+    margin-left: auto;
+    color: #4CAF50;
+    font-size: 1.15em;
+}
+
+/* ===== CARDS GRID ===== */
+.cards-section {
+    padding: 0px 12px 0px 11px;
+}
+.cards-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 14px;
+}
+
+/* Standard card */
+.d-card {
+    background: #eef4ff;
+    border: 1.5px solid #e0eaf8;
+    border-radius: 14px;
+    padding: 18px 8px 14px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: all 0.22s ease;
+    text-decoration: none;
+    min-height: 110px;
+    justify-content: center;
+}
+.d-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 22px rgba(41,121,255,0.13);
+    border-color: #a8c8f7;
+}
+.d-card-icon {
+    width: 54px; height: 54px;
+    object-fit: contain;
+}
+.d-card-label {
+    font-size: 0.92em;
+    font-weight: 600;
+    color: #333;
+    text-align: center;
+    line-height: 1.25;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+.d-card-label .badge-check {
+    background: #4CAF50;
+    color: #fff;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65em;
+    font-weight: 700;
+}
+/* Highlighted card (Holidays & Events style) */
+.d-card.highlight {
+    border: 2px solid #FF9800;
+    background: #fff8e8;
+}
+.d-card.highlight .d-card-label {
+    color: #e65100;
+    font-weight: 700;
+}
+
+/* CTA blue cards */
+.d-card.cta {
+    background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);
+    border: none;
+    color: #fff;
+}
+.d-card.cta .d-card-label { color: #fff; }
+.d-card.cta:hover {
+    background: linear-gradient(135deg, #1976D2 0%, #1565C0 100%);
+    box-shadow: 0 6px 24px rgba(25,118,210,0.28);
+}
+
+/* ===== FOOTER ===== */
+.dash-footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 18px 30px;
+    background: #fff;
+    border-top: 1px solid #eef2f7;
+    flex-wrap: wrap;
+    margin-top: 12px;
+}
+.f-link {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.88em;
+    font-weight: 500;
+    color: #555;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 0.18s;
+}
+.f-link:hover { color: #2979FF; }
+.f-sep { color: #ccc; font-size: 0.9em; }
+.f-pwd { /*color: #2979FF !important;*/ font-weight: 600; }
+.f-rate { color: #d32f2f !important; font-weight: 600; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 960px) {
+    .dash-summary { grid-template-columns: 1fr 1fr; }
+    .cards-grid { grid-template-columns: repeat(4, 1fr); }
+    .dash-header { flex-direction: column; gap: 12px; align-items: flex-start; }
+}
+@media (max-width: 600px) {
+    .cards-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .dash-summary { grid-template-columns: 1fr; }
+    .main-wrapper { margin: 8px; }
+}
+body {
+        /*background: linear-gradient(120deg, #ede3ff 0%, #90c6ea 100%);*/
+        font-family: 'Poppins', 'Segoe UI', Arial, sans-serif;
+        margin: 0;
+        font-size:17px;
+      }
+</style>
+
+    <script>       
+        $(window).load(function () {
+            setTimeout(function () {
+                $('#loading').hide();
+            }, 4000);
+        });
+    </script>   
+</head>
+<body>
+    <script>
+        $(document).ready(function () {
+            $('.erp-header-adminicon img').click(function (e) {
+                e.stopPropagation();
+                var parentIcon = $(this).closest('.erp-header-adminicon');
+                $('.erp-header-adminicon').not(parentIcon).removeClass('active');
+                parentIcon.toggleClass('active');
+            });
+
+            $(document).click(function () {
+                $('.erp-header-adminicon').removeClass('active');
+            });
+        });
+    </script>
+
+
+
+<%--<form runat="server">--%>
+
+<!-- ===== MODERN HEADER (UPDATED DESIGN) ===== -->
+<div class="dash-header">
+    
+    <!-- LEFT SECTION -->
+    <div class="dash-header-left">
+        
+        <div class="dash-avatar">
+            <img src="<%= Session["StudentPhoto"] %>" alt="Avatar" />
+        </div>
+
+        <div class="dash-welcome">
+            <h2>Welcome, <%= Session["Studentname"] %></h2>
+            <%--<div class="dash-welcome-sub">
+                <span><%= Session["trust"] %></span> |
+                <span><%= Session["Sname"] %></span>
+            </div>--%>
+             <div class="dash-welcome-sub">
+                    Student Code: <b><%= Session["StudentCode"] %></b> &nbsp;&nbsp; Standard: <b><%= Session["class"] %></b> &nbsp;&nbsp; Academic Year: <b>
+                        <select style="display:none;" name="academic_year" id="academic_year" onchange="setAcademicYear(this.value)" disabled="disabled">
+                <option>--select--</option>
+            </select>
+                      <%= Session["acadmicyear"] %>  
+                             </b>
+                </div>
+              <div class="dash-academic">
+            
+            
+        </div>
+        </div>
+
+    </div>
+
+    <!-- RIGHT SECTION -->
+    <div class="dash-header-right">
+            <a href="Parentslogin.aspx" class="btn-home"><i class="fa-solid fa-house"></i> Home</a>
+            <a href="../ERPLogin" class="btn-logout"><i class="fa-solid fa-lock"></i> Logout</a>
+        </div>
+</div>
+
+
+   <%-- <!-- Right: Dashboard / Logout -->
+    <div class="erp-header-actions">
+      <a href="Parentslogin.aspx" class="erp-header-action">
+        <img src="../Images/home.png" alt="Dashboard"/> Dashboard
+      </a>
+      <a href="../ERPLogin" class="erp-header-action">
+        <img src="../Images/exit.png" alt="Logout"/> Logout
+      </a>
+    </div>
+  </div>--%>
+    <%-- <div id="loading">
+        <img id="loading-image" src="../images/4V0b.gif" alt="Loading..." style="width: 200px;
+            margin-top: 100px;" align="middle" />
+    </div>--%>
+
+
+   
+
+    <asp:ContentPlaceHolder id="head" runat="server">
+    </asp:ContentPlaceHolder>
+<asp:ContentPlaceHolder id="ContentPlaceHolder1" runat="server">        
+        </asp:ContentPlaceHolder>
+    
+</body>
+</html>

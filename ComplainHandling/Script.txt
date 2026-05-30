@@ -1,0 +1,188 @@
+CREATE TABLE [dbo].[tblComplainHandlingSourseMaster](
+	[ID] [int] IDENTITY(1,1) NOT NULL,
+	[Name] [varchar](150) NOT NULL,
+	[STS] [bit] NOT NULL,
+	[Created_On] [datetime] NOT NULL,
+	[Created_By] [int] NOT NULL,
+	[Modified_On] [datetime] NULL,
+	[Modified_By] [int] NULL
+) ON [PRIMARY]
+GO
+ALTER TABLE [dbo].[tblComplainHandlingSourseMaster] ADD  DEFAULT ((0)) FOR [STS]
+GO
+
+CREATE TABLE [dbo].[tblComplainHandlingComplaintTypeMaster](
+	[ID] [int] IDENTITY(1,1) NOT NULL,
+	[Name] [varchar](150) NOT NULL,
+	[STS] [bit] NOT NULL,
+	[Created_On] [datetime] NOT NULL,
+	[Created_By] [int] NOT NULL,
+	[Modified_On] [datetime] NULL,
+	[Modified_By] [int] NULL
+) ON [PRIMARY]
+GO
+ALTER TABLE [dbo].[tblComplainHandlingComplaintTypeMaster] ADD  DEFAULT ((0)) FOR [STS]
+GO
+CREATE Proc [dbo].[Arvind_GetComplainHandlingSourseMasterData]                
+as                    
+begin                     
+   select ID as TID ,[dbo].[Arvind_InitCap] (Name)Name from tblComplainHandlingSourseMaster where STS=0             
+  order by  Created_on desc                     
+end 
+GO
+CREATE Proc [dbo].[Arvind_GetComplainHandlingComplaintTypeMasterData]                
+as                    
+begin                     
+   select ID as TID ,[dbo].[Arvind_InitCap] (Name)Name from tblComplainHandlingComplaintTypeMaster where STS=0             
+  order by  Created_on desc                     
+end 
+GO
+CREATE Proc [dbo].[Arvind_InsertUpdateComplainHandlingComplaintTypeMasterEntry]      --exec   [Arvind_InsertUpdateComplainHandlingComplaintTypeMasterEntry] 'gOA',6,1     
+@Name varchar(max),          
+@ID int,          
+@userid int          
+as          
+begin     
+if(@ID=0)    
+  begin    
+     if  exists(select Name from tblComplainHandlingComplaintTypeMaster where Name= LTRIM(RTRIM(@Name)))     
+   begin    
+    select 'AlreadyExists' as 'Msg'    
+   end    
+ else          
+         begin          
+    insert into tblComplainHandlingComplaintTypeMaster(Name,Created_On,Created_By) values([dbo].[Arvind_InitCap] (@Name),getdate(),@userid)          
+    select @@IDENTITY as 'Msg'          
+         end     
+   end    
+else    
+     begin    
+                if exists(select ID from tblComplainHandlingComplaintTypeMaster where ID=@ID)          
+                   begin          
+                      update tblComplainHandlingComplaintTypeMaster set Name=[dbo].[Arvind_InitCap] (@Name) ,Modified_On=getdate(),Modified_By=@userid where ID=@ID                       
+                      select @ID as 'Msg'          
+       end          
+           
+     end    
+end
+
+GO
+CREATE Proc [dbo].[Arvind_GetComplaintTypeData]      
+as        
+begin        
+  select id ,[dbo].[Arvind_InitCap] (Name) as name from tblComplainHandlingComplaintTypeMaster
+  where STS=0     
+       
+end
+GO
+CREATE Proc [dbo].[Arvind_GetSourseData]        
+as          
+begin          
+  select id ,[dbo].[Arvind_InitCap] (Name) as name from tblComplainHandlingSourseMaster  
+  where STS=0       
+         
+end
+GO
+
+CREATE TABLE [dbo].[tblComplaintEntry](
+	[ID] [int] IDENTITY(1,1) NOT NULL,
+	[Date] [datetime] NULL,
+	[Time] [varchar](50) NULL,
+	[Source_ID] [int] NOT NULL,
+	[ComplaintType_ID] [int] NOT NULL,
+	[ComplainerName] [varchar](550) NULL,
+	[ContactNumber] [int] NULL,
+	[RAcomplainer] [varchar](550) NULL,
+	[Description] [nvarchar](max) NULL,
+	[STS] [bit] NULL,
+	[Created_On] [datetime] NOT NULL,
+	[Created_By] [int] NOT NULL,
+	[Modified_On] [datetime] NULL,
+	[Modified_By] [int] NULL
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+GO
+ALTER TABLE [dbo].[tblComplaintEntry] ADD  DEFAULT ((0)) FOR [STS]
+GO
+
+alter Proc [dbo].[Arvind_InsertUpdateComplaintEntry] --exec [Arvind_InsertUpdateComplaintEntry] 2,1,'05/16/2025','06:20','Arvind','8537009453','dd','dfd',0,1
+@Source_ID int,          
+@ComplaintType_ID int,   
+@Date varchar(25),      
+@Time varchar(50),     
+@ComplainerName varchar(max),    
+@ContactNumber varchar(50),    
+@RAcomplainer varchar(550),     
+@Description nvarchar(max),     
+@ID int,      
+@userid int      
+as    
+DECLARE @Counter INT , @lastValUsed INT    
+SET @Counter=1    
+set  @lastValUsed = (SELECT ISNULL(MAX(ID),1) FROM tblComplaintEntry)    
+DECLARE @last_value INT = CONVERT(INT, (SELECT ISNULL(last_value,0) FROM sys.identity_columns WHERE OBJECT_NAME(OBJECT_ID) = 'tblComplaintEntry'))    
+    
+   WHILE (@last_value >= @Counter)    
+ begin     
+        -- Table newly created and no rows inserted yet; start the IDs off from 1    
+        DBCC CHECKIDENT ('tblComplaintEntry', RESEED, 1);    
+   SET @Counter  = @Counter  + 1      
+    END    
+    
+begin     
+     if exists(select ID from tblComplaintEntry where ID=@ID)      
+          begin      
+            update tblComplaintEntry set Date=@Date,Time=@Time,Source_ID=@Source_ID,ComplaintType_ID=@ComplaintType_ID,
+			ComplainerName=[dbo].[Arvind_InitCap] (@ComplainerName),ContactNumber=@ContactNumber,RAcomplainer=[dbo].[Arvind_InitCap] (@RAcomplainer)
+			,Description=[dbo].[Arvind_InitCap] (@Description),Modified_On=getdate(),Modified_By=@userid where ID=@ID      
+   select @ID as 'Msg'      
+          end      
+     else      
+         begin         
+        DBCC CHECKIDENT ('tblComplaintEntry', RESEED, @lastValUsed)    
+      insert into tblComplaintEntry(Date,Time,Source_ID,ComplaintType_ID,ComplainerName,ContactNumber,RAcomplainer,Description,Created_On,Created_By)     
+   values(Convert(varchar,@Date,101),@Time,@Source_ID,@ComplaintType_ID,[dbo].[Arvind_InitCap] (@ComplainerName),@ContactNumber,[dbo].[Arvind_InitCap] (@RAcomplainer),
+   [dbo].[Arvind_InitCap] (@Description),getdate(),@userid)      
+      select @@IDENTITY as 'Msg'      
+         end      
+end    
+--truncate table tblComplaintEntry
+
+
+GO
+Create Proc [dbo].[Arvind_GetComplaintEntryData]          
+as          
+begin          
+   select a.ID as TID,convert(varchar,Date,103)Date,Time ,[dbo].[Arvind_InitCap] (ComplainerName)as ComplainerName,ContactNumber,
+   [dbo].[Arvind_InitCap] (RAcomplainer)as RAcomplainer,  c.Name as SOURCE,b.Name as COMPLAINT_TYPE  
+   from tblComplaintEntry as a inner join tblComplainHandlingSourseMaster as c on a.Source_ID=c.id
+   inner join tblComplainHandlingComplaintTypeMaster as b on a.ComplaintType_ID=b.ID
+   where a.STS=0 order by   TID desc           
+end
+Go
+
+Create Proc [dbo].[Arvind_EditComplaintEntryData]         
+@ID int        
+as          
+begin          
+   select a.ID as TID,convert(varchar,Date,103)Date,Time ,[dbo].[Arvind_InitCap] (ComplainerName)as ComplainerName,ContactNumber,
+   [dbo].[Arvind_InitCap] (RAcomplainer)as RAcomplainer,Description, c.Name as SOURCE,a.Source_ID,b.Name as COMPLAINT_TYPE,a.ComplaintType_ID  
+   from tblComplaintEntry as a inner join tblComplainHandlingSourseMaster as c on a.Source_ID=c.id
+   inner join tblComplainHandlingComplaintTypeMaster as b on a.ComplaintType_ID=b.ID
+   where a.STS=0 and a.ID=1 order by   TID desc 
+end
+GO
+CREATE Proc [dbo].[Arvind_GetComplainedReportData]  
+@Start_Date varchar(25),         
+@Till_Date varchar(25)        
+as              
+begin              
+    select a.ID as TID,convert(varchar,Date,103)Date,Time ,[dbo].[Arvind_InitCap] (ComplainerName)as ComplainerName,ContactNumber,
+   [dbo].[Arvind_InitCap] (RAcomplainer)as RAcomplainer,  c.Name as SOURCE,b.Name as COMPLAINT_TYPE  
+   from tblComplaintEntry as a inner join tblComplainHandlingSourseMaster as c on a.Source_ID=c.id
+   inner join tblComplainHandlingComplaintTypeMaster as b on a.ComplaintType_ID=b.ID
+   where a.STS=0 and
+  DATEDIFF(d,convert(varchar,a.Created_on,101),@Start_Date)<=0 and DATEDIFF(d,convert(varchar,a.Created_on,101), @Till_Date)>=0  
+   order by  a.Created_on desc               
+end  
+  
+--SELECT CONVERT(VARCHAR(10), GETDATE(), 103)

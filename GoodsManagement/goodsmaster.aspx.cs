@@ -1,0 +1,69 @@
+using System;
+using System.Collections.Generic;
+using System.Configuration;
+using System.Data;
+using System.Data.SqlClient;
+using System.Linq;
+using System.Web;
+using System.Web.UI;
+using System.Web.UI.WebControls;
+
+public partial class Master_goodsmaster : System.Web.UI.Page
+{
+    SqlConnection con;
+    SqlDataAdapter sda = new SqlDataAdapter();
+    SqlCommand cmd = new SqlCommand();
+    DataTable dataTable = new DataTable();
+    OperationClass AruOC = new OperationClass();
+    string query;
+    int lbl1;
+    protected void Page_Load(object sender, EventArgs e)
+    {
+        con = new SqlConnection(ConfigurationManager.ConnectionStrings["Sqlcon"].ConnectionString);
+        if (!this.IsPostBack)
+        {           
+           bindrv();
+        }
+
+        
+    }    
+     
+    private void bindrv()
+    {        
+        string[] AruName = {};
+        object[] AruVal = {};
+        dataTable = AruOC.Arvind_Returndt("GetgoodsManagementMaster", AruName, AruVal);
+        GridView2.DataSource = dataTable;
+        GridView2.DataBind();
+    }      
+    protected void OnPageIndexChanging1(object sender, GridViewPageEventArgs e)
+    {
+        GridView2.PageIndex = e.NewPageIndex;
+        this.bindrv();
+    }
+
+    public string convertQuotes(string str)
+    {
+        return str.Replace("'", "''");
+    }
+    protected void updt_Command(object sender, CommandEventArgs e)
+    {
+        string aid = e.CommandArgument.ToString();
+        Response.Redirect("../GoodsManagement/goodsmasterentry.aspx?id=" + aid);
+    }
+
+    protected void gvrecords_RowDataBound(object sender, GridViewRowEventArgs e)
+    {
+        if (e.Row.RowType == DataControlRowType.DataRow)
+        {
+            string id = Convert.ToString(DataBinder.Eval(e.Row.DataItem,"goods_Name"));
+            ImageButton lnkbtnresult = (ImageButton)e.Row.FindControl("lnkdelete");
+            lnkbtnresult.Attributes.Add("onclick", "javascript:return ConfirmationBox('" + id + "')");
+        }
+    }
+    protected void lnkdelete_Command1(object sender, CommandEventArgs e)
+    {        
+        string tss = AruOC.ExecuteScalar4Command("update tblgoodsManagementMaster set sts=1 where goods_ID='" + e.CommandArgument.ToString() + "'");
+        bindrv();
+    }
+}

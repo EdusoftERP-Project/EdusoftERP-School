@@ -1,0 +1,640 @@
+.body
+{
+	font-size: 75%;
+	color: #000;
+	font-family: Arial, "Arial" ,Arials;
+	padding: 0;
+	margin: 0;
+	line-height: 1;
+	overflow: hidden;
+	
+}
+.sms-head
+{
+	width: 100%;
+	height: 60px;
+	background-color: White;
+	background-repeat: repeat-x;
+	border-bottom: 2px solid #000;
+	padding: 0;
+	margin: 0;
+	display: block;
+	background-image: url(../images/background.jpg);
+}
+.liii
+{
+	color: Red;
+	background-color: ButtonShadow;
+}
+.client-name
+{
+	float: left;
+	height: 16px;
+	padding: 8px 10px 0px 0px;
+	font-size: 90%;
+	color: #340e70;
+	font-weight: bold;
+	color: #fff;
+	margin: 0;
+}
+.signumlogo
+{
+	background-image: url(../images/signum-logo-master.png);
+	float: right;
+	width: 130px;
+	height: 50px;
+	margin-right: 20px;
+}
+.subheader
+{
+	width: 100%;
+	height: 18px;
+	background-color: #A4A4A4;
+	background-repeat: repeat-x;
+		background-image: url( "#" );
+	border-bottom: 2px solid #000;
+	padding: 0;
+	margin: 0;
+	display: block;
+}
+.subheader-info-left
+{
+	float: left;
+	padding: 0px 0px 1px 108px;
+	color: #fff;
+}
+.subheader-info-right a
+{
+	float: right;
+	padding: 0px 12px 1px 0px;
+	color: #fff;
+	color: White;
+}
+.subheader-info-right a:hover
+{
+	color: #ed1b14;
+}
+.app-body
+{
+	background-color: #fff;
+	position: relative;
+	clear: both;
+	float: left;
+	width: 100%;
+	
+	display: block;
+	border-right: 2px solid;
+	font-size: 75%;
+	color: #000;
+	font-family: arial, "arial" ,arial;
+	border-bottom: 2px solid #cfcfcf;
+	
+}
+.app-contentwrapper
+{
+	float: left;
+	height: 85%;
+	right: 85%;
+	background: #f4f4f4;
+	width: 100%;
+	position: relative;
+	font-family: Arial;
+	display:block;
+}
+.app-content
+{
+	width: 85%;
+	min-height: 500px;
+	height: auto;
+	left: 100%;
+	right: 0%;
+	float: left;
+	position: relative;
+	padding: 0 0 1em 0;
+	display: block;
+	background: #e0e0e1 url(../images/ackground.jpg);
+	border-left: solid 5px;
+	overflow: auto;
+}
+.app-horizontal-menu
+{	
+	background: #616161 url( "" ) repeat-x;
+	text-align: left;
+	font-weight: bold;
+	font-size: 75%;
+	padding: 0;
+	min-height: 30px;
+	height: auto;
+	width: 100%;
+	margin: 0;
+}
+.app-horizontal-menu-buttonbar
+{
+	font-weight: bold;
+	text-decoration: none;
+	background-image: url(  "../images/app-horizontal-menu.png" );
+	background-repeat: repeat;
+	overflow: hidden;
+}
+.app-horizontal-menu-buttonbar ul
+{
+	list-style: none;
+	padding: 0;
+	margin: 0;
+	display: block;
+	color: #616161;
+	font-weight: bold;
+}
+.app-horizontal-menu-buttonbar li
+{
+	float: left;
+	height: 22px;
+	padding-top: 8px;
+	background-image: url( "../images/app-horizontal-bar.png");
+	background-repeat: no-repeat;
+	background-position: right top;
+	display: list-item;
+	text-align: -webkit-match-parent;
+	list-style: none;
+	font-size: 12px;
+}
+.app-horizontal-menu-buttonbar a,.app-horizontal-menu-buttonbar a:link
+{
+	color: #616161;
+	font-weight: bold;
+	text-decoration: none;
+	background-repeat: no-repeat;
+	background-position: 10px center;
+	padding: 7px 12px 2px 10px;
+}
+.app-horizontal-menu-buttonbar a:hover
+{
+	background-color: #d6d9da;
+	color: #340e70;
+}
+.app-horizontal-menu-buttonbar a:active
+{
+	background-color: Silver;
+	color: navy;
+}
+
+.pagebody
+{
+	color: #000;
+	padding: 20px;
+}
+.header
+{
+	background: #b9babb url(  "#" ) repeat-x;
+	text-align: left;
+	font-weight: lighter;
+	font-size: 120%;
+	color: #303131;
+	padding: 3px 5px;
+	min-height: 18px;
+	width: auto;
+	padding-left: 300px;
+}
+
+.app-sidebar
+{
+	width: 14%;
+	left: 0%;
+	float: left;
+	position: relative;
+	padding: 0 0 1em 0;
+	
+	vertical-align: top;
+}
+.app-subnavi
+{
+	height: 20px;
+	width: 210px;
+	padding: 3px 0 1px;
+	overflow: hidden;
+	white-space: nowrap;
+	margin: 0;
+	display: block;
+	white-space: nowrap;
+}
+
+.app-subnavi a:hover
+{
+	background-color: #d6d9da;
+	text-transform: uppercase;
+}
+.app-subnavi a:active
+{
+	background-color: Lime;
+	text-transform: uppercase;
+}
+
+.wicked-WikiHome
+{
+	background-image: url( "#" );
+}
+
+.app-subnavi-icon
+{
+	background-color: transparent;
+	background-repeat: no-repeat;
+	background-position: center right;
+	display: inline-block;
+	height: 20px;
+	margin: -1px 8px 0 10px;
+	vertical-align: middle;
+	width: 20px;
+	white-space: nowrap;
+	font-size: 75%;
+	color: #000;
+}
+
+a.icon
+{
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+#app-sidebar a
+{
+	color: #000;
+}
+
+a
+{
+	cursor: pointer;
+	text-decoration: none;
+	color: #000;
+}
+.app-subnavi-point
+{
+	display: inline;
+	padding: 0;
+	margin: 0;
+	font-family: Arial;
+	font-weight: bold;
+}
+.accessKey
+{
+	text-decoration: underline;
+	padding: 0;
+	margin: 0;
+	color: #000;
+	cursor: pointer;
+	white-space: nowrap;
+}
+.accessKey a:active
+{
+	background-color: Lime;
+	text-transform: uppercase;
+}
+.wicked-WikiUsage
+{
+	background-image: url(  "#" );
+}
+.wicked-RecentChanges
+{
+	background-image: url(  "#" );
+}
+
+.app-pagefooter
+{
+	border-top: thin solid #ccc;
+	margin: 95px 15px 0px 0px;
+	padding: .15em 0;
+	font-size: 16px;
+	color: #000;
+	font-weight: bold;
+}
+.app-pagefooter a, .app-pagefooter a:hover
+{
+	color: #1c5d8b;
+}
+.app-pagefooter a:hover
+{
+	color: #113e5e;
+}
+
+.form
+{
+	width: auto;
+	height: auto;
+}
+.button
+{
+	background-image: url( "../images/button.png" );
+	border-color: #2a2a2a;
+	color: #fff;
+	background-repeat: repeat-x;
+	border: 1px solid #d0d0d0;
+	padding: 4px 13px;
+	cursor: pointer;
+}
+.summary-sky-color
+{
+	float: right;
+	font-size: 95%;
+	background: #d1ecf7;
+	color: #000;
+	margin: 0 0 1em 1em;
+	padding: 1em;
+	border: 1px dotted #1593c7;
+	height: 18px;
+	width: 93%;
+	height: 25%;
+	display: block;
+}
+.summary-aa-color
+{
+	float: right;
+	font-size: 95%;
+	background: #d1ecf7;
+	color: #000;
+	margin: 0 0 1em 1em;
+	padding: 1em;
+	border: 1px dotted #1593c7;
+	height: 50px;
+	width: 70%;
+	display: block;
+}
+.summary-blue-color
+{
+	float: left;
+	font-size: 95%;
+	background: #d1ecf7;
+	color: #000;
+	margin: 0 0 0 0;
+	padding: 1em;
+	border: 1px dotted #1593c7;
+	height: auto;
+	width: auto;
+	display: block;
+}
+.summary-yellow-color
+{
+	float: left;
+	font-size: 95%;
+	background: #fcf206;
+	color: #000;
+	margin: 0 0 0 0;
+	padding: 1em;
+	border: 1px dotted #ffcc00;
+	height: 1px;
+	width: auto;
+	display: block;
+	text-align: center;
+}
+.pageheader
+{
+	background-color: #000000;
+	color: #a1a1a1;
+	font-family: Verdana;
+	font-size: small;
+	-moz-border-radius: 3px/3px;
+	-webkit-border-radius: 3px 3px;
+	width: 100%;
+}
+A.tab:hover
+{
+	font-family: Arial, Arial, Arial;
+	color: #990000;
+	font-size: 12px;
+	font-weight: bold;
+	text-decoration: none;
+}
+A.tab:active
+{
+	font-family: Arial, Arial, Arial;
+	color: #cc0000;
+	font-size: 12px;
+	font-weight: bold;
+	text-decoration: none;
+}
+.Label
+{
+	font-size: 0.9em;
+	color: #000000;
+	font-weight: bold;
+	font-family: Verdana;
+	font-style: normal;
+	line-height: normal;
+	font-variant: normal;
+	text-transform: none;
+}
+.normalfld
+{
+	background-color: #FFFFFF;
+	width: 141px;
+	margin: 0 0 0 0;
+	text-transform: uppercase;
+	height: 18px;
+}
+.focusfld
+{
+	background-color: #FFFFCC;
+	width: 141px;
+	margin: 0 0 0 0;
+	text-transform: uppercase;
+	height: 18px;
+}
+.inputText, .inputPassword
+{
+	width: 141px;
+	margin: 0 0 0 0;
+	text-transform: uppercase;
+	font-size: 12px;
+	height: 18px;
+}
+.data-table
+{
+	width: 100%;
+	margin-bottom: 10px;
+}
+
+.data-table caption
+{
+	font-size: 120%;
+	font-weight: bold;
+	color: #fff;
+	text-align: left;
+	text-transform: uppercase;
+	background: url( '../Images/latest-tasks-caption.png' ) repeat-x;
+	border-bottom: 1px solid #bfcfd8;
+	padding: 9px 0 9px 20px;
+}
+
+.data-table thead tr th
+{
+	text-transform: uppercase;
+	color: white;
+	font-weight: bold;
+	font-size: 90%;
+	text-align: left;
+	height: 20px;
+	border: 0;
+	background-color: black;
+	padding: 0 10px 0 10px;
+}
+
+.data-table tbody td
+{
+	padding: 2px 10px 2px 10px;
+	border: 1px dotted #ccc;
+	width: auto;
+}
+
+.data-table tbody:hover
+{
+	cursor: pointer;
+}
+
+.data-table tbody td.select
+{
+	text-align: center;
+}
+
+.data-table tbody td.select input
+{
+	border: 0;
+}
+
+.data-table tbody td img.table-thumbnail
+{
+	border: 1px solid gray;
+}
+
+.data-table tbody td .table-edit
+{
+	float: left;
+	display: block;
+	width: 70px;
+	height: 20px;
+	background: url( '../Images/icon-edit-big.gif' ) no-repeat 0 0;
+	margin-right: 10px;
+}
+
+.data-table tbody td .table-delete
+{
+	float: left;
+	display: block;
+	width: 80px;
+	height: 20px;
+	background: url( '../Images/icon-delete-big.gif' ) no-repeat 0 0;
+}
+.data-table tbody td .table-download
+{
+	float: left;
+	display: block;
+	width: 16px;
+	height: 16px;
+	background: url( '../Images/icon-download.png' ) no-repeat 0 0;
+}
+.odd
+{
+	background-color: #fff;
+}
+
+.even
+{
+	background-color: #eee;
+}
+
+.over
+{
+	background-color: #92C2DA;
+}
+
+.select
+{
+	text-align: center;
+}
+
+
+#table-right-1
+{
+	float: right;
+}
+
+#table-action
+{
+	float: left;
+	width: 125px;
+	margin-right: 5px;
+}
+
+#table-right-1 .page-number
+{
+	float: left;
+	padding: 0 5px 0 5px;
+	line-height: 18px;
+	background-color: #fff;
+	border: 1px solid #ccc;
+	color: #006DA6;
+	font-size: 80%;
+	text-align: center;
+	margin-left: 5px;
+	text-transform: uppercase;
+}
+
+#table-right-1 .page-number:hover, #table-right-1 .page-selected
+{
+	background-color: #006DA6;
+	color: #fff;
+	text-decoration: none;
+}
+
+#tabs
+{
+	border: 1px solid #ccc;
+	height: 28px;
+	background: #FFFFFF;
+	padding-left: 1px;
+	padding-top: 1px;
+	-moz-box-shadow: inset 0 -2px 2px #dadada;
+	-webkit-box-shadow: inset 0 -2px 2px #dadada;
+}
+
+#tabs li
+{
+	float: left;
+	list-style: none;
+	border-top: 1px solid maroon;
+	border-left: 1px solid maroon;
+	border-right: 1px solid maroon;
+	margin-right: 1px;
+	-moz-box-shadow: 0 -2px 2px #dadada;
+	-webkit-box-shadow: 0 -2px 2px #dadada;
+}
+
+#tabs li a
+{
+	font-family: Arial,Arial,Arial;
+	font-size: 13px;
+	font-weight: bold;
+	color: maroon;
+	padding: 7px 14px 6px 12px;
+	display: block;
+	background: #FFFFFF;
+	text-decoration: none;
+	background: -moz-linear-gradient(top,#ebebeb,white 10%);
+	background: -webkit-gradient(linear,0 0,0 10%,from(#ebebeb),to(white));
+	border-top: 1px solid white;
+	outline: none;
+}
+
+#tabs li a:hover, #tabs li a.inactive:hover
+{
+	border-top: 1px solid #dedede;
+	color: #000000;
+}
+
+#tabs li a.inactive
+{
+	padding-top: 5px;
+	padding-bottom: 5px;
+	color: #666666;
+	background: -moz-linear-gradient(top,#dedede,white 75%);
+	background: -webkit-gradient(linear,0 0,0 75%,from(#dedede),to(white));
+	border-top: 1px solid white;
+}

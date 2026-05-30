@@ -1,0 +1,96 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Configuration;
+using System.Data;
+using System.Data.SqlClient;
+using System.Globalization;
+using System.Linq;
+using System.Web;
+using System.Web.UI;
+using System.Web.UI.WebControls;
+
+public partial class AssetsManagement_CategoryMasterPage : System.Web.UI.Page
+{
+    SqlConnection con;
+    string query;
+    SqlDataAdapter sda = new SqlDataAdapter();
+    SqlCommand cmd = new SqlCommand();
+    DataTable DTAru = new DataTable();
+    DataSet ds = new DataSet();
+    OperationClass AruOC = new OperationClass();
+    
+    protected void Page_Load(object sender, EventArgs e)
+    {       
+        if (!this.IsPostBack)
+        {
+            Session["ARuID"] = 0;
+            DS();
+        }
+    }
+    void DS()
+    {
+        if (Convert.ToInt32(HttpContext.Current.Session["Year"]) == 0)
+            AruOC.AcadmicYear();
+        string[] AruName = { };
+        object[] AruVal = { };
+        DTAru = AruOC.Arvind_Returndt("Arvind_GetAssetsManagementCategoryMasterData", AruName, AruVal);
+        GridView2.DataSource = DTAru;
+        GridView2.DataBind();
+
+
+    }
+    protected void OnPageIndexChanging1(object sender, GridViewPageEventArgs e)
+    {
+        GridView2.PageIndex = e.NewPageIndex;
+        this.DS();
+    }
+    protected void submit_Click(object sender, EventArgs e)
+    {
+
+        string[] AruName = { "@Name", "@ID", "@userid" };
+        object[] AruVal = { convertQuotes(TextCategoryName.Text), Session["ARuID"], Convert.ToInt32(HttpContext.Current.Session["UserID"]) };
+        TextCategoryName.Text = AruOC.Arvind_SpReturnValue("Arvind_InsertUpdateAssetsManagementCategoryMasterEntry", AruName, AruVal);
+        if (Convert.ToInt32(Session["ARuID"]) == 0 && TextCategoryName.Text != "AlreadyExists")
+        {
+            ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", "alert('New Category Master Added successfully'); window.location='" + Request.ApplicationPath + "AssetsManagement/CategoryMasterPage.aspx';", true);
+        }
+        else if (TextCategoryName.Text == "AlreadyExists")
+        {
+            ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", "alert('Details Are Already Exists'); window.location='" + Request.ApplicationPath + "AssetsManagement/CategoryMasterPage.aspx';", true);
+        }
+        else if (TextCategoryName.Text != "AlreadyExists" && Convert.ToInt32(Session["ARuID"]) != 0)
+        {
+            ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", "alert('Details Updated Category Master successfully'); window.location='" + Request.ApplicationPath + "AssetsManagement/CategoryMasterPage.aspx';", true);
+        }
+        //ScriptManager.RegisterStartupScript(this, this.GetType(), "Pop", "openModal();", true);
+        DS();
+    }
+
+
+    protected void updt_Command(object sender, CommandEventArgs e)
+    {
+        Session["ARuID"] = 0;
+        int rowIndex = Convert.ToInt32(((sender as ImageButton).NamingContainer as GridViewRow).RowIndex);
+        GridViewRow row = GridView2.Rows[rowIndex];
+        TextCategoryName.Text = (row.FindControl("Label1") as Label).Text;
+        ClientScript.RegisterStartupScript(this.GetType(), "Pop", "openModal();", true);
+        Session["ARuID"] = e.CommandArgument.ToString();
+        SendSessionVariables(Session["ARuID"]);
+    }
+    private void SendSessionVariables(object p)
+    {
+        // Your database code here
+        Session["ARuID"] = Session["ARuID"];
+    }
+    protected void lnkdelete_Command1(object sender, CommandEventArgs e)
+    {
+        string tss = AruOC.ExecuteScalar4Command("update tblAssetsManagementCategoryMaster set sts=1 where Category_ID='" + e.CommandArgument.ToString() + "'");
+        DS();
+    }
+
+    public string convertQuotes(string str)
+    {
+        return str.Replace("'", "''");
+    }
+}
+

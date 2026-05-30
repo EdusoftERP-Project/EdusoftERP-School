@@ -1,0 +1,224 @@
+app anlaysis script 
+
+
+1. sp:  Arvind_GetAppAnalysisSectionData
+
+
+
+CREATE Proc [dbo].[Arvind_GetAppAnalysisSectionData]            
+@acadmic_year int      
+AS                  
+BEGIN                  
+    SELECT BatchCode, batchId   
+    FROM tblbatchcodemaster   
+    WHERE acadmic_year = @acadmic_year -- Use the variable here!  
+    AND isnull(isactive, 0) = 1          
+    ORDER BY seqence_no         
+END
+
+--------------------------------------------------------
+
+2. sp: Arvind_GetStandardData
+
+
+CREATE Proc [dbo].[Arvind_GetStandardData]      
+@acadmic_year int,    
+@BatchCode varchar(250)    
+as            
+begin             
+  
+   select Batch_for, Batch_ID   
+   from tblBatchmaster   
+   where acadmic_year = @acadmic_year  
+   AND (  
+        @BatchCode = '--ALL--'  
+        OR upper(BatchCode) = upper(@BatchCode)  
+       )  
+   order by seqence_no        
+  
+end
+-------------------------------------
+
+3.Arvind_GetDivisionData
+
+
+
+CREATE PROC [dbo].[Arvind_GetDivisionData]      
+    @acadmic_year INT,    
+    @BatchCode VARCHAR(250),    
+    @Class_Name VARCHAR(250)    
+AS            
+BEGIN             
+    SELECT DISTINCT   
+        division,   
+        class_id   
+    FROM tblclassmaster   
+    WHERE batchcode = @BatchCode   
+      AND Class_Name = @Class_Name   
+      AND acadmic_year = @acadmic_year  
+    ORDER BY division -- Keeps the UI dropdown neat  
+END
+
+-----------------------------------------------------
+4.Arvind_GetAppAnalysisReportData
+
+
+CREATE Proc [dbo].[Arvind_GetAppAnalysisReportData]  
+@Batch_Code varchar(250),          
+@Class_Name varchar(50),          
+@Division varchar(15),          
+@Year int,      
+@BatchCodeList nvarchar(max) = NULL -- Added default to prevent parameter count errors  
+as                      
+begin                      
+  select   
+    a.Batch_Code as [Section],   
+    a.Class_Name as [Standard],  
+    a.Division,   
+    a.Applicant_type as [StudentCode],        
+    -- Using d.UserId is more reliable than checking for 'Not Installed' string  
+    case when d.Userid IS NULL then 'Not Installed' else 'Installed' end as [Status Install],  
+    isnull(Convert(varchar, d.CreatedDate, 103), '-') as [Installed On]        
+  from tbladmissionfeemaster as a   
+  left join DevicesRegistration as d on a.Applicant_type = d.Userid          
+  where a.Acadmic_Year = @Year   
+    and upper(a.Applicant_type) != 'NEW'          
+    and a.Batch_Code = iif(@Batch_Code = '--ALL--', a.Batch_Code, @Batch_Code)          
+    and a.Class_Name = iif(@Class_Name = '--ALL--', a.Class_Name, @Class_Name)          
+    and a.Division = iif(@Division = '--ALL--', a.Division, @Division)      
+    -- Safeguard for the string split  
+    and (@BatchCodeList IS NULL OR a.Batch_Code in (select value from [Aru_SplitString](@BatchCodeList, ',')))  
+end
+------------------------------------------
+
+5.Arvind_GetAppAnalysisReportData
+
+
+CREATE Proc [dbo].[Arvind_GetAppAnalysisReportData]  
+@Batch_Code varchar(250),          
+@Class_Name varchar(50),          
+@Division varchar(15),          
+@Year int,      
+@BatchCodeList nvarchar(max) = NULL -- Added default to prevent parameter count errors  
+as                      
+begin                      
+  select   
+    a.Batch_Code as [Section],   
+    a.Class_Name as [Standard],  
+    a.Division,   
+    a.Applicant_type as [StudentCode],        
+    -- Using d.UserId is more reliable than checking for 'Not Installed' string  
+    case when d.Userid IS NULL then 'Not Installed' else 'Installed' end as [Status Install],  
+    isnull(Convert(varchar, d.CreatedDate, 103), '-') as [Installed On]        
+  from tbladmissionfeemaster as a   
+  left join DevicesRegistration as d on a.Applicant_type = d.Userid          
+  where a.Acadmic_Year = @Year   
+    and upper(a.Applicant_type) != 'NEW'          
+    and a.Batch_Code = iif(@Batch_Code = '--ALL--', a.Batch_Code, @Batch_Code)          
+    and a.Class_Name = iif(@Class_Name = '--ALL--', a.Class_Name, @Class_Name)          
+    and a.Division = iif(@Division = '--ALL--', a.Division, @Division)      
+    -- Safeguard for the string split  
+    and (@BatchCodeList IS NULL OR a.Batch_Code in (select value from [Aru_SplitString](@BatchCodeList, ',')))  
+end
+--------------------------------------------
+6. Arvind_GetAppAnalysisReportData2
+
+
+CREATE PROCEDURE [dbo].[Arvind_GetAppAnalysisReportData2]       
+    @Batch_Code VARCHAR(250),          
+    @Class_Name VARCHAR(50),         
+    @Division VARCHAR(15),         
+    @Year INT,      
+    @BatchCodeList NVARCHAR(MAX) = NULL        
+AS           
+BEGIN  
+    SELECT    
+        a.Batch_Code AS Section,  
+        a.Class_Name AS Standard,  
+        a.Division,   
+        a.Applicant_type AS StudentCode,    
+        CASE       
+            WHEN d.Userid IS NULL THEN 'Not Installed'  
+            ELSE 'Installed'  
+        END AS [Status Install],                 
+        ISNULL(CONVERT(VARCHAR, d.CreatedDate, 103), '-') AS [Installed On]     
+    FROM tbladmissionfeemaster AS a         
+    LEFT JOIN DevicesRegistration AS d   
+        ON a.Applicant_type = d.Userid         
+    WHERE a.Acadmic_Year = @Year    
+      AND a.Applicant_type COLLATE SQL_Latin1_General_CP1_CI_AS != 'NEW'  
+      AND (@Batch_Code = '--ALL--' OR a.Batch_Code = @Batch_Code)  
+      AND (@Class_Name = '--ALL--' OR a.Class_Name = @Class_Name)  
+      AND (@Division = '--ALL--' OR a.Division = @Division)  
+      AND (@BatchCodeList IS NULL OR a.Batch_Code IN (SELECT value FROM [Aru_SplitString](@BatchCodeList, ',')))  
+      AND d.Userid IS NOT NULL  -- Only installed students  
+END
+
+------------------------------------------
+
+7.Arvind_GetAppAnalysisReportData1
+
+
+CREATE PROCEDURE [dbo].[Arvind_GetAppAnalysisReportData1]            
+    @Batch_Code VARCHAR(250),             
+    @Class_Name VARCHAR(50),             
+    @Division VARCHAR(15),             
+    @Year INT,      
+    @BatchCodeList NVARCHAR(MAX) = NULL          
+AS         
+BEGIN  
+    SELECT        
+        a.Batch_Code AS Section,      
+        a.Class_Name AS Standard,      
+        a.Division,      
+        a.Applicant_type AS StudentCode,      
+        'Not Installed' AS [Status Install],      
+        '-' AS [Installed On]      
+    FROM tbladmissionfeemaster AS a             
+    LEFT JOIN DevicesRegistration AS d   
+        ON a.Applicant_type = d.Userid             
+    WHERE a.Acadmic_Year = @Year  
+      AND a.Applicant_type COLLATE SQL_Latin1_General_CP1_CI_AS != 'NEW'  
+      AND (@Batch_Code = '--ALL--'   
+           OR a.Batch_Code = @Batch_Code   
+           OR (@BatchCodeList IS NOT NULL AND a.Batch_Code IN (SELECT value FROM [Aru_SplitString](@BatchCodeList, ',')))  
+          )  
+      AND (@Class_Name = '--ALL--' OR a.Class_Name = @Class_Name)    
+      AND (@Division = '--ALL--' OR a.Division = @Division)    
+      AND d.Userid IS NULL  -- Only Not Installed students  
+END
+
+
+
+--------------------------------
+8. Arvind_GetAppAnalysisReportData1
+
+
+CREATE PROCEDURE [dbo].[Arvind_GetAppAnalysisReportData1]            
+    @Batch_Code VARCHAR(250),             
+    @Class_Name VARCHAR(50),             
+    @Division VARCHAR(15),             
+    @Year INT,      
+    @BatchCodeList NVARCHAR(MAX) = NULL          
+AS         
+BEGIN  
+    SELECT        
+        a.Batch_Code AS Section,      
+        a.Class_Name AS Standard,      
+        a.Division,      
+        a.Applicant_type AS StudentCode,      
+        'Not Installed' AS [Status Install],      
+        '-' AS [Installed On]      
+    FROM tbladmissionfeemaster AS a             
+    LEFT JOIN DevicesRegistration AS d   
+        ON a.Applicant_type = d.Userid             
+    WHERE a.Acadmic_Year = @Year  
+      AND a.Applicant_type COLLATE SQL_Latin1_General_CP1_CI_AS != 'NEW'  
+      AND (@Batch_Code = '--ALL--'   
+           OR a.Batch_Code = @Batch_Code   
+           OR (@BatchCodeList IS NOT NULL AND a.Batch_Code IN (SELECT value FROM [Aru_SplitString](@BatchCodeList, ',')))  
+          )  
+      AND (@Class_Name = '--ALL--' OR a.Class_Name = @Class_Name)    
+      AND (@Division = '--ALL--' OR a.Division = @Division)    
+      AND d.Userid IS NULL  -- Only Not Installed students  
+END

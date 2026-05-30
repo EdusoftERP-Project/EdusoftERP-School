@@ -1,0 +1,756 @@
+﻿<%@ Page Language="C#" MasterPageFile="~/MasterPage/MasterPage.master" AutoEventWireup="true"
+    CodeFile="FeesCollectionReport.aspx.cs" Inherits="Reports_FeesCollectionReport" %>
+
+<asp:Content ID="Content1" ContentPlaceHolderID="ContentPlaceHolder1" runat="Server">
+
+    <script type="text/javascript" language="javascript">
+$(document).ready(function() {
+    $('#wait').hide();
+$('#ddlclass').bind("change", function() 
+		{
+			if ($(this).val() != "0") {
+				fngetDivison($('#ddlbatch option:selected').text(), $('#ddlclass option:selected')[0].text);
+			}
+		});
+		$('#ddlbatch').val("0");
+		fngetbatchcode("3");
+        $('#ddlbatch').bind('change', function() 
+		{
+			deleteRow('autocompleteTable'); 
+			if ($(this).val() != "0") 
+			{ 
+				fngetStandard($('#ddlbatch option:selected').text());
+			}
+		});
+		$('#txtstudent').bind('keyup', function(e) 
+		{
+			if($('#txtstudent')[0].value!="")
+			{
+			   if($('#txtstudent')[0].value.length>=0)
+			   {
+					fngetStudentCode($('#txtstudent'));
+			   }    
+			}
+		});
+$("#txtstartdate").mask("99/99/9999", { placeholder: 'dd/mm/yyyy' });
+		$("#txtenddate").mask("99/99/9999", { placeholder: 'dd/mm/yyyy' });
+
+		$("#txtstartdate")[0].value = fngetDate();
+		$("#txtenddate")[0].value = fngetDate();
+
+		$("#txtstartdate").blur(function() {
+			if ($("#txtstartdate")[0].value == "") {
+				jAlert('Please Enter start date', 'Enter Start Date', function(r) {
+					$("#txtstartdate").focus();
+				});
+			}
+			else {
+				return validateDate($("#txtstartdate")[0].value, $("#txtstartdate"));
+			}
+		});
+		$("#txtenddate").blur(function() {
+			if ($("#txtenddate")[0].value != "") {
+				if ($("#txtstartdate")[0].value == "") {
+					jAlert('Please Enter start date', 'Enter Start Date', function(r) {
+						$("#txtstartdate").focus();
+					});
+				}
+				else {
+					return validateDate($("#txtenddate")[0].value, $("#txtenddate"));
+				}
+			}
+		});
+            $("#txtstartdate").focus();
+});
+function validateDate(FromDate, FieldName) 
+	{
+		if (FromDate != "") {
+			var filter = new RegExp("(0[123456789]|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29|30|31)([/])(0[123456789]|10|11|12)([/])([1-2][0-9][0-9][0-9])");
+			if (filter.test(FromDate)) {
+			}
+			else {
+				jAlert('Please Enter valid date', 'Enter Valid Date', function(r) {
+					$(FieldName).focus();
+				});
+			}
+		}
+	}
+	function fngetStudentCode(control) 
+	{
+		$.ajax
+		({
+			type: "POST",
+			url: "../MasterPage/Default.aspx/GetStudentCode_Newwithstudencode",
+			data: "{isCondition:16,surname:'"+$(control)[0].value+"',fee_type:'"+''+"'}",
+			contentType: "application/json; charset=utf-8",
+			dataType: "json",
+			success: function(msg) 
+			{
+				$(control).autocomplete
+				({
+					source: msg.d,
+					select: function(event, ui) 
+					{
+						var loc_array = ui.item.value.split('|');
+						$(control)[0].value = LTrim(RTrim(loc_array[5]));
+//						$('#txtname')[0].innerHTML=LTrim(RTrim(loc_array[0]))+" "+LTrim(RTrim(loc_array[1]))+" "+LTrim(RTrim(loc_array[2]))
+						return false;
+					}
+				});
+			},
+			error: function(msg) 
+			{
+				jAlert('Error Description:' + msg.d, 'Error Message', function(r) 
+				{
+				});
+				return;
+			}
+		});
+	}
+	function ClearForm() 
+	{
+		$('#txtstartdate')[0].value = fngetDate();
+		$('#txtenddate')[0].value =fngetDate();
+		deleteRow('autocompleteTable');
+		$('#ddldivision').val("0");
+		$('#ddlbatch').val("0");
+		$('#ddlclass').val("0");
+		deleteRow('Table2');
+		$('#btnaddmobile').hide();
+		$('#btnaddemail').hide();
+		deleteRow('Table3');
+		$('#Table2').hide();
+		$('#Table3').hide();
+		$('#tabletotal').hide();
+		$('#btndownload').attr('disabled', 'disabled');
+		$('#btnview').attr('disabled', 'disabled');
+		$('#txtstartdate').focus();
+	}
+	function ShowmodaldialogueBox() {
+	    $('#wait').show();
+		$.ajax({
+			type: "POST",
+			url: "FeesCollectionReport.aspx/ViewFile",
+			contentType: "application/json;charset=utf-8",
+			dataType: "json",
+			success: function() {
+				window.open('../reports/ReportViewer.aspx?FileName=FeeCollectionRegister.html', null, 'status:no;dialogWidth:1024px;dialogHeight:700px;dialogHide:true;help:no;scroll:yes');
+				$('#wait').hide();
+            },
+			error: function() {
+			   // alert(msg.d);
+				$('#btndownload').attr('disabled', 'disabled');
+				$('#btnview').attr('disabled', 'disabled');
+				$('#wait').hide();
+			}
+		});
+}
+function OnRadioClick(ratio) {
+    debugger;
+    if (this[0].value == 1) {
+        $('#rbtall').attr('checked', true);
+        $('#rbtcash').attr('checked', false);
+        $('#rbtcheque').attr('checked', false);
+        $('#Radio1').attr('checked', false);
+        $('#Radio2').attr('checked', false);
+        $('#Radio3').attr('checked', false);
+    }
+    if (this[0].value == 2) {
+        $('#rbtall').attr('checked', false);
+        $('#rbtcash').attr('checked', true);
+        $('#rbtcheque').attr('checked', false);
+        $('#Radio1').attr('checked', false);
+        $('#Radio2').attr('checked', false);
+        $('#Radio3').attr('checked', false);
+    }
+    if (this[0].value == 3) {
+        $('#rbtall').attr('checked', false);
+        $('#rbtcash').attr('checked', false);
+        $('#rbtcheque').attr('checked', true);
+        $('#Radio1').attr('checked', false);
+        $('#Radio2').attr('checked', false);
+        $('#Radio3').attr('checked', false);
+    }
+    if (this[0].value == 4) {
+        $('#rbtall').attr('checked', false);
+        $('#rbtcash').attr('checked', false);
+        $('#rbtcheque').attr('checked', false);
+        $('#Radio1').attr('checked', true);
+        $('#Radio2').attr('checked', false);
+        $('#Radio3').attr('checked', false);
+    }
+    if (this[0].value == 5) {
+        $('#rbtall').attr('checked', false);
+        $('#rbtcash').attr('checked', false);
+        $('#rbtcheque').attr('checked', false);
+        $('#Radio1').attr('checked', false);
+        $('#Radio2').attr('checked', true);
+        $('#Radio3').attr('checked', false);
+    }
+    if (this[0].value == 6) {
+        $('#rbtall').attr('checked', false);
+        $('#rbtcash').attr('checked', false);
+        $('#rbtcheque').attr('checked', false);
+        $('#Radio1').attr('checked', false);
+        $('#Radio2').attr('checked', false);
+        $('#Radio3').attr('checked', true);
+    }
+
+}
+function fngetdata() {
+    $('#wait').show();
+	    debugger;
+	    $('#btnsubmit').attr('disabled', 'disabled');
+		deleteRow('autocompleteTable');
+		$('#tabletotal').hide();
+		$.ajax({
+		    type: "POST",
+		    data: "{startdate:'" + $('#txtstartdate')[0].value + "',enddate:'" + $('#txtenddate')[0].value + "',student:'" + $('#txtstudent')[0].value + "',batchcode:'" + $('#ddlbatch option:selected').text() + "',ClassID:'" + $('#ddlclass option:selected').val() + "',Division:'" + $('#ddldivision option:selected').text() + "',radiobtn:'" + $('input[name=Chknewupdate]:checked').val() + "'}",
+		    url: "FeesCollectionReport.aspx/GetDailyCollection",
+		    contentType: "application/json;charset=utf-8",
+		    dataType: "json",
+		    success: function (msg) {
+		        debugger;
+		        if (msg != "null" && msg != null) {
+		            if (msg.d != "null" && msg.d != null) {
+		                if (msg.d.length > 0) {
+		                    addTableRow('#autocompleteTable', msg);
+		                    $('#tabletotal').show();
+		                    //							$('#tdchequeamt')[0].innerHTML=msg.d[msg.d.length-1].GrandUniform;//Cheque
+		                    //							$('#tdcashamt')[0].innerHTML=msg.d[msg.d.length-1].GrandBook;//Cash
+		                    //							$('#tdamount')[0].innerHTML=msg.d[msg.d.length-1].TotalFee;
+
+		                    fngetdataofRefund();
+		                    //enable download button
+		                    $('#btndownload').prop('disabled', null);
+		                    $('#btnview').prop('disabled', null);
+		                    $('#wait').hide();
+		                } else {
+
+		                    $('#tabletotal').hide();
+		                   // $('#tdcashamt')[0].innerHTML = "";
+		                   // $('#tdchequeamt')[0].innerHTML = "";
+		                  //  $('#tdamount')[0].innerHTML = "";
+
+		                    $('#btndownload').attr('disabled', 'disabled');
+		                    $('#btnview').attr('disabled', 'disabled');
+		                    $('#wait').hide();
+                            jAlert('Record is not there.', 'Information Message', function (r) {
+		                        $('#txtstartdate').focus();
+		                      
+		                    });
+		                }
+		            }
+		            else {
+
+		                $('#tabletotal').hide();
+		                $('#tdamount')[0].innerHTML = "";
+
+		                $('#btndownload').attr('disabled', 'disabled');
+		                $('#btnview').attr('disabled', 'disabled');
+		                $('#wait').hide();
+                        jAlert('Record is not there.', 'Information Message', function (r) {
+		                    $('#txtstartdate').focus();
+		                 
+		                });
+		            }
+		        }
+		    },
+		    error: function (msg) {
+		        alert(msg.d);
+		        $('#btndownload').attr('disabled', 'disabled');
+		        $('#btnview').attr('disabled', 'disabled');
+		        $('#wait').hide();
+		    }
+		});
+	}  
+	function fngetdataofRefund() 
+	{
+		deleteRow('Table2');
+		$('#Table2').hide();
+		$.ajax({
+			type: "POST",
+			data: "{startdate:'" + $('#txtstartdate')[0].value + "',enddate:'" + $('#txtenddate')[0].value + "'}",
+			url: "FeesCollectionReport.aspx/GetRefundAmountDetails",
+			contentType: "application/json;charset=utf-8",
+			dataType: "json",
+			success: function(msg) 
+			{
+				if (msg != "null" && msg != null) 
+				{
+					if (msg.d != "null" && msg.d != null) 
+					{
+						if (msg.d.length > 0) {
+							$('#Table2').show(); 
+							 addTableRow('#Table2',msg);
+							$('#Table3').show();
+							$('#tdrefundamount')[0].innerHTML=msg.d[msg.d.length-1].TotalFee;
+						 }
+						 else 
+						 {  
+							$('#Table2').hide();
+							$('#Table3').hide();
+							$('#tdrefundamount')[0].innerHTML="";
+						 }   
+					}
+					else
+					{
+						$('#Table2').hide();
+						$('#Table3').hide();
+						$('#tdrefundamount')[0].innerHTML="";
+					}    
+				}
+				else
+				{
+					$('#Table2').hide();
+					$('#Table3').hide();
+					$('#tdrefundamount')[0].innerHTML="";
+				}    
+			},
+			error:function()
+			{
+				alert('Error occured while getting refund details');
+				$('#Table2').hide();
+				$('#Table3').hide();
+				$('#tdrefundamount')[0].innerHTML="";
+			}
+		});
+	}                           
+	function addTableRow(jQtable, msg) 
+	{
+//	    $('#btnaddmobile').css('display', 'inline');
+//            $('#btnaddemail').css('display', 'inline');
+		var table = document.getElementById(jQtable.replace('#', ''));
+		jQtable = $(jQtable);
+
+        for(var z=0;z< msg.d.length;z++)
+		{   
+            var count = table.rows.length;
+            jQtable.each(function() 
+			{
+                var $table = $(this);
+                var n = $('tr:last td', this).length + 1;
+                var tds;
+                if (((count) % 2) === 0)
+                    tds = "<tr class='odd'>";
+                else
+                    tds = "<tr class='even'>";
+                    for (var i = 0; i < n; i++) 
+					{
+                        switch (i) {
+                            case 0:
+                                tds += "<td style='width:5px;'align='center'>";
+                                tds += count;
+                                tds += "</td>";
+                                break;
+                            case 1:
+                                tds += "<td style='width:5px;'align='left' >";
+                                tds += msg.d[z].ReceiptNo;
+                                tds += "</td>";
+                                break;
+                            case 2:
+                                tds += "<td style='width:8px;'align='left' >";
+                                tds += msg.d[z].Date; 
+                                tds += "</td>";
+                                break;   
+                            case 3:
+                                tds += "<td style='width:60px;' align='left' >";
+                                tds += msg.d[z].Name;
+                                tds += "</td>";
+                                break;
+                            case 4:
+                               tds += "<td style='width:5px;'align='center' >";
+                               tds += msg.d[z].strClass;
+                               tds += "</td>";
+                               break; 
+                            case 5:
+                                tds += "<td style='width:5px;' align='right' >";
+                                tds += msg.d[z].TermFee + ".00";
+                                tds += "</td>";
+                                break;
+                            case 6:
+                                tds += "<td style='width:8px;' align='right' >";
+                                tds += msg.d[z].monthfee + ".00";
+                                tds += "</td>";
+                                break;
+//                            case 7:
+//                                tds += "<td style='width:5px;' align='left' >";
+//                                tds += msg.d[z].Author;
+//                                tds += "</td>";
+//                                break;
+                            case 7:
+                                tds += "<td style='width:8px;'align='right' >";
+                                tds += msg.d[z].PaidFee + ".00";
+                                tds += "</td>";
+                                break;  
+                            case 8:
+                                tds += "<td style='width:8px;'align='left' >";
+                                tds += msg.d[z].Source ;
+                                tds += "</td>";
+                                break;
+                              
+                        }
+                    }
+                tds += '</tr>';
+              
+                if ($('tbody', this).length > 0) {
+                    $('tbody', this).append(tds);
+                }
+                else {
+                    $(this).append(tds);
+                }
+            });
+        }
+        jQtable.each(function () {
+            var $table = $(this);
+            var n = $('tr:last td', this).length + 1;
+            var tds;
+            if (((count) % 2) === 0)
+                tds = "<tr class='odd'>";
+            else
+                tds = "<tr class='even'>";
+            for (var i = 0; i < n; i++) {
+                switch (i) {
+
+                    case 4:
+                        tds += "<td colspan='5' align='center' style='font-weight:bold'>TOTAL";
+                        tds += "</td>";
+                        break;
+                    case 5:
+                        tds += "<td align='right'>";
+                        tds += msg.d[msg.d.length - 1].GrandTotal + ".00";
+                        tds += "</td>";
+                        break;
+
+
+                    case 6:
+                        tds += "<td align='right'>";
+                        tds += msg.d[msg.d.length - 1].GrandTotalFee + ".00";
+                        tds += "</td>";
+                        break;
+
+                    case 7:
+                        tds += "<td align='right' >";
+                        tds += msg.d[msg.d.length - 1].TotalFee + ".00";
+                        tds += "</td>";
+                        break;
+                    case 8:
+                        tds += "<td align='right'>";
+                       
+                        tds += "</td>";
+                        break;
+                    case 10:
+                        tds += "<td align='center' >";
+                        tds += "</td>";
+                        break;
+
+
+
+                }
+            }
+            tds += '</tr>';
+            if ($('tbody', this).length > 0) {
+                $('tbody', this).append(tds);
+            }
+            else {
+                $(this).append(tds);
+            }
+        });
+        jQtable.each(function () {
+            debugger;
+            var $table = $(this);
+            var n = $('tr:last td', this).length + 3;
+            var tds;
+            if (((count) % 2) === 0)
+                tds = "<tr class='odd'>";
+            else
+                tds = "<tr class='even'>";
+            for (var i = 0; i < n; i++) {
+                switch (i) {
+                    //					case 5: 
+                    //						tds += "<td style='width:5%;font-weight:bold'align='center'>"; 
+                    //						tds += msg.d[msg.d.length - 1].TotalFee; 
+                    //						tds += "</td>"; 
+                    //						break; 
+                    
+                    //					case 7: 
+                    //						tds += "<td style='width:5%;font-weight:bold' align='center'>"; 
+                    //						tds += msg.d[msg.d.length - 1].GrandUniform 
+                    //						tds += "</td>"; 
+                    //						break; 
+                    case 2:
+                        tds += "<td colspan='3' align='center' style='font-weight:bold'>By Cash&emsp;&emsp;" + msg.d[msg.d.length - 1].GrandBook + ".00";
+                        tds += "</td>";
+                        break;
+                    case 3:
+                        tds += "<td colspan='1' align='center' style='font-weight:bold'>By Cheque&emsp;&emsp;" + msg.d[msg.d.length - 1].GrandUniform + ".00";
+                        tds += "</td>";
+                        break;
+                    
+                    case 4:
+                        tds += "<td colspan='1' align='center' style='font-weight:bold'>By Pay Order&emsp;&emsp;" + msg.d[msg.d.length - 1].GrandExam + ".00";
+                        tds += "</td>";
+                        break;
+                    case 5:
+                        tds += "<td colspan='1' align='center' style='font-weight:bold'>By Card&emsp;&emsp;" + msg.d[msg.d.length - 1].GrandDance + ".00"; //grand online
+                        tds += "</td>";
+                        break;
+                    case 6:
+                        tds += "<td colspan='1' align='center' style='font-weight:bold'>By Online&emsp;&emsp;" + msg.d[msg.d.length - 1].GrandOther + ".00"; //grand online
+                        tds += "</td>";
+                        break;
+                    case 7:
+
+                        tds += "<td colspan='2' align='center' style='font-weight:bold'>Total&emsp;&emsp;" + msg.d[msg.d.length - 1].TotalFee + ".00";
+                        tds += "</td>";
+                        break;
+                    //					case 9: 
+                    //						tds += "<td style='width:5%;font-weight:bold'align='center'>"; 
+                    //						tds += msg.d[msg.d.length - 1].GrandBook; 
+                    //						tds += "</td>"; 
+                    //						break; 
+
+                    //					case 7: 
+                    //						tds += "<td style='width:5%;'align='center' >"; 
+                    //						tds += "</td>"; 
+                    //						break; 
+                }
+            }
+            tds += '</tr>';
+            if ($('tbody', this).length > 0) {
+                $('tbody', this).append(tds);
+            }
+            else {
+                $(this).append(tds);
+            }
+        });
+	}
+	function deleteRow(tableID) 
+	{
+		try {
+			var table = document.getElementById(tableID);
+			var rowCount = table.rows.length;
+			for (var i = 1; i < rowCount; i++) {
+				var row = table.rows[i];
+				table.deleteRow(i);
+				rowCount--;
+				i--;
+			}
+		} 
+		catch (e) {
+			alert(e);
+		}
+	}
+    </script>
+
+    <span style="color: maroon; font-family: Book Antiqua; font-size: medium;" id="SpanTitle">
+      Reports >> Fee Collection Tution & Term </span>
+    <div class="header" style="padding-left: 38%; background-color: #060613">
+    </div>
+    <div class="form">
+        <table width="100%" id="table1" class="data-table">
+            <tr>
+                <td class="Label" align="right">
+                    Start Date&nbsp;&nbsp;
+                </td>
+                <td style="width: 10%;">
+                    <input id="txtstartdate" onfocus="DoFocus(this);" style="width: 150px;" onblur="DoBlur(this);" class="form-control input-sm" />
+                </td>
+                <td class="Label" align="right" style="width: 20%;">
+                    End Date&nbsp;&nbsp;
+                </td>
+                <td align="left">
+                    <input id="txtenddate" onfocus="DoFocus(this);" style="width: 150px;" onblur="DoBlur(this);" class="form-control input-sm" />
+                </td>
+            </tr>
+            <tr>
+                <td class="Label" align="right">
+                    Section&nbsp;&nbsp;
+                </td>
+                <td>
+                    <select id="ddlbatch" style="width: 150px;" name="D1" class="form-control input-sm">
+                        <option value="0">Select</option>
+                    </select>
+                </td>
+                <td class="Label" align="right">
+                    Standard&nbsp;&nbsp;
+                </td>
+                <td class="Label" align="left">
+                    <select id="ddlclass" style="width: 150px;" class="form-control input-sm">
+                        <option value="0">Select</option>
+                    </select>
+                </td>
+            </tr>
+            <tr>
+                <td class="Label" align="right">
+                    Division&nbsp;&nbsp;
+                </td>
+                <td class="Label" align="left">
+                    <select id="ddldivision" style="width: 150px;" class="form-control input-sm">
+                        <option value="0">Select</option>
+                    </select>
+                </td>
+                <td class="Label" align="right" >
+                    Student&nbsp;&nbsp;
+                </td>
+                <td >
+                    <input id="txtstudent" onfocus="DoFocus(this);" onblur="DoBlur(this);" class="form-control input-sm"
+                        value="YYY" style="width: 150px" />
+                
+                <%--<td id="txtname"></td>--%></td>
+            </tr>
+             <tr>
+                <td colspan="4" align="center" style="height: 10px;">
+                <input type="radio" value="1" id="rbtall" checked="checked" class="inputRadio" onclick="OnRadioClick(this);" name="Chknewupdate" />&nbsp;&nbsp;ALL&nbsp;&nbsp;
+                <input type="radio" value="2" id="rbtcash" class="inputRadio" onclick="OnRadioClick(this);" name="Chknewupdate" />&nbsp;&nbsp;CASH&nbsp;&nbsp;
+                <input type="radio" value="3" id="rbtcheque" class="inputRadio" onclick="OnRadioClick(this);" name="Chknewupdate" />&nbsp;&nbsp;CHEQUE&nbsp;&nbsp;
+                 
+                   <input type="radio" value="5" id="Radio2" class="inputRadio" onclick="OnRadioClick(this);" name="Chknewupdate" />&nbsp;&nbsp;PAY ORDER&nbsp;&nbsp;
+                  <input type="radio" value="6" id="Radio3" class="inputRadio" onclick="OnRadioClick(this);" name="Chknewupdate" />&nbsp;&nbsp;CARD&nbsp;&nbsp;
+                   <input type="radio" value="4" id="Radio1" class="inputRadio" onclick="OnRadioClick(this);" name="Chknewupdate" />&nbsp;&nbsp;ONLINE
+                </td>
+            </tr>
+            <tr>
+                <td colspan="4" style="height: 10px;">
+                </td>
+            </tr>
+            <tr>
+                <td>
+                </td>
+                <td colspan="3" align="left">
+                    <input class="button" id="btnsubmit" value="Submit" type="button" onclick="fngetdata();" />
+                    <input class="button" id="btnview" value="Display File" type="button" disabled="disabled"
+                        onclick="ShowmodaldialogueBox();" />
+                    <input class="button" id="btndownload" value="DownLoad File" type="button" onclick="window.location='Downloadfile1.aspx/NormalExcelFileFeeCollect?Heading=Fee Collection Register&Name=FeeCollection'"
+                        disabled="disabled" />
+                    <input class="button btn-danger" id="btnclear" value="Clear" type="button" onclick="location.reload();"  />
+                    <input class="button" id="btnexit" value="Exit" type="button" onclick="window.location='../Home/HomeDashboard'" />
+                </td>
+            </tr>
+            <tr>
+                <td colspan="4">
+                </td>
+            </tr>
+        </table>
+        <table id="autocompleteTable" align="center" class="data-table" style="width: 100%;">
+            <tr>
+                <td style="width: 5%; color:#2A11CB; font-weight:bold;"" align="center">
+                    <b>Sr No</b>
+                </td>
+                 <td style="width: 8%; color:#2A11CB; font-weight:bold;"" align="center">
+                    <b>Receipt No</b>
+                </td>
+                <td style="width: 8px; color:#2A11CB; font-weight:bold;"" align="center">
+                    <b>Date</b>
+                </td>
+                <td style="width: 25%; color:#2A11CB; font-weight:bold;"" align="center">
+                    <b> Student Name</b>
+                </td>
+                <td style="width: 5px; color:#2A11CB; font-weight:bold;"" align="center">
+                    <b>Standard/Division</b>
+                </td>
+               
+                <%--<td style="width: 5px;">
+                    <b>Admission Fee</b>
+                </td>--%>
+                <td style="width: 10px; color:#2A11CB; font-weight:bold;"" align="center">
+                    <b>Term Fee</b>
+                </td>
+                <td style="width: 10px; color:#2A11CB; font-weight:bold;"" align="center">
+                    <b>Tuition Fee</b>
+                </td>
+              <%--  <td style="width: 5px;" align="center">
+                    <b>Month</b>
+                </td>--%>
+                <td style="width: 10px; color:#2A11CB; font-weight:bold;"" align="center">
+                    <b>Total</b>
+                </td>
+                <td style="width: 10px; color:#2A11CB; font-weight:bold;"" align="center">
+                    <b>Payment Mode</b>
+                </td>
+            </tr>
+        </table>
+        <table style="display: none;" id="tabletotal">
+            <%--<tr>
+            <td class="Label" align="left">
+                    Cheque Amount :-
+                </td>
+                <td class="Label" id="tdchequeamt">
+                </td>&emsp;&emsp;
+                <td class="Label" align="right">
+                    Cash Amount :-
+                </td>
+                <td class="Label" id="tdcashamt">
+                </td>&emsp;&emsp;
+                <td class="Label" align="left">
+                    Total Amount :-
+                </td>
+                <td class="Label" id="tdamount">
+                </td>
+            </tr>--%>
+        </table>
+        <table id="Table2" class="data-table" align="center" style="width: 90%; display: none;">
+            <tr>
+                <td style="width: 5%; color:#2A11CB; font-weight:bold;" align="center">
+                    <b>Sr No</b>
+                </td>
+                <td style="width: 8px; color:#2A11CB; font-weight:bold;" align="center">
+                    <b>Date</b>
+                </td>
+                <td style="width: 25%; color:#2A11CB; font-weight:bold;" align="center">
+                    <b>Student Name</b>
+                </td>
+                <td style="width: 10px; color:#2A11CB; font-weight:bold;" align="center">
+                    <b>Standard</b>
+                </td>
+                <td style="width: 8%; color:#2A11CB; font-weight:bold;" align="center">
+                    <b>Receipt No</b>
+                </td>
+                <%--<td style="width: 5px;">
+                    <b>Admission Fee</b>
+                </td>--%>
+                <td style="width: 10px;color:#2A11CB; font-weight:bold;" align="center">
+                    <b>Term Fee</b>
+                </td>
+                <td style="width: 10px; color:#2A11CB; font-weight:bold;" align="center">
+                    <b>Month Fee</b>
+                </td>
+                <td style="width: 10px; color:#2A11CB; font-weight:bold;" align="center">
+                    <b>Month</b>
+                </td>
+                <td style="width: 10px; color:#2A11CB; font-weight:bold;" align="center">
+                    <b>Total</b>
+                </td>
+            </tr>
+        </table>
+        <table style="display: none; float: right;" id="Table3">
+            <tr>
+                <td class="Label" style="width: 10px; color:#2A11CB; font-weight:bold;">
+                    TOTAL REFUNDED AMOUNT :-
+                </td>
+                <td class="Label" id="tdrefundamount">
+                </td>
+            </tr>
+        </table>
+    </div>
+    <div style="float: left; margin-top: -5px; margin-left: 30px; width: 100%; z-index: 9;">
+        <table style="width: 100%;">
+            <tr>
+                <td class="Label" align="right" style="width: 40%;">
+                    <input class="button" style="display: none;" id="btnaddmobile" value="SEND SMS" type="button"
+                        onclick="addmobile('autocompleteTable',1);" />
+                </td>
+                <td>
+                    &nbsp;&nbsp;
+                    <input class="button" style="display: none;" id="btnaddemail" value="SEND E-MAIL"
+                        type="button" onclick="addemail('autocompleteTable',1);" />
+                </td>
+            </tr>
+        </table>
+    </div>
+
+       <div align="center" id="wait" style="display: none;"> 
+           <div id="ChaleKy" style="width: 100vw;height: 100vh;position: fixed;top: 0px;left: 0px;z-index: 1000;display: flex;justify-content: center;align-items: center;background-color: rgba(0, 0, 0, 0.5);">
+        <img src="../img/loader.gif" style="width: 80px; height: 80px;"></div>  
+        </div>
+</asp:Content>

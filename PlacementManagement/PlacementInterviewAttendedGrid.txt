@@ -1,0 +1,458 @@
+Page Name:  PlacementManagement/PlacementInterviewAttendedGrid.aspx
+
+
+Table Name:
+
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[tblPlacementScheduleDateMasterEntry](
+	[ID] [int] IDENTITY(1,1) NOT NULL,
+	[Date] [datetime] NULL,
+	[Organisation_ID] [int] NOT NULL,
+	[Organisation_Name] [varchar](550) COLLATE Latin1_General_CI_AS NULL,
+	[Start_Time] [varchar](50) COLLATE Latin1_General_CI_AS NULL,
+	[End_Time] [varchar](50) COLLATE Latin1_General_CI_AS NULL,
+	[Department_Name] [varchar](550) COLLATE Latin1_General_CI_AS NULL,
+	[STS] [bit] NULL,
+	[Created_On] [datetime] NOT NULL,
+	[Created_By] [int] NOT NULL,
+	[Modified_On] [datetime] NULL,
+	[Modified_By] [int] NULL
+) ON [PRIMARY]
+GO
+ALTER TABLE [dbo].[tblPlacementScheduleDateMasterEntry] ADD  DEFAULT ((0)) FOR [STS]
+Go
+
+
+
+
+
+
+
+
+
+
+
+
+
+Table Name: 
+
+
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[tblAlumni](
+	[ID] [int] IDENTITY(1,1) NOT NULL,
+	[Applicant_type] [varchar](50) COLLATE Latin1_General_CI_AS NOT NULL,
+	[Surname] [varchar](50) COLLATE Latin1_General_CI_AS NULL,
+	[Name] [varchar](50) COLLATE Latin1_General_CI_AS NULL,
+	[FatherName] [varchar](50) COLLATE Latin1_General_CI_AS NULL,
+	[AcadmicYear] [int] NOT NULL,
+	[ContactNo] [varchar](50) COLLATE Latin1_General_CI_AS NULL,
+	[Email] [varchar](50) COLLATE Latin1_General_CI_AS NULL,
+	[EmpName] [varchar](50) COLLATE Latin1_General_CI_AS NULL,
+	[Duration] [varchar](50) COLLATE Latin1_General_CI_AS NULL,
+	[office_adress] [varchar](50) COLLATE Latin1_General_CI_AS NULL,
+	[details] [varchar](50) COLLATE Latin1_General_CI_AS NULL,
+	[passingyear] [varchar](50) COLLATE Latin1_General_CI_AS NULL,
+	[alternetemailid] [varchar](50) COLLATE Latin1_General_CI_AS NULL,
+	[admissiondate] [datetime] NULL,
+	[landlineno] [varchar](50) COLLATE Latin1_General_CI_AS NULL,
+	[address] [varchar](500) COLLATE Latin1_General_CI_AS NULL,
+	[Mobileno] [varchar](50) COLLATE Latin1_General_CI_AS NULL,
+ CONSTRAINT [PK_tblAlumni] PRIMARY KEY CLUSTERED 
+(
+	[ID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+
+
+
+
+Stored Procedure Name:
+
+
+
+=================================================================================================================
+
+Page Name:  PlacementManagement/PlacementInterviewAttendedGrid.aspx
+
+
+Table Name: SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[tblPlacementInterviewAttendedEntry](
+	[ID] [int] IDENTITY(1,1) NOT NULL,
+	[Date] [datetime] NULL,
+	[Organisation_ID] [int] NOT NULL,
+	[Organisation_Name] [varchar](550) COLLATE Latin1_General_CI_AS NULL,
+	[Department_ID] [int] NOT NULL,
+	[Department_Name] [varchar](550) COLLATE Latin1_General_CI_AS NULL,
+	[Applicant_Name] [varchar](550) COLLATE Latin1_General_CI_AS NULL,
+	[STS] [bit] NULL,
+	[Created_On] [datetime] NOT NULL,
+	[Created_By] [int] NOT NULL,
+	[Modified_On] [datetime] NULL,
+	[Modified_By] [int] NULL
+) ON [PRIMARY]
+GO
+ALTER TABLE [dbo].[tblPlacementInterviewAttendedEntry] ADD  DEFAULT ((0)) FOR [STS]
+Go
+
+Stored Procedure Name:  SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE Proc [dbo].[Arvind_GetPlacementManagementInterviewAttendedData]         
+as                    
+begin                    
+   select ID as TID,Convert(varchar,Date,103)Date, Organisation_ID,Organisation_Name, 
+   Department_ID,Department_Name  ,Applicant_Name 
+   from tblPlacementInterviewAttendedEntry where STS=0         
+ order by   TID desc                     
+end 
+GO
+
+
+
+
+==============================================================================================================
+
+Page Name:  PlacementManagement/PlacementModuleForOrganisationMaster.aspx
+
+
+Table Name: SET ANSI_NULLS ON
+
+
+
+Stored Procedure Name:
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE Proc [dbo].[Arvind_GetPlacementManagementOrganisationMasterData]                  
+as                      
+begin                       
+   select Organisation_ID as TID ,[dbo].[Arvind_InitCap] (Organisation_Name)Name from tblPlacementManagementOrganisationMaster where STS=0               
+  order by  Created_on desc                       
+end 
+GO
+
+
+
+
+
+Stored Procedure Name:
+                       
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE Proc [dbo].[Arvind_InsertUpdatePlacementManagementOrganisationMasterEntry]      --exec   [[rvind_InsertUpdatePlacementManagementOrganisationMasterEntry] 'gOA',6,1     
+@Name varchar(max),          
+@ID int,          
+@userid int          
+as          
+begin     
+if(@ID=0)    
+  begin    
+     if  exists(select Organisation_Name from tblPlacementManagementOrganisationMaster where Organisation_Name= LTRIM(RTRIM(@Name)))     
+   begin    
+    select 'AlreadyExists' as 'Msg'    
+   end    
+ else          
+         begin          
+    insert into tblPlacementManagementOrganisationMaster(Organisation_Name,Created_On,Created_By) values([dbo].[Arvind_InitCap] (@Name),getdate(),@userid)          
+    select @@IDENTITY as 'Msg'          
+         end     
+   end    
+else    
+     begin    
+                if exists(select Organisation_ID from tblPlacementManagementOrganisationMaster where Organisation_ID=@ID)          
+                   begin          
+                      update tblPlacementManagementOrganisationMaster set Organisation_Name=[dbo].[Arvind_InitCap] (@Name) ,Modified_On=getdate(),Modified_By=@userid where Organisation_ID=@ID    
+                   --update tblAssetsManagementEntryPage set Location_Name=[dbo].[Arvind_InitCap] (@Name) where Location_ID=@ID     
+                      select @ID as 'Msg'          
+       end          
+           
+     end    
+end
+GO
+
+
+
+
+
+=============================================================================================================================================
+Page Name: PlacementManagement/PlacementScheduleMasterEntry
+
+
+
+
+
+Stored Procedure:
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+Create Proc [dbo].[Arvind_GetOrganisationMasterData]           
+as        
+begin        
+  select Organisation_ID as id ,[dbo].[Arvind_InitCap] (Organisation_Name) as name from tblPlacementManagementOrganisationMaster 
+  order by Created_On desc
+       
+end
+GO
+
+
+
+
+
+Stored Procedure:
+
+
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE Proc [dbo].[Arvind_EditPlacementScheduledateMasterEntryData]           
+@ID int          
+as            
+begin            
+  select Organisation_ID,Organisation_Name,Department_Name,convert(varchar,Date,103)Date,Start_Time,  
+  End_Time from tblPlacementScheduleDateMasterEntry where ID=@ID          
+end
+GO
+
+
+
+
+
+Stored Procedure :
+
+
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE  Proc [dbo].[Arvind_InsertUpdateScheduledateMasterEntry] -- exec  [Arvind_InsertUpdateTaskAssignEntry] 1,'1','vcx','03/27/2024','06:00','03/27/2024','06:00','sfs','dsff',0,1        
+@Date varchar(25),     
+@Ogan_ID int,        
+@Ogan_Name varchar(max),     
+@Start_Time varchar(50),            
+@End_Time varchar(50),     
+@Dept_Name varchar(max),                 
+@ID int,          
+@userid int          
+as        
+DECLARE @Counter INT , @lastValUsed INT        
+SET @Counter=1        
+set  @lastValUsed = (SELECT ISNULL(MAX(ID),1) FROM tblPlacementScheduleDateMasterEntry)        
+DECLARE @last_value INT = CONVERT(INT, (SELECT ISNULL(last_value,0) FROM sys.identity_columns WHERE OBJECT_NAME(OBJECT_ID) = 'tblPlacementScheduleDateMasterEntry'))        
+        
+   WHILE (@last_value >= @Counter)        
+ begin         
+        -- Table newly created and no rows inserted yet; start the IDs off from 1        
+        DBCC CHECKIDENT ('tblPlacementScheduleDateMasterEntry', RESEED, 1);        
+   SET @Counter  = @Counter  + 1          
+    END        
+        
+begin         
+     if exists(select ID from tblPlacementScheduleDateMasterEntry where ID=@ID)          
+          begin          
+            update tblPlacementScheduleDateMasterEntry set Organisation_ID=@Ogan_ID,Organisation_Name=[dbo].[Arvind_InitCap] (@Ogan_Name),Department_Name=[dbo].[Arvind_InitCap] (@Dept_Name),Date=Convert(varchar,@Date,103),    
+   Start_Time=@Start_Time, End_Time=@End_Time,Modified_On=getdate(),Modified_By=@userid where ID=@ID          
+   select @ID as 'Msg'          
+          end          
+     else          
+         begin             
+        DBCC CHECKIDENT ('tblPlacementScheduleDateMasterEntry', RESEED, @lastValUsed)        
+      insert into tblPlacementScheduleDateMasterEntry(Organisation_ID,Organisation_Name,Department_Name,Date,Start_Time,End_Time,Created_On,Created_By)         
+   values(@Ogan_ID,[dbo].[Arvind_InitCap] (@Ogan_Name),[dbo].[Arvind_InitCap] (@Dept_Name),Convert(varchar,@Date,101),@Start_Time,@End_Time,getdate(),@userid)          
+      select @@IDENTITY as 'Msg'          
+         end          
+end        
+--truncate table tblPlacementScheduleDateMasterEntry
+GO
+
+
+
+
+Stored Procedure:
+
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE  Proc [dbo].[Arvind_InsertUpdateScheduledateMasterEntry] -- exec  [Arvind_InsertUpdateTaskAssignEntry] 1,'1','vcx','03/27/2024','06:00','03/27/2024','06:00','sfs','dsff',0,1        
+@Date varchar(25),     
+@Ogan_ID int,        
+@Ogan_Name varchar(max),     
+@Start_Time varchar(50),            
+@End_Time varchar(50),     
+@Dept_Name varchar(max),                 
+@ID int,          
+@userid int          
+as        
+DECLARE @Counter INT , @lastValUsed INT        
+SET @Counter=1        
+set  @lastValUsed = (SELECT ISNULL(MAX(ID),1) FROM tblPlacementScheduleDateMasterEntry)        
+DECLARE @last_value INT = CONVERT(INT, (SELECT ISNULL(last_value,0) FROM sys.identity_columns WHERE OBJECT_NAME(OBJECT_ID) = 'tblPlacementScheduleDateMasterEntry'))        
+        
+   WHILE (@last_value >= @Counter)        
+ begin         
+        -- Table newly created and no rows inserted yet; start the IDs off from 1        
+        DBCC CHECKIDENT ('tblPlacementScheduleDateMasterEntry', RESEED, 1);        
+   SET @Counter  = @Counter  + 1          
+    END        
+        
+begin         
+     if exists(select ID from tblPlacementScheduleDateMasterEntry where ID=@ID)          
+          begin          
+            update tblPlacementScheduleDateMasterEntry set Organisation_ID=@Ogan_ID,Organisation_Name=[dbo].[Arvind_InitCap] (@Ogan_Name),Department_Name=[dbo].[Arvind_InitCap] (@Dept_Name),Date=Convert(varchar,@Date,103),    
+   Start_Time=@Start_Time, End_Time=@End_Time,Modified_On=getdate(),Modified_By=@userid where ID=@ID          
+   select @ID as 'Msg'          
+          end          
+     else          
+         begin             
+        DBCC CHECKIDENT ('tblPlacementScheduleDateMasterEntry', RESEED, @lastValUsed)        
+      insert into tblPlacementScheduleDateMasterEntry(Organisation_ID,Organisation_Name,Department_Name,Date,Start_Time,End_Time,Created_On,Created_By)         
+   values(@Ogan_ID,[dbo].[Arvind_InitCap] (@Ogan_Name),[dbo].[Arvind_InitCap] (@Dept_Name),Convert(varchar,@Date,101),@Start_Time,@End_Time,getdate(),@userid)          
+      select @@IDENTITY as 'Msg'          
+         end          
+end        
+--truncate table tblPlacementScheduleDateMasterEntry
+GO
+
+
+
+
+=================================================================================================================
+
+
+Page Name : PlacementManagement/PlacementScheduleMasterGrid.aspx
+
+Table Name:
+
+
+
+Srored Procedure:
+
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE Proc [dbo].[Arvind_GetPlacementManagementScheduleDateMasterData]                      
+as                          
+begin                           
+   select Organisation_ID as TID ,[dbo].[Arvind_InitCap] (Organisation_Name)Organisation_Name,convert(varchar,date,103)Date, upper(Start_Time +' - '+ End_Time)Time,[dbo].[Arvind_InitCap] (Department_Name)  Department_Name
+   from tblPlacementScheduleDateMasterEntry where STS=0                   
+  order by  Created_on desc                           
+end 
+GO
+
+
+
+Stored Procedure:
+
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+    
+CREATE Proc [dbo].[Arvind_InsertUpdateCanteenManagementFoodMasterEntry] -- exec  [Arvind_InsertUpdateInterviewAttendedEntry] '10/23/2024',1,'Robonic Infotech Llp','Robonic Infotech Llp', 1,'Arvind Kushwaha' ,0,2                    
+@Name nvarchar(max),                 
+@Quantity int, 
+@Rate decimal(18,2), 
+@Category_ID int,  
+@Category_Name varchar(max), 
+@StatusName varchar(250), 
+@ID int,            
+@userid int            
+as          
+DECLARE @Counter INT , @lastValUsed INT          
+SET @Counter=1          
+set  @lastValUsed = (SELECT ISNULL(MAX(ID),1) FROM tblCanteenManagementFoodMasterEntry)          
+DECLARE @last_value INT = CONVERT(INT, (SELECT ISNULL(last_value,0) FROM sys.identity_columns WHERE OBJECT_NAME(OBJECT_ID) = 'tblCanteenManagementFoodMasterEntry'))          
+          
+   WHILE (@last_value >= @Counter)          
+ begin           
+        -- Table newly created and no rows inserted yet; start the IDs off from 1          
+        DBCC CHECKIDENT ('tblCanteenManagementFoodMasterEntry', RESEED, 1);          
+   SET @Counter  = @Counter  + 1            
+    END          
+          
+begin           
+     if exists(select ID from tblCanteenManagementFoodMasterEntry where ID=@ID)            
+          begin            
+            update tblCanteenManagementFoodMasterEntry set Name=[dbo].[Arvind_InitCap] (@Name),Quantity=@Quantity,Rate=@Rate,Category_ID=@Category_ID,Category_Name=[dbo].[Arvind_InitCap] (@Category_Name),StatusName=[dbo].[Arvind_InitCap] (@StatusName)      
+           ,Modified_On=getdate(),Modified_By=@userid where ID=@ID            
+   select @ID as 'Msg'            
+          end            
+     else            
+         begin               
+        DBCC CHECKIDENT ('tblCanteenManagementFoodMasterEntry', RESEED, @lastValUsed)          
+      insert into tblCanteenManagementFoodMasterEntry(Name,Quantity,Rate,Category_ID,Category_Name,StatusName,Created_On,Created_By)           
+   values([dbo].[Arvind_InitCap] (@Name),@Quantity,@Rate,@Category_ID,[dbo].[Arvind_InitCap] (@Category_Name),[dbo].[Arvind_InitCap] (@StatusName),getdate(),@userid)            
+      select @@IDENTITY as 'Msg'            
+         end            
+end          
+--truncate table tblCanteenManagementFoodMasterEntry
+GO
+
+
+
+
+
+==========================================================================================================
+Page Name: CanteenModuleFoodCategoryMaster.aspx
+
+
+
+
+
+Stored Procedure:
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE Proc [dbo].[Arvind_GetCanteenManagementFoodCategoryMasterData]                
+as                    
+begin                     
+   select FoodCategory_ID as TID ,[dbo].[Arvind_InitCap] (FoodCategory_Name)Name,[dbo].[Arvind_InitCap] (StatusName)StatusName from tblCanteenManagementFoodCategoryMaster where STS=0             
+  order by  Created_on desc                     
+end 
+GO
+
+CREATE Proc [dbo].[Arvind_EditPlacementInterviewAttendedEntryData]             
+@ID int            
+as              
+begin              
+  select Organisation_ID,Organisation_Name,Department_ID,Department_Name,convert(varchar,Date,103)Date,Applicant_Name from tblPlacementInterviewAttendedEntry where ID=@ID            
+end
+
+
+
+
+
+
+
+
+
+

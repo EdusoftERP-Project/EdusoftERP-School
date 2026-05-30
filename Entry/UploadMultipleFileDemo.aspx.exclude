@@ -1,0 +1,35 @@
+﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasterPage.master" AutoEventWireup="true" CodeFile="UploadMultipleFileDemo.aspx.cs" Inherits="Entry_UploadMultipleFileDemo" %>
+
+<asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
+</asp:Content>
+<asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" Runat="Server">
+
+
+ <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">  
+    <html xmlns="http://www.w3.org/1999/xhtml">  
+  
+    <head id="Head1" runat="server">  
+        <title></title>  
+    </head>  
+  
+    <body>  
+        <form id="form1" runat="server">  
+            <div>  
+                <asp:ScriptManager ID="SM" runat="server"> </asp:ScriptManager>  
+                <asp:UpdatePanel ID="UpdFileUpload" runat="server">  
+                    <ContentTemplate>  
+                        <asp:FileUpload ID="FuImage" multiple="multiple" runat="server" />  
+                        <asp:Button ID="btnSaveFile" Text="Save" runat="server" onclick="btnSaveFile_Click" /> </ContentTemplate>  
+                    <Triggers>  
+                        <asp:PostBackTrigger ControlID="btnSaveFile" />- </Triggers>  
+                </asp:UpdatePanel>  
+            </div>  
+        </form>  
+    </body>  
+  
+    </html>
+
+
+
+</asp:Content>
+

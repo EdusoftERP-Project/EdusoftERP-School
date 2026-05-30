@@ -1,0 +1,103 @@
+﻿
+
+#page
+{
+	max-width:1480px;
+	min-width:1200px;
+	margin:0px auto;
+	/*background-image:url('../Images/backgroundcopy.jpg');	*/
+	position:relative;
+		}
+.menu
+{
+	background-color:#888;
+	height:57px;
+	margin:0 auto;
+	margin-bottom:12px;
+	font-family:Times New Roman;
+	display:block;
+	
+	}
+.menu > ul
+{	
+	max-width:1480px;
+	min-width:1200px;
+	float:left;
+	margin:0px;
+	padding:0px;
+	position:relative;
+	}
+	
+	.menu > ul > li
+{
+	display:inline-block;
+	position:relative;
+	float:left;
+	padding:0 0px;
+	}		
+		.menu > ul > li >  a
+		{
+			color:#34000f;
+			font-size:medium;
+			font-weight:bold;
+			text-decoration:none;
+			display:block;
+			padding:8px 40px;
+			position:relative;
+			color:White;
+			
+			}
+	.menu > ul > li:hover > a:hover
+	{
+		color:#eee;
+		position:relative;
+		text-decoration:underline;
+		}
+	/*-----------------Submenu----------------------*/
+.submenu{
+position: absolute;
+top:52px;
+left:0px;
+display:none; /*hide the subitems div tag initially*/
+border-bottom:4px solid gray; /*just to add a little more good look*/
+border:4px;
+font-family:Times New Roman;
+}
+.submenu > ul > li{
+width:300px;
+list-style-type:none;
+border:4px;
+margin:0px;
+padding:0px;
+
+}
+
+.submenu > ul
+{
+	background-color:rgb(44,44,44);
+	margin:0px;
+	padding:0px 2px;
+}
+.submenu > ul > li > a{
+color:black;
+text-decoration: none;
+display:inline-block;
+padding:15px;
+padding-left:7px;
+background-color:rgb(66,66,66);
+color:#ccc;
+font-size:smaller;
+font-weight:bold;
+}
+.submenu > ul > li:hover > a:hover{
+background-color:rgb(66,66,66);
+color:white;
+width:auto;
+text-decoration:underline;
+font-weight:bold;
+}
+   .ui-datepicker
+        {
+            font-size: 10pt !important;
+            border-radius: 0px;
+        }

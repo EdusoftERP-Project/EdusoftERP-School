@@ -1,0 +1,135 @@
+﻿<%@ Page Language="C#" MasterPageFile="~/MasterF/SMS.master" AutoEventWireup="true" CodeFile="Send_by_batch.aspx.cs" Inherits="SMS_Send_by_batch"  %>
+
+<asp:Content ID="Content1" ContentPlaceHolderID="ContentPlaceHolder1" Runat="Server">
+ <link href="../css/StyleSheet.css" rel="stylesheet" type="text/css">
+</link>
+    <link href="../App_Themes/Theme1/jquery.alerts.css" rel="stylesheet" type="text/css">
+</link>
+
+    <script type="text/javascript" language="javascript">
+ $(document).ready(function() {
+       BindProduct() ;
+        });
+        function BindProduct() 
+  {
+
+            $.ajax
+            ({
+                type: "POST",
+                url: "../SMS/Send_by_batch.aspx/BindProduct",
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function(msg) {
+                    if (msg.d.length > 0) {
+                        $('#Product').get(0).options.length = 0;
+                        $('#Product').get(0).options[0] = new Option("Select", "-1");
+                        $.each(msg.d, function(index, item) {
+                            $('#Product').get(0).options[$('#Product').get(0).options.length] = new Option(item.BatchCode, item.Batch_id);
+                        });
+                        $('#Product').bind("change", function() {
+                          
+                        })
+                    }
+                    else {
+                        // alert("No Record Found");
+                        jAlert('No Record Found', 'Information Message', function(r) {
+
+                        });
+                    }
+                },
+                error: function() {
+                    alert("Error");
+                    jAlert('Error', 'Information Message', function(r) {
+
+                    });
+                }
+            });
+
+        }
+</script>
+<div align="center">
+<div class="well">
+        
+    
+ <table style="width: 83%" 
+        class="table table-striped table-bordered bootstrap-datatable datatable responsive dataTable">
+        <tr>
+            <td colspan="2" align="center">
+                 <b>Select Batch</b><asp:DropDownList ID="ddBatchList" runat="server" 
+                     DataSourceID="BatchList" DataTextField="BatchCode" DataValueField="Batch_ID" 
+                     class="btn dropdown-toggle btn-default btn-lg">
+    </asp:DropDownList>
+     &nbsp;&nbsp;&nbsp; <b>Select No</b> 
+    <asp:DropDownList ID="ddlContactNo" runat="server" 
+        onselectedindexchanged="ddlContactNo_SelectedIndexChanged" 
+                     class="btn dropdown-toggle btn-default btn-lg" AutoPostBack="True">
+                     <asp:ListItem Value="Select">--SELECT--</asp:ListItem>
+        <asp:ListItem Value="Self_Moblie_Number">Student </asp:ListItem>
+        <asp:ListItem Value="Father_Mobile_number">Father&#39;s No</asp:ListItem>
+        <asp:ListItem Value="Mother_Mobile_Number">Mother&#39;s No</asp:ListItem>
+    </asp:DropDownList>
+             
+     </td>
+        </tr>
+        <tr>
+            <td style="width: 400px" align="center">
+                <b><span style="font-size: medium">&nbsp;Contact Number </span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </b></td>
+            <td>
+                <asp:TextBox ID="txtContactNo" runat="server" Height="98px" Width="452px"  
+                    TextMode="MultiLine" class="form-control" 
+                    style="float:left;" ></asp:TextBox>
+                <asp:RequiredFieldValidator ID="RequiredFieldValidator2" runat="server" 
+                    ErrorMessage="RequiredFieldValidator" Style="Float:left;" 
+                    ControlToValidate="txtContactNo" Font-Bold="True" Font-Size="Large">*</asp:RequiredFieldValidator>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+            </td>
+        </tr>
+        <tr>
+            <td style="width: 400px" align="center">
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <b>Message</b>&nbsp;&nbsp;
+            </td>
+            <td style="width: 631px" align="center">
+                <asp:TextBox ID="txtmessage" runat="server" Height="98px" Width="451px" 
+                    TextMode="MultiLine" MaxLength="160" class="form-control" style="float:left"></asp:TextBox>
+                <asp:RequiredFieldValidator ID="RequiredFieldValidator1" runat="server" 
+                    ControlToValidate="txtmessage" ErrorMessage="*" Font-Bold="True" 
+                    Font-Size="Large" Style=" float:left;"></asp:RequiredFieldValidator>
+                <asp:RegularExpressionValidator ID="RegularExpressionValidator3" runat="server" 
+                    ControlToValidate="txtmessage" ErrorMessage="*" Font-Bold="True" 
+                    Font-Size="Large" style="float:left;" ValidationExpression="^\s*([^\s]\s*){0,160}$"></asp:RegularExpressionValidator>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="2" align="center">
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                <asp:Button ID="btnSubmit" runat="server" Text="Submit" Height="36px" 
+                    class="btn btn-primary btn-lg" onclick="btnSubmit_Click"/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                <asp:Button ID="btnClear" runat="server" Text="Clear" Height="35px" 
+                    Width="67px"  class="btn btn-primary btn-lg" onclick="btnClear_Click"/>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="2" align="center">
+                <asp:Label ID="Label1" runat="server" Text=""></asp:Label></td>
+        </tr>
+    </table>
+    </div>
+    
+    </div>
+ <%--   <asp:SqlDataSource ID="BatchList" runat="server" 
+         ConnectionString="<%$ ConnectionStrings:SqlCon %>" 
+         ProviderName="<%$ ConnectionStrings:ConnectionString.ProviderName %>" 
+         SelectCommand="Select * from tblbatchmaster where acadmic_year=16">
+     </asp:SqlDataSource>--%>
+
+     
+    <asp:SqlDataSource ID="BatchList" runat="server" 
+         connectionString="<%$ connectionStrings:SqlCon %>" 
+         ProviderName="<%$ connectionStrings:SqlCon.ProviderName %>" 
+         SelectCommand="Select * from tblbatchmaster where acadmic_year=7">
+     </asp:SqlDataSource>
+
+</asp:Content>
+

@@ -1,0 +1,587 @@
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Configuration;
+using System.Data;
+using System.Linq;
+using System.Web;
+using System.Web.Security;
+using System.Web.Services;
+using System.Web.UI;
+using System.Web.UI.HtmlControls;
+using System.Web.UI.WebControls;
+using System.Web.UI.WebControls.WebParts;
+using System.Xml.Linq;
+using System.Globalization;
+using System.Net;
+using System.IO;
+using System.Diagnostics;
+using System.Xml;
+using System.Text.RegularExpressions;
+using System.Data;
+using System.ComponentModel;
+using System.Windows.Forms;
+
+public partial class Entry_OtherFee : System.Web.UI.Page
+{
+    protected void Page_Load(object sender, EventArgs e)
+    {
+        if (Session["UserName"] == null)
+        {
+            Response.Redirect("~/frmlogin.aspx", false);
+            return;
+        }
+        if (Session["Acadmicyear"] == null)
+        {
+            Response.Redirect("~/Master/CompanyMaster.aspx", false);
+            return;
+        }
+    }
+    [WebMethod]
+    public static string InsertupdateAdmissionForm(List<string> ilist)
+    {
+
+        string strResult = "Error";
+        OperationClass operationclass = new OperationClass();
+
+        if (Convert.ToInt32(HttpContext.Current.Session["Year"]) == 0)
+            operationclass.AcadmicYear();
+        try
+        {
+            DateTime date = new DateTime();
+            if (ilist[6] != "null" && ilist[6] != "" && ilist[6] != "dd/MM/yyyy" && ilist[6] != null)
+            {
+                date = DateTime.ParseExact(ilist[6], "dd/MM/yyyy", DateTimeFormatInfo.InvariantInfo, DateTimeStyles.None);
+                ilist[6] = date.ToString("MM/dd/yyyy");
+            }
+            else
+            {
+                ilist[6] = null;
+            }
+            if (ilist[13] != "null" && ilist[13] != "" && ilist[13] != "dd/MM/yyyy" && ilist[13] != null)
+            {
+                date = DateTime.ParseExact(ilist[13], "dd/MM/yyyy", DateTimeFormatInfo.InvariantInfo, DateTimeStyles.None);
+                ilist[13] = date.ToString("MM/dd/yyyy");
+            }
+            else
+            {
+                ilist[13] = null;
+            }
+            string insertstatement = "";
+            if (ilist[14] == "1")
+            {
+                Int32 ReceiptNo = Convert.ToInt32(operationclass.ExecuteScalar4Command(string.Format(@"select isnull(max(receipt_no),0)+1 
+from tblotherfee where acadmic_year={0}", System.Convert.ToInt32(HttpContext.Current.Session["Year"]))));
+
+                insertstatement = string.Format(@"insert into tblotherfee(Acadmic_Year,Applicant_No,GR_Number,Batch_code,Roll_Number,
+Receipt_Amount,Other_Fee_Type,Cheque_Date,Cheque_DD_No,Bank_Name,Branch,Created_On,Created_By,Class_name,Division,receipt_no,currency)
+values({0},{1},'{2}','{3}',{4},{5},'{6}','{7}',{8},'{9}','{10}','{11}',{12},'{13}','{14}',{15},'{16}') select {15}",
+Convert.ToInt32(HttpContext.Current.Session["Year"]), ilist[0], ilist[1], ilist[2], ilist[3], ilist[4], ilist[5], ilist[6],
+Convert.ToInt32(ilist[7] == "null" ? "0" : ilist[7] == "" ? "0" : ilist[7]),
+ilist[8], ilist[9], ilist[13], Convert.ToInt32(HttpContext.Current.Session["UserID"]), ilist[11].Trim(), ilist[12].ToUpper(), ReceiptNo,ilist[19]);
+
+
+                strResult = operationclass.ExecuteScalar4Command(insertstatement);
+
+                if (Convert.ToInt32(strResult) == Convert.ToInt32(ReceiptNo))
+                {
+
+                    insertstatement = string.Format(@"insert into tblfeemaster(Acadmic_Year,Applicant_No,  GR_Number, Batch_code,Roll_Number,
+                                        Receipt_Amount, Cheque_Date,
+                                        Cheque_DD_No,
+                                        Bank_Name,
+                                        Branch,
+                                        Created_On,
+                                        Created_By,
+                                        Class_id,
+                                        Division,
+                                        receipt_no,fee_type,ispaid,No_month_fees,penalty_amount,other_fee,other_fee_type,currency)
+                                        values(
+                                        {0},{1},'{2}','{3}',{4},{5},'{6}',{7},'{8}','{9}','{10}',{11},'{12}','{13}',{14},14,1,1,{15},{16},'{17}','{18}'
+                                        ) select {14}", Convert.ToInt32(HttpContext.Current.Session["Year"]),
+                                                ilist[0],
+                                                ilist[1],
+                                                ilist[2],
+                                                ilist[3],
+                                            ilist[4],
+                                            ilist[6],
+                                            Convert.ToInt32(ilist[7] == "null" ? "0" : ilist[7] == "" ? "0" : ilist[7]),
+                                            ilist[8],
+                                            ilist[9], ilist[13], Convert.ToInt32(HttpContext.Current.Session["UserID"]),
+                                            ilist[11].Trim(), ilist[12].ToUpper(), ReceiptNo, ilist[16], ilist[17], ilist[5],ilist[19]);
+
+                    strResult = operationclass.ExecuteScalar4Command(insertstatement);
+                    //addTOSessionMobile(ilist[18], ilist[4]);
+                }
+                if (Convert.ToInt32(strResult) == Convert.ToInt32(ReceiptNo))
+                {
+                    insertstatement = string.Format(@"update tblfeemaster set balance_amount=0 where Acadmic_Year={1} and isbounced=1 and fee_type=14 and applicant_no={2} select {3} ",
+                                      ilist[14], Convert.ToInt32(HttpContext.Current.Session["Year"]), ilist[0], ReceiptNo);
+                    strResult = operationclass.ExecuteScalar4Command(insertstatement);
+                }
+
+            }
+            else
+            {
+                insertstatement = string.Format(@"update tblotherfee set
+Acadmic_Year={0},
+Applicant_No={1},
+GR_Number='{2}',
+Batch_code='{3}',
+Roll_Number={4},
+Receipt_Amount={5},
+Other_Fee_Type='{6}',
+Cheque_Date='{7}',
+Cheque_DD_No={8},
+Bank_Name='{9}',
+Branch='{10}',
+created_on='{11}',
+Modified_On=getdate(),
+modified_By={12},Class_name='{13}',Division='{14}',currency='{16}'
+where receipt_no={15}  and acadmic_year={0} 
+ select {15} 
+", Convert.ToInt32(HttpContext.Current.Session["Year"]),
+                    ilist[0],
+                    ilist[1],
+                    ilist[2],
+                    ilist[3],
+  ilist[4],
+  ilist[5],
+  ilist[6],
+        Convert.ToInt32(ilist[7] == "null" ? "0" : ilist[7] == "" ? "0" : ilist[7]),
+        ilist[8],
+        ilist[9], ilist[13], Convert.ToInt32(HttpContext.Current.Session["UserID"]),
+        ilist[11].Trim(), ilist[12].ToUpper(), ilist[14],Convert.ToInt32(ilist[10] == "null" ? "0" : ilist[10] == "" ? "0" : ilist[10]),ilist[19]);
+
+
+                strResult = operationclass.ExecuteScalar4Command(insertstatement);
+
+                if (Convert.ToInt32(strResult) == Convert.ToInt32(ilist[10]))
+                {
+
+                    insertstatement = string.Format(@"update tblfeemaster set Acadmic_Year={0},Applicant_No={1},GR_Number='{2}',
+                        Batch_code='{3}',Roll_Number={4},Receipt_Amount={5},Cheque_Date='{6}',Cheque_DD_No={7},Bank_Name='{8}',
+                        Branch='{9}',Modified_On=getdate(),modified_By={10},Class_id='{11}',Division='{12}',
+                        other_fee={14},other_fee_type='{15}',currency='{16}' where receipt_no={13}  
+                        and acadmic_year={0} and fee_type=14 select {13}", Convert.ToInt32(HttpContext.Current.Session["Year"]),
+       ilist[0], ilist[1], ilist[2], ilist[3], ilist[4], ilist[6], Convert.ToInt32(ilist[7] == "null" ? "0" : ilist[7] == "" ? "0" : ilist[7]),
+     ilist[8], ilist[9], Convert.ToInt32(HttpContext.Current.Session["UserID"]), ilist[11].Trim(), ilist[12].ToUpper(),ilist[16],
+     Convert.ToInt32(ilist[10] == "null" ? "0" : ilist[10] == "" ? "0" : ilist[10]), ilist[17], ilist[5],ilist[19]);
+
+                    strResult = operationclass.ExecuteScalar4Command(insertstatement);
+                    //addTOSessionMobile(ilist[18], ilist[4]);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            return ex.Message;
+        }
+        return strResult;
+    }
+
+    [WebMethod]
+    public static List<BusinessEntities> GetExistingFeeEntryDetails(Int32 ReceiptNumber)
+    
+    {
+        List<BusinessEntities> ilist = new List<BusinessEntities>();
+        OperationClass opration = new OperationClass();
+        if (Convert.ToInt32(HttpContext.Current.Session["Year"]) == 0)
+            opration.AcadmicYear();
+
+        try
+        {
+            DataTable dtadmission = opration.GetTable4Command(
+                                    string.Format(@"select distinct student_code code,upper(b.Name) Name ,upper(b.Father_Name) Father_Name, upper(b.Surname) Surname ,upper(b.GR_Number) GR_Number,
+batchcode,a.batch_code,a.division,b.Roll_Number,isnull(Receipt_Amount,0) Receipt_Amount,batch_for,convert(varchar(12),Cheque_Date,103) Chequedate,Cheque_DD_No,Bank_Name,Branch,
+convert(varchar(12),b.Created_On,103) date,other_fee_type ,
+case when Father_Mobile_number>9  then Father_Mobile_number else '' end 'Fatherno',
+case	 when Mother_Mobile_Number>9 then Mother_Mobile_Number else '' end 'Motherno',
+case	 when Self_Moblie_Number>9 then Self_Moblie_Number else '' end 'Selfno',currency
+from tblotherfee a,tblstudentmaster b,tblbatchmaster c where a.applicant_no=b.student_code
+and a.receipt_no={0} and a.acadmic_year={1} and a.acadmic_year=c.acadmic_year  and ltrim(rtrim(batch_for))=ltrim(rtrim(class_name))  ", ReceiptNumber, Convert.ToInt32(HttpContext.Current.Session["Year"])));
+            if (dtadmission.Rows.Count > 0)
+            {
+                foreach (DataRow row in dtadmission.Rows)
+                {
+                    BusinessEntities bussiness = new BusinessEntities();
+                    bussiness.StudentCode = Convert.ToString(row["code"]).ToLower();
+                    bussiness.Name = Convert.ToString(row["Name"]);
+                    bussiness.FatherName = Convert.ToString(row["Father_name"]);
+                    bussiness.SurName = Convert.ToString(row["surname"]);
+                    bussiness.GRNumber = Convert.ToString(row["GR_Number"]);
+                    bussiness.strClass = Convert.ToString(row["batch_for"]);
+                    bussiness.BatchCode = Convert.ToString(row["batchcode"]);
+                    //bussiness.BatchID = Convert.ToInt32(row["batch_id"]);
+                    bussiness.Division = Convert.ToString(row["division"]);
+                    bussiness.AtktExamAttempt = Convert.ToString(row["currency"]);
+                    string penalty = opration.ExecuteScalar4Command(string.Format(@"select isnull(penalty_amount,0) penalty_amount from tblfeemaster where
+                    fee_type=14 and applicant_no={0} and class_id=ltrim(rtrim('{1}')) and acadmic_year={2} and receipt_no={3}",
+                    bussiness.StudentCode, bussiness.strClass, Convert.ToInt32(HttpContext.Current.Session["Year"]), ReceiptNumber));
+
+                    bussiness.RollNumber = Convert.ToInt32(row["Roll_Number"]);
+                    bussiness.Amount = Convert.ToDecimal(penalty == "" ? "0" : penalty == "null" ? "0" : penalty);
+                    string otherfee = opration.ExecuteScalar4Command(string.Format(@"select isnull(other_fee,0) from tblfeemaster
+                    where fee_type=14 and receipt_no={0} and isnull(isbounced,0)!=1 and applicant_no={1} and class_id=ltrim(rtrim('{2}')) and acadmic_year={3}",
+                    ReceiptNumber, bussiness.StudentCode, bussiness.strClass, Convert.ToInt32(HttpContext.Current.Session["Year"])));
+                    bussiness.PaidFeeNEW = Convert.ToDecimal(row["Receipt_Amount"]);
+                    bussiness.PaidFee = Convert.ToDecimal(otherfee == "" ? "0" : otherfee == "null" ? "0" : otherfee);
+                    bussiness.BatchFor = Convert.ToString(row["batch_for"]);
+                    bussiness.ChequeNo = Convert.ToInt32(row["Cheque_DD_No"]);
+                    string sph = "", fph = "", mph = "", call = "";
+
+                    sph = Convert.ToString(row["Selfno"] == "" ? "0" : row["Selfno"] == null ? "0" : row["Selfno"]);
+                    fph = Convert.ToString(row["Fatherno"] == "" ? "0" : row["Fatherno"] == null ? "0" : row["Fatherno"]);
+                    mph = Convert.ToString(row["Motherno"] == "" ? "0" : row["Motherno"] == null ? "0" : row["Motherno"]);
+
+                    call = sph != "0" && fph != "0" && mph != "0" ? call = sph + "," + fph + "," + mph :
+                           sph != "0" && fph != "0" && mph == "0" ? call = sph + "," + fph :
+                           sph != "0" && fph == "0" && mph != "0" ? call = sph + "," + mph :
+                           sph == "0" && fph != "0" && mph != "0" ? call = fph + "," + mph : sph;
+                    bussiness.SelfMobile = call;
+                    bussiness.BankName = Convert.ToString(row["Bank_Name"]).ToUpper() == "NULL" ? "" : Convert.ToString(row["Bank_Name"]).ToUpper();
+                    bussiness.BranchName = Convert.ToString(row["Branch"]).ToUpper() == "NULL" ? "" : Convert.ToString(row["Branch"]).ToUpper();
+                    bussiness.ChequeDate = Convert.ToString(row["Chequedate"]) == "01/01/1900" ? "" : Convert.ToString(row["Chequedate"]); ;
+                    bussiness.CreatedDate = Convert.ToString(row["date"]);
+                    bussiness.Remark1 = Convert.ToString(row["other_fee_type"]).ToUpper();
+                    string isbounce = opration.ExecuteScalar4Command(string.Format(@"select isnull(isbounced,0) from tblfeemaster  
+where  isbounced=1 and fee_type=14 and acadmic_year={1} and applicant_no={0} ",
+                   bussiness.StudentCode, Convert.ToInt32(HttpContext.Current.Session["Year"])));
+
+                    bussiness.Source = Convert.ToString(isbounce == "True" ? "1" : isbounce == "False" ? "0" : isbounce == "" ? "0" : isbounce == "null" ? "0" : isbounce);
+
+                    string isbounced = opration.ExecuteScalar4Command(string.Format(@"select isnull(isbounced,0) from tblfeemaster  
+where fee_type=14 and isbounced=1 and acadmic_year={1} and applicant_no={0} and receipt_no={2}",
+                    bussiness.StudentCode, Convert.ToInt32(HttpContext.Current.Session["Year"]), ReceiptNumber));
+                    bussiness.SubCaste = Convert.ToString(isbounced == "True" ? "1" : isbounced == "False" ? "0" : isbounced == "" ? "0" : isbounced == "null" ? "0" : isbounced);
+                    ilist.Add(bussiness);
+
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+        }
+        return ilist;
+    }
+
+    [WebMethod]
+    public static List<BusinessEntities> GetdetailsOnStudentEnter(string student)
+    {
+        OperationClass operation = new OperationClass();
+        List<BusinessEntities> ilist = new List<BusinessEntities>();
+        try
+        {
+            string condition = "", id = "";
+            DataTable dtadmission = new DataTable();
+            if (student.Trim() != "")
+            {
+                if (student.ToLower() != "new")
+                {
+                    condition = condition + " and student_code =" + student.ToLower().Trim();
+                }
+
+                
+                id = operation.ExecuteScalar4Command(string.Format(@"if not exists (select * from tblotherfee where applicant_no={0} and acadmic_year={1}) begin select 100 end else begin select 90 end", student, HttpContext.Current.Session["Year"]));
+
+
+
+                if (id == "100")
+                {
+                    dtadmission = operation.GetTable4Command(
+
+
+
+                                    string.Format(@" select student_code code,upper(A.Name) Name ,upper(a.Father_Name) Father_Name, upper(a.Surname) Surname ,upper(b.GR_Number) GR_Number,
+Class_name,b.batch_code,b.division,isnull(c.Term_FeeII,0) Term_FeeII,b.Roll_Number,
+case when Father_Mobile_number>9  then Father_Mobile_number else '' end 'Fatherno',
+case	 when Mother_Mobile_Number>9 then Mother_Mobile_Number else '' end 'Motherno',
+case	 when Self_Moblie_Number>9 then Self_Moblie_Number else '' end 'Selfno' 
+ from tblstudentmaster a,tbladmissionfeemaster b,tblbatchmaster c where  convert(varchar,c.batchcode) 
+=convert(varchar,b.batch_code)   and ltrim(rtrim(b.class_name))=ltrim(rtrim(c.batch_for))
+and convert(varchar,student_code)=applicant_type and b.acadmic_year={1} and isnull(iscancelled,0)=0 {0}", condition, Convert.ToInt32(HttpContext.Current.Session["Year"])));
+                }
+                else
+                {
+                    MessageBox.Show("Already Paid");
+                }
+
+                if (dtadmission.Rows.Count > 0)
+                {
+                    foreach (DataRow row in dtadmission.Rows)
+                    {
+                        BusinessEntities bussiness = new BusinessEntities();
+                        bussiness.StudentCode = Convert.ToString(row["code"]).ToLower();
+                        bussiness.Name = Convert.ToString(row["Name"]);
+                        bussiness.FatherName = Convert.ToString(row["Father_name"]);
+                        bussiness.SurName = Convert.ToString(row["surname"]);
+
+                        bussiness.GRNumber = Convert.ToString(row["GR_Number"]);
+                        bussiness.strClass = Convert.ToString(row["class_name"]);
+                        bussiness.BatchCode = Convert.ToString(row["batch_code"]);
+                        //bussiness.BatchID = Convert.ToInt32(row["batch_id"]);
+                        bussiness.Division = Convert.ToString(row["division"]);
+                        string sph = "", fph = "", mph = "", call = "";
+
+                        sph = Convert.ToString(row["Selfno"] == "" ? "0" : row["Selfno"] == null ? "0" : row["Selfno"]);
+                        fph = Convert.ToString(row["Fatherno"] == "" ? "0" : row["Fatherno"] == null ? "0" : row["Fatherno"]);
+                        mph = Convert.ToString(row["Motherno"] == "" ? "0" : row["Motherno"] == null ? "0" : row["Motherno"]);
+
+                        call = sph != "0" && fph != "0" && mph != "0" ? call = sph + "," + fph + "," + mph :
+                               sph != "0" && fph != "0" && mph == "0" ? call = sph + "," + fph :
+                               sph != "0" && fph == "0" && mph != "0" ? call = sph + "," + mph :
+                               sph == "0" && fph != "0" && mph != "0" ? call = fph + "," + mph : sph;
+                        bussiness.SelfMobile = call;
+                        string balance = operation.ExecuteScalar4Command(
+                                         string.Format(@"select isnull(balance_amount,0)  from tblfeemaster
+                                         where isbounced=1 and acadmic_year={0} and fee_type=14  and applicant_no={1}",
+                                         Convert.ToInt32(HttpContext.Current.Session["Year"]), bussiness.StudentCode));
+                        bussiness.BalanceFee = Convert.ToDecimal(balance == "" || balance == null ? "0" : balance);
+                        bussiness.RollNumber = Convert.ToInt32(row["Roll_Number"]);
+                        //bussiness.BatchFor = Convert.ToString(row["batch_for"]);
+                        ilist.Add(bussiness);
+
+                    }
+                }
+            }
+
+        }
+        catch (Exception ex)
+        {
+            return null;
+        }
+        return ilist;
+        }
+
+    [WebMethod]
+    public static List<BusinessEntities> GetpaidOtherfeedetails(string student, string receipt_no)
+    {
+        OperationClass operation = new OperationClass();
+        List<BusinessEntities> ilist = new List<BusinessEntities>();
+        try
+        {
+            string condition = "";
+
+            if (student.Trim() != "")
+            {
+                if (student.ToLower() != "new")
+                {
+                    condition = condition + " and applicant_no =" + student.ToLower().Trim();
+                }
+
+                if (receipt_no != "0" && receipt_no != "000" && receipt_no != "")
+                {
+                    condition = condition + " and receipt_no =" + receipt_no.Trim();
+                }
+
+                DataTable dtadmission = operation.GetTable4Command(
+                       string.Format(@"select isnull(a.Receipt_Amount,0) Receipt_Amount,other_fee_type
+                         from tblotherfee a,tblfeemaster b where b.fee_type=14 and isnull(isbounced,0)!=0 and 
+ltrim(rtrim(a.class_name))=ltrim(rtrim(b.class_id)) and b.acadmic_year={1} {0}", condition, Convert.ToInt32(HttpContext.Current.Session["Year"])));
+                if (dtadmission.Rows.Count > 0)
+                {
+                    foreach (DataRow row in dtadmission.Rows)
+                    {
+                        BusinessEntities bussiness = new BusinessEntities();
+
+                        bussiness.Remark1 = Convert.ToString(row["other_fee_type"]).ToUpper();
+                        bussiness.PaidFee = Convert.ToDecimal(row["Receipt_Amount"]);
+                        ilist.Add(bussiness);
+
+                    }
+                }
+            }
+
+        }
+        catch (Exception ex)
+        {
+            return null;
+        }
+        return ilist;
+    }
+
+    [WebMethod]
+    public static void ViewFile(string ReceiptNo, string strfeetype)
+    {
+        try
+        {
+            OperationClass operationclass = new OperationClass();
+            string sqll = string.Format(@"select distinct upper(companyname) SchoolName,ltrim(rtrim(g.address)) Address,e.Receipt_no Receiptno,e.Roll_Number RollNumber,upper(SurName+' '+Name+' '+Father_Name+' ') as 'Name',
+case when isnull(e.Gr_Number,0)=0 then 'N.A' else e.Gr_Number end 'GRNumber',e.Applicant_no 'code', e.Receipt_Amount 'TotalFee',
+e.Receipt_Amount 'PaidFee',0 'Balance',Penalty_Amount,convert(varchar,e.Created_On,103) date,c.Class_name 'Class',e.Receipt_amount,
+isnull(upper(e.Division),'') division,e.other_fee_type,b.batchcode,c.Class_name,
+case when ltrim(rtrim(e.Cheque_DD_No))='null' then 0 else isnull(e.Cheque_DD_No,0) end cno,convert(varchar(12),e.Cheque_date,103) cdate,
+isnull(e.Bank_Name,'') bank,isnull(e.Branch,'') Branch
+from tblbatchmaster b,tblclassmaster c,tblstudentmaster d, tblotherfee e,tblcompanymaster g,tblfeemaster f
+where e.applicant_no=d.student_code  and convert(varchar,e.batch_code)=convert(varchar,b.batchcode)  and 
+convert(varchar,e.Class_name) = convert(varchar,c.Class_name) and f.acadmic_year=g.companycode and f.acadmic_year=b.acadmic_year and
+c.division=f.division and 
+ltrim(rtrim(e.Class_name))=ltrim(rtrim(f.Class_id)) and fee_type=14  and e.receipt_no={0} and e.acadmic_year={1} ",
+ReceiptNo, Convert.ToInt32(HttpContext.Current.Session["Year"]));
+            DataTable dt = operationclass.GetTable4Command(sqll);
+            HttpContext.Current.Session["FileName"] = operationclass.createotherTextFile_inHtml(dt, "otherfeereceipt.txt", "Other Fee Receipt");
+        }
+        catch (Exception ex)
+        {
+
+            throw;
+        }
+
+    }
+
+    [WebMethod]
+    public static List<BusinessEntities> GetOtherFees(string Batchcode, string Classname)
+    {
+        OperationClass operation = new OperationClass();
+        List<BusinessEntities> ilist = new List<BusinessEntities>();
+        try
+        {
+
+            DataTable dtadmission = operation.GetTable4Command(
+                    string.Format(@"select b.ID, b.Other_Type,fee_Amount From tblotherfeemaster a,tblothertypemaster b 
+Where b.id = a.other_type_id  and a.Batchcode='{0}'  and a.Acadmic_Year={1} and class_name=ltrim(rtrim('{2}'))", Batchcode, Convert.ToInt32(HttpContext.Current.Session["Year"]), Classname));
+            if (dtadmission.Rows.Count > 0)
+            {
+                foreach (DataRow row in dtadmission.Rows)
+                {
+                    BusinessEntities bussiness = new BusinessEntities();
+                    bussiness.ID = Convert.ToInt32(row["ID"]);
+                    bussiness.Remark1 = Convert.ToString(row["Other_Type"]);
+                    bussiness.Remark2 = Convert.ToString(row["fee_Amount"]);
+
+                    ilist.Add(bussiness);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            return ilist;
+        }
+        return ilist;
+    }
+
+    [WebMethod]
+    public static string DelAdditionalReceptCS(List<string> ilist)
+    {
+        OperationClass operationclass = new OperationClass();
+        string strResult = "", result = "", val = "7";
+        if (Convert.ToInt32(HttpContext.Current.Session["Year"]) == 0)
+            operationclass.AcadmicYear();
+        try
+        {
+            //result = operationclass.SendMailAfterDeletion(ilist[1], ilist[3], ilist[5], val, ilist[0], ilist[4]);
+            //if (result == "true")
+            //{
+            string sqlAdd = string.Format(@"if exists(select * from tblotherfee where Applicant_no={1} and 
+                    Receipt_No={0} and Acadmic_Year={4}) begin delete from tblotherfee where Receipt_No={0} and Applicant_no={1} and 
+            Batch_code='{2}' and roll_number={3} and Acadmic_Year={4} and class_name='{5}' 
+            select 10 end else begin  select 0 end", ilist[0], ilist[1], ilist[3],
+                ilist[4], Convert.ToInt32(HttpContext.Current.Session["Year"]), ilist[5]);
+
+            strResult = operationclass.ExecuteScalar4Command(sqlAdd);
+
+            if (Convert.ToInt32(strResult) == 10)
+            {
+                string sql = string.Format(@"if exists(select * from tblfeemaster where Applicant_no={1} and fee_type=14 and 
+                    Receipt_No={0} and Acadmic_Year={4}) begin delete from tblfeemaster where Receipt_No={0} and Applicant_no={1} and Acadmic_Year={4} 
+                    and fee_type=14 select 100 end else begin  select 150 end", ilist[0], ilist[1], ilist[3],
+                ilist[4], Convert.ToInt32(HttpContext.Current.Session["Year"]), ilist[5]);
+
+                strResult = operationclass.ExecuteScalar4Command(sql);
+            }
+
+            //}
+        }
+        catch (Exception ex)
+        {
+        }
+        return strResult;
+    }
+
+    [WebMethod]
+    public static void addTOSessionMobile(string data, string Amount)
+    {
+        try
+        {
+            string SMSUSER = ConfigurationManager.AppSettings["SMSUSER"].ToString();//"signumitechnology123@gmail.com";// use sender’s email id here..
+
+            string SMSPWD = ConfigurationManager.AppSettings["SMSPWD"].ToString(); //"signum123"; // sender password here…
+
+            string username = ConfigurationManager.AppSettings["SMSID"].ToString();
+
+            //string url = string.Format(@"http://mainadmin.dove-sms.com/sendsms.jsp?user=" + username + "&password=" + password + "&mobiles={0}&sms={1}&senderid=" + userid + "", txtContactNo.Text, txtmessage.Text);
+            string msg1 = "Other Fee \n Thank you for payment of Rs." + Amount + "/- only";
+
+
+            //msg1 = Regex.Replace(msg1, @"\r\n", @"%0A");
+            string msg2 = "8652393360";
+
+            msg2 = Regex.Replace(msg2, @"\r\n", @"%0A");
+            msg2 = Regex.Replace(msg2, @" ", @"");
+            string url = string.Format(@"http://sms1.businesslead.co.in:/sendSMS?username=Signum&message=" + msg1 + "&sendername=" + SMSUSER + "&smstype=TRANS&numbers=" + msg2 + "&apikey=f59a7478-c64e-4c16-b00e-8f156db38d39");
+
+            //     string url = string.Format(@"http://mainadmin.dove-sms.com/sendsms.jsp?&username=" + SMSUSER + "&password=" + SMSPWD + "&sendername=" + username + "&mobileno=" + msg2 + "&message=" + msg1);
+            //Response.Redirect(url);
+            string msg;
+
+            if ((!(string.IsNullOrEmpty(data))))
+            {
+                MakeRequest(url, out msg);
+
+                if (msg == "")
+                {
+
+                    msg = "Message Send Sucessfully!!";
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("StartSending0", ex.Message);
+        }
+    }
+    public static void MakeRequest(string url, out string msg)
+    {
+        // Stopwatch timer = new Stopwatch();
+        msg = "";
+        System.IO.StreamReader respBody = default(System.IO.StreamReader);
+        System.Net.HttpWebRequest fr = default(System.Net.HttpWebRequest);
+        string str = "";
+
+        Xml xml = new Xml();
+
+        fr = (System.Net.HttpWebRequest)System.Net.HttpWebRequest.Create(url);
+
+
+        try
+        {
+            if ((fr.GetResponse().ContentLength > 0))
+            {
+                respBody = new System.IO.StreamReader(fr.GetResponse().GetResponseStream());
+                while (!respBody.EndOfStream)
+                {
+                    str = respBody.ReadToEnd();
+
+                }
+
+                XmlDocument xdoc = new XmlDocument();
+                xdoc.LoadXml(str);
+
+                XmlNode MyNode = xdoc.SelectSingleNode("smslist/error/error-description");
+                msg = MyNode.InnerXml;
+                respBody.Close();
+            }
+            else
+            {
+                msg = "Error Please Enter Valid Phone number and Message";
+            }
+
+
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex.Message);
+
+        }
+    }
+}

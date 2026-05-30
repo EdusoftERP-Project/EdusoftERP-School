@@ -1,0 +1,197 @@
+﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasterPage/MasterPage.master" AutoEventWireup="true" CodeFile="Homework.aspx.cs" Inherits="Entry_Homework" %>
+
+<asp:Content ID="Content1" ContentPlaceHolderID="ContentPlaceHolder1" Runat="Server">
+      <link href="../App_Themes/datepicker.css" rel="stylesheet" type="text/css" />
+    <script src="../Javascript/json2.js" type="text/javascript"></script>
+    <script type="text/javascript" src="../Javascript/jquery-1.7.1.min.js"></script>
+    <script src="../Javascript/jquery.alerts.js" type="text/javascript"></script>
+    <script type="text/javascript" src="../Javascript/jquery-ui-1.8.9.custom.min.js"></script>
+    <script src="../Javascript/dateInputmask.js" type="text/javascript"></script>
+    <script type="text/javascript" src="../Javascript/jquery.ajax_upload.0.6.min.js"></script>
+    <link href="../App_Themes/Theme1/datePickerCalender.css" rel="stylesheet" type="text/css" />
+    <link href="../App_Themes/StyleSheet.css" rel="stylesheet" type="text/css"></link>
+
+        <script language="javascript" type="text/javascript">
+            $(document).ready(function () {
+                $('#txtdate')[0].value = fngetDate();
+                $("#txtdate").mask("99/99/9999", { placeholder: 'dd/mm/yyyy' });
+                //            fngetbatchcode($('input[name=radiobutton]:checked').val());
+                $('#ddlbatch').bind('change', function () {
+                    debugger;
+                    deleteRow('autocompleteTable');
+                    if ($(this).val() != "0") {
+                        fngetbatchcode($('#ddlbatch option:selected').text());
+                    }
+                });
+                $('#ddldivision').bind("change", function () {
+                    if ($(this).val() != "0") {
+                        // GetSubject();
+                        fngetDivison($('#ddlclass option:selected').text(), $('#ddlbatch option:selected')[0].text);
+                    }
+                });
+                $("#txtdate").click(function () {
+                    return validateDate($("#txtdate")[0].value, "#txtdate");
+                });
+                $("#txtdate").blur(function () {
+                    if ($("#txtdate")[0].value != "")
+                        return validateDate($("#txtdate")[0].value, "#txtdate");
+                    else
+                        $("#txtdate").focus();
+                });
+            });
+           
+   
+
+            </script>
+
+
+
+     <input type="hidden" id="hiddenuniformtotal" enableviewstate="true" />
+    <input type="hidden" id="hiddenuniformsize" enableviewstate="true" />
+    <input type="hidden" id="hiddenuniformid" enableviewstate="true" />
+    <input type="hidden" id="hiddenuniformset" enableviewstate="true" />
+    <input type="hidden" id="hiddenuniform" enableviewstate="true" />
+    <input type="hidden" id="hiddenDate" enableviewstate="true" />
+    <input type="hidden" id="hiddenIDcard1" enableviewstate="true" />
+    <input type="hidden" id="hiddenAmount" enableviewstate="true" />
+    <input type="hidden" id="hiddebterm1" enableviewstate="true" />
+    <input type="hidden" id="hiddebterm2" enableviewstate="true" />
+    <input type="hidden" id="hiddenIDcard" enableviewstate="true" />
+    <input type="hidden" id="hiddenBatchID" enableviewstate="true" />
+    <input type="hidden" id="HiddenPhoto" enableviewstate="true" />
+    <input type="hidden" id="Hiddennoofset" enableviewstate="true" />
+    <input type="hidden" id="Hiddentotal" enableviewstate="true" />
+    <input type="hidden" id="Hiddenbatchtotal" enableviewstate="true" />
+    <input type="hidden" id="hiddenmonthfee" enableviewstate="true" />
+    <input type="hidden" id="hiddenitlabfee" enableviewstate="true" />
+    <span style="color: maroon; font-family: Book Antiqua; font-size: medium;" id="SpanTitle">
+        Data Entry >> Student HomeWork  </span>
+    <div class="header" style="background-color: #060613; color: FloralWhite;">
+        <input type="radio" value="1" id="rbtnew" checked="checked" class="inputRadio" onclick="OnRadioClick(this);"
+            name="Chknewupdate" />&nbsp;&nbsp;ADDITION&nbsp;&nbsp;<input type="radio" value="2"
+                id="rbtexisting" class="inputRadio" onclick="OnRadioClick(this);" name="Chknewupdate" />&nbsp;&nbsp;UPDATION
+    </div>
+
+    <div class="form">
+        <table width="100%" id="table1" class="data-table">
+            <tr>
+               <td style="height: 5px;" align="right" colspan="1">
+                    <label id="date">
+                        Date&nbsp;&nbsp;
+                    </label>
+                </td>
+                  <td style="width: 215px">
+                        <input id="txtdate" style="width:150px;" onfocus="DoFocus(this);" onblur="DoBlur(this);" class="form-control input-sm" />
+                    </td>
+                 <td style="height: 5px;" align="right" colspan="1">
+                    <label id="Label1">
+                        Day&nbsp;&nbsp;
+                    </label>
+                </td>
+                   <td style="width: 150px">
+                       <select id="txtday" style="width: 150px;">
+                   <option value="SELECT">SELECT</option>
+                     
+                        <option value="Monday">Monday</option>
+                         <option value="Tuesday">Tuesday</option>
+                          <option value="Wensday">Wensday</option>
+                          <option value="Thursday">Thursday</option>
+                          <option value="Friday">Friday</option>
+                          <option value="Saturday">Saturday</option>
+                     
+                    </select>
+                    </td>
+                </tr>
+                <tr>
+                <td class="Label" align="right">
+                    <label>
+                        Section&nbsp;&nbsp;
+                    </label>
+                </td>
+                <td>
+                    <select id="ddlbatch" style="width: 140px;" name="D1" class="form-control input-sm">
+                        <option value="0">Select</option>
+                    </select>
+                </td>
+                <td class="Label" align="right">
+                    <label>
+                        Standard&nbsp;&nbsp;
+                    </label>
+                </td>
+                <td class="Label" align="left">
+                    <select id="ddlclass" style="width: 140px;" class="form-control input-sm">
+                        <option value="0">Select</option>
+                    </select>
+                </td>
+                <td class="Label" align="right">
+                    <label>
+                        Division&nbsp;&nbsp;
+                    </label>
+                </td>
+                <td class="Label" align="left">
+                    <select id="ddldivision" style="width: 140px;" class="form-control input-sm">
+                        <option value="0">Select</option>
+                    </select>
+                </td>
+            </tr>
+            <tr>
+                <td class="Label" align="right">
+                    <label>
+                        HomeWork&nbsp;&nbsp;
+                    </label>
+                </td>
+                 <td style="width: 215px">
+                       <input id="txthomework" style="width:250px; height:100px;" onblur="DoBlur(this);" class="form-control input-sm" value="" />
+                    </td>
+                    <td class="Label" align="right">
+                    <label>
+                        Active&nbsp;&nbsp;
+                    </label>
+                </td>
+                 <td style="width: 215px">
+                       <asp:CheckBox ID="chkactive" runat="server" />
+                    </td>
+              
+                
+            </tr>
+      
+            <tr>
+                <td colspan="4" align="center">
+                    <input class="button" id="btnsubmit" value="Submit" type="button" onclick="fngetdata();" />
+                    <input class="button" id="updatebtn" value="Submit" type="button" onclick="getexitingdata();" style="display:none;"/>
+                    <input class="button btn-danger" id="btnclear" value="Clear" type="button" onclick="OnRadioClick(1);" />
+                    <input class="button" id="Button1" value="Exit" type="button"style="background-color:lightgrey" onclick="window.location='../Home/HomeDashboard'" />
+                    
+                </td>
+            </tr>
+            <tr>
+                <td colspan="4">
+                </td>
+            </tr>
+        </table>
+    <%--    <table width="100%" id="table2" class="data-table" style="display:none;">
+            <tr>
+            <td align="center" style="width:5%;">
+            Sr.No
+            </td>
+            <td align="center">
+            Teacher Name
+            </td>
+            <td align="center">
+            Date
+            </td>
+            <td align="center">
+            Subject
+            </td>
+            <td align="center">
+            
+            </td>
+            </tr>
+        </table>--%>
+    </div>
+
+
+
+
+</asp:Content>
+

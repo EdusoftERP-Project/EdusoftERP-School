@@ -1,0 +1,127 @@
+﻿using System;
+using System.Collections;
+using System.Configuration;
+using System.Data;
+using System.Linq;
+using System.Web;
+using System.Web.Security;
+using System.Web.UI;
+using System.Web.UI.HtmlControls;
+using System.Web.UI.WebControls;
+using System.Web.UI.WebControls.WebParts;
+using System.Xml.Linq;
+using System.Collections.Generic;
+using System.Web.Services;
+
+public partial class Master_BatchCodeMaster : System.Web.UI.Page
+{
+    protected void Page_Load(object sender, EventArgs e)
+    {
+        if (Session["UserName"] == null)
+        {
+            Response.Redirect("~/frmlogin.aspx", false);
+            return;
+        }
+        if (Session["Acadmicyear"] == null)
+        {
+            Response.Redirect("~/Master/CompanyMaster.aspx", false);
+            return;
+        }
+        if (Session["Sname"] == null)
+        {
+            Response.Redirect("~/Master/OrganisationMaster.aspx", false);
+            return;
+        }
+    }
+
+    [WebMethod]
+    public static string InsertupdateBatchDetails(List<string> ilist)
+    {
+        string strResult = ""; string strupdate = ""; string strResult1 = "";
+        OperationClass operationclass = new OperationClass();
+
+        if (Convert.ToInt32(HttpContext.Current.Session["Year"]) == 0)
+            operationclass.AcadmicYear();
+        try
+        {
+            string insertstatement = ""; string updateStatement = "";
+            if (ilist[1] == "1")
+            {
+                insertstatement = string.Format(@"if not exists(select * from tblbatchcodemaster where 
+lower(rtrim(ltrim(batchCode)))=lower(rtrim(ltrim('{0}')))  and Acadmic_Year={1}) begin insert into tblbatchcodemaster
+                (BatchCode,Acadmic_Year,Created_By,Created_On)
+                values('{0}',{1},{2},GETDATE()) select 100 end else begin select 150 end ", ilist[0].ToUpper(),
+    Convert.ToInt32(HttpContext.Current.Session["Year"]), HttpContext.Current.Session["UserID"]);
+                
+                strResult = operationclass.ExecuteScalar4Command(insertstatement);
+            }
+
+            else
+            {
+                insertstatement = operationclass.ExecuteScalar4Command(string.Format(@"if exists(select * from tbladmissionfeemaster where acadmic_year={0} and Batch_Code='{1}')
+begin select 456 end else begin select 250 end", Convert.ToInt32(HttpContext.Current.Session["year"]), ilist[3]));
+                if (Convert.ToString(insertstatement) != "456")
+                {
+                    insertstatement = string.Format(@"if exists(select * from tblbatchcodemaster where 
+batchId={0} and Acadmic_Year={2}) begin update tblbatchcodemaster set batchCode='{1}',
+modified_by={3}, modified_on=getdate()
+where batchId={0} and acadmic_year={2}  select 50 end else begin select 150 end ", ilist[2], ilist[0].ToUpper(),
+        Convert.ToInt32(HttpContext.Current.Session["Year"]), HttpContext.Current.Session["UserID"]);
+                    strResult = operationclass.ExecuteScalar4Command(insertstatement);
+
+                    if (Convert.ToString(strResult) == "50")
+                    {
+                        operationclass.ExecuteScalar4Command(string.Format(@"if exists(select * from tblbatchmaster where acadmic_year={2} and BatchCode='{1}')
+begin update tblbatchmaster set BatchCode='{0}' where BatchCode='{1}' and Acadmic_Year={2} 
+select 250 end begin if exists(select * from tblclassmaster where acadmic_year={2} and BatchCode='{1}')
+begin update tblclassmaster set BatchCode='{0}' where BatchCode='{1}' and Acadmic_year={2} end end", ilist[0], ilist[3], Convert.ToInt32(HttpContext.Current.Session["year"])));
+
+                    }
+                }
+                else
+                    return "456";
+            }
+        }
+        catch (Exception ex)
+        {
+            return null;
+        }
+        return strResult;
+    }
+
+
+    [WebMethod]
+    public static List<BusinessEntities> GetExistingBatchDetails(string CLASS_ID)
+    {
+        List<BusinessEntities> ilist = new List<BusinessEntities>();
+        OperationClass opration = new OperationClass();
+        if (Convert.ToInt32(HttpContext.Current.Session["Year"]) == 0)
+            opration.AcadmicYear();
+        try
+        {
+            string sql = "";
+            if (CLASS_ID == "0")
+                sql = string.Format(@"select distinct batchId,batchcode from tblbatchcodemaster where acadmic_year={0}",
+                    Convert.ToInt32(HttpContext.Current.Session["Year"]));
+            else
+                sql = string.Format(@"select distinct batchId,batchcode from tblbatchcodemaster where acadmic_year={0}
+and batchId={1}", Convert.ToInt32(HttpContext.Current.Session["Year"]),CLASS_ID);
+            DataTable dt = opration.GetTable4Command(sql);
+            if (dt.Rows.Count > 0)
+            {
+                foreach (DataRow row in dt.Rows)
+                {
+                    BusinessEntities bussiness = new BusinessEntities();
+                    bussiness.BatchID = Convert.ToInt32(row["batchId"]);
+                    bussiness.BatchCode = Convert.ToString(row["batchcode"]);
+                    ilist.Add(bussiness);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            return null;
+        }
+        return ilist;
+    }
+}

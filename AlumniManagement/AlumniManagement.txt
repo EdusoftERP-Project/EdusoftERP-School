@@ -1,0 +1,46 @@
+
+Page Name : Alumni_Entry.aspx
+
+Table Name:
+
+
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[tblAlumni](
+	[ID] [int] IDENTITY(1,1) NOT NULL,
+	[Applicant_type] [varchar](50) COLLATE Latin1_General_CI_AS NOT NULL,
+	[Surname] [varchar](50) COLLATE Latin1_General_CI_AS NULL,
+	[Name] [varchar](50) COLLATE Latin1_General_CI_AS NULL,
+	[FatherName] [varchar](50) COLLATE Latin1_General_CI_AS NULL,
+	[AcadmicYear] [int] NOT NULL,
+	[ContactNo] [varchar](50) COLLATE Latin1_General_CI_AS NULL,
+	[Email] [varchar](50) COLLATE Latin1_General_CI_AS NULL,
+	[EmpName] [varchar](50) COLLATE Latin1_General_CI_AS NULL,
+	[Duration] [varchar](50) COLLATE Latin1_General_CI_AS NULL,
+	[office_adress] [varchar](50) COLLATE Latin1_General_CI_AS NULL,
+	[details] [varchar](50) COLLATE Latin1_General_CI_AS NULL,
+	[passingyear] [varchar](50) COLLATE Latin1_General_CI_AS NULL,
+	[alternetemailid] [varchar](50) COLLATE Latin1_General_CI_AS NULL,
+	[admissiondate] [datetime] NULL,
+	[landlineno] [varchar](50) COLLATE Latin1_General_CI_AS NULL,
+	[address] [varchar](500) COLLATE Latin1_General_CI_AS NULL,
+	[Mobileno] [varchar](50) COLLATE Latin1_General_CI_AS NULL,
+ CONSTRAINT [PK_tblAlumni] PRIMARY KEY CLUSTERED 
+(
+	[ID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+
+
+Stored Procedure:
+
+
+
+
+
+
+

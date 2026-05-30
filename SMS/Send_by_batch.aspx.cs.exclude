@@ -1,0 +1,156 @@
+﻿using System;
+using System.Collections;
+using System.Configuration;
+using System.Data;
+using System.Linq;
+using System.Web;
+using System.Web.Security;
+using System.Web.UI;
+using System.Web.UI.HtmlControls;
+using System.Web.UI.WebControls;
+using System.Web.UI.WebControls.WebParts;
+using System.Xml.Linq;
+using System.Collections.Generic;
+using System.Web.Services;
+using System.Windows.Forms;
+using System.Data.SqlClient;
+using System.Net;
+using System.IO;
+using System.Text;
+using System.Text.RegularExpressions;
+
+public partial class SMS_Send_by_batch : System.Web.UI.Page
+{
+    protected void Page_Load(object sender, EventArgs e)
+    {
+
+        if (!IsPostBack)
+        {
+           // ddlcondition.Items.Add("");
+        }
+
+    }
+    SqlConnection con = null;
+    SqlDataReader dr = null;
+    SqlDataAdapter da = null;
+    SqlCommand cmd = null;
+    [WebMethod]
+    public static List<BusinessEntities> BindProduct()
+    {
+        List<BusinessEntities> CNameList = new List<BusinessEntities>();
+        OperationClass oc = new OperationClass();
+        try
+        {
+            DataTable dt = oc.GetTab(string.Format(@"Select * from tblbatchmaster where acadmic_year={0}",HttpContext.Current.Session["year"]));
+            if (dt.Rows.Count > 0)
+            {
+                foreach (DataRow rows in dt.Rows)
+                {
+                    BusinessEntities bes = new BusinessEntities();
+                    bes.BatchCode = Convert.ToString(rows["BatchCode"]);
+                    bes.BatchID = Convert.ToInt32(rows["Batch_id"]);
+                    
+                    CNameList.Add(bes);
+                }
+            }
+        }
+        catch (Exception z)
+        {
+            return CNameList;
+        }
+        return CNameList;
+
+    }
+
+
+
+    protected void ddlContactNo_SelectedIndexChanged(object sender, EventArgs e)
+    {
+        txtmessage.Text = "";
+        txtContactNo.Text = "";
+
+        if (ddlContactNo.SelectedValue == "select")
+        {
+            txtContactNo.Text = "";
+        }
+        {
+            try
+            {
+                OperationClass opration = new OperationClass();
+                //Connection c = new Connection();
+                //con = c.GetConnection();
+                string query = string.Format(@"Select {0} from 
+tblstudentmaster  
+inner join tbladmissionfeemaster b
+on student_code=b.applicant_type 
+where b.batch_id={1} and b.applicant_type !='NEW'and isnull(b.IsCancelled,0)=0 and {0} !='' and {0} !=0", ddlContactNo.SelectedValue, ddBatchList.SelectedValue);
+                DataTable PHNO = opration.GetTable4Command(query);
+                foreach (DataRow rows in PHNO.Rows)
+                {
+                    if (txtContactNo.Text == "")
+                    {
+                        txtContactNo.Text = Convert.ToString(rows[ddlContactNo.SelectedValue]);
+                    }
+                    else
+                    {
+                        txtContactNo.Text = txtContactNo.Text + "," + Convert.ToString(rows[ddlContactNo.SelectedValue]);
+
+                    }
+                }
+            }
+            catch (Exception w)
+            {
+
+
+            }
+        }
+    }
+    protected void btnSubmit_Click(object sender, EventArgs e)
+    {
+
+        try
+        {
+            string SMSUSER = ConfigurationManager.AppSettings["SMSUSER"].ToString();//"signumitechnology123@gmail.com";// use sender’s email id here..
+
+            string SMSPWD = ConfigurationManager.AppSettings["SMSPWD"].ToString(); //"signum123"; // sender password here…
+
+            string username = ConfigurationManager.AppSettings["SMSID"].ToString();
+
+            string msg1 = txtmessage.Text.Trim();
+            //Regex.Replace(msg1,@"\r\n",@"%0A");
+            msg1 = Regex.Replace(msg1, @"\r\n", @"%0A");
+            //msg1=msg1.Replace(@"\r\n",@"%0A");
+            //msg1 = msg1.Replace(@"\n", @"%0A");
+            string url = string.Format(@"http://mainadmin.dove-sms.com/sendsms.jsp?&user=" + SMSUSER + "&password=" + SMSPWD + "&sendername=" + username + "&mobileno=" + txtContactNo.Text.Trim() + "&message=" + msg1);
+
+            // string url = string.Format(@"http://businesslead.bulksmss.com/api/sendmsg.php?user=" + senderID + "&pass=" + senderPassword + "&sender=Signum&phone={0}&text={1} SMS&priority=ndnd&stype=normal", txtContactNo.Text, txtmessage.Text);
+            WebRequest req = null;
+            WebResponse res = null;
+            req = WebRequest.Create(url);
+            try
+            {
+                res = req.GetResponse();
+                StreamReader reader = new StreamReader(res.GetResponseStream());
+                Label1.Text = "Message Send Sucessfully ";
+                res.Close();
+
+            }
+            catch (Exception eq)
+            {
+                Label1.Text = "Error While Sending Message " + eq;
+            }
+
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("StartSending0", ex.Message);
+        }
+        
+    }
+    protected void btnClear_Click(object sender, EventArgs e)
+    {
+        txtmessage.Text = "";
+        txtContactNo.Text = "";
+    }
+   
+}

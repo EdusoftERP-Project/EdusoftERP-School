@@ -1,0 +1,268 @@
+﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasterPage/MasterPage.master" AutoEventWireup="true" CodeFile="BookPurchaseAcuession.aspx.cs" Inherits="Library_BookPurchaseAcuession" %>
+
+<asp:Content ID="Content1" ContentPlaceHolderID="ContentPlaceHolder1" Runat="Server">
+
+<script src="../Content/Script/DefaultScript.js" type="text/javascript"></script>
+    <script src="../Javascript/json2.js" type="text/javascript"></script>
+    <script src="../Javascript/jquery-1.7.1.min.js" type="text/javascript"></script>
+    <script src="../Javascript/jquery.alerts.js" type="text/javascript"></script>
+    <script src="../Javascript/jquery-ui-1.8.9.custom.min.js" type="text/javascript"></script>
+    <script src="../Javascript/dateInputmask.js" type="text/javascript"></script>
+    <script src="../Javascript/jquery.ajax_upload.0.6.min.js" type="text/javascript"></script>
+    <link href="../Content/css/custom.css" rel="stylesheet" type="text/css" />
+    <link href="../Content/css/jquery-ui-1.8.9.custom.css" rel="stylesheet" type="text/css" />
+    <script src="../Javascript/jquery.inputmask.js" type="text/javascript"></script>
+
+    <script type="text/javascript" language="javascript">
+    $(document).ready(function () {
+
+    }            
+    </script>
+
+    <div class="RightColumn">
+    <input type="hidden" value="Library" class="pageHead" /> 
+    <span style="color: maroon; font-family: Book Antiqua; font-size: medium;" id="SpanTitle">
+        Library >> Periodical Record Register Entry </span>
+        <input type="hidden" id="hiddenCategoryID" enableviewstate="true" />
+        <table class="data-table" id="table1">
+            <tr>
+                <td align="center" class="pageheader" colspan="2" valign="middle">
+                    <input type="radio" value="1" id="rbtnew" checked="checked" class="inputRadio" name="radiobutton"
+                        onclick="OnRadioClick(this);" />&nbsp;&nbsp;ADDITION&nbsp;
+                    <input type="radio" value="2"
+                            id="rbtexisting" class="inputRadio" name="radiobutton" onclick="OnRadioClick(this);" />&nbsp;&nbsp;UPDATION&nbsp;
+
+                </td>
+            </tr>
+            </table>
+
+            <table class="table table-condensed" width="100%" id="table2">
+            <tr>
+
+             <td align="left" style="width: 150px; float: left">
+                    
+                </td>
+
+                <td align="left" style="width: 150px; float: left">
+                    Category &nbsp;&nbsp;
+                </td>
+                <td align="left" style="width: 150px; float: left;">
+                    <input id="txtcategory" onfocus="DoFocus(this);" onblur="DoBlur(this);" class="form-control input-sm" />
+                </td>
+                 <td style="width: 205px; float: left; padding-left: 40px;">
+                    Priodicaly:&nbsp;&nbsp;
+                </td>
+                <td style="width: 150px; float: left; padding-left: 10px;">
+                  <input id="txtpriodcaly" onfocus="DoFocus(this);" onblur="DoBlur(this);" class="form-control input-sm" readonly="" />
+                </td>
+
+                 <td align="left" style="width: 150px; float: left; padding-left:40px;">
+                    Book Title:&nbsp;&nbsp;
+                </td>
+                <td align="left" style="width: 153px; float: left; padding-left:20px;">
+                    <input id="txtbooktitle" onfocus="DoFocus(this);" onblur="DoBlur(this);" class="form-control input-sm" />
+                </td>
+            </tr>
+            <tr>
+                <td style="width: 150px; float: left;">
+                  Subscription:&nbsp;&nbsp;
+                </td>
+                <td style="width: 150px; float: left; padding-left: 5px;">
+                    <input id="txtsubscription" onfocus="DoFocus(this);" onblur="DoBlur(this);" class="form-control input-sm" />
+                </td>
+
+                 <td align="left" style="width: 200px; float: left; padding-left:40px;">
+                    From:&nbsp;&nbsp;
+                </td>
+                <td align="left" style="width: 150px; float: left; padding-left:15px;" id="classjun;">
+                    <input id="txtfrom" onfocus="DoFocus(this);" onblur="DoBlur(this);" class="form-control input-sm"
+                        onkeydown="return Numericvalidation();" maxlength="2" />
+                </td>
+
+                <td style="width: 160px; float: left; padding-left:46px;">
+                    To:&nbsp;&nbsp;
+                </td>
+                <td style="width: 150px; float: left; padding-left: 15px;">
+                    <input id="txtto" onfocus="DoFocus(this);" onblur="DoBlur(this);" class="form-control input-sm"
+                        maxlength="1" />
+                </td>
+            </tr>
+            <tr>
+                <td align="left" style="width: 150px; float: left">
+                    Publication:&nbsp;&nbsp;
+                </td>
+                <td align="left" style="width: 150px; float: left">
+                    <input id="txtpublication" onfocus="DoFocus(this);" onblur="DoBlur(this);" class="form-control input-sm" />
+                </td>
+
+                 <td align="left" style="width: 200px; float: left; padding-left:40px;">
+                    Source:&nbsp;&nbsp;
+                </td>
+                <td align="left" style="width: 150px; float: left; padding-left:15px;">
+                    <input id="txtsource" onfocus="DoFocus(this);" onblur="DoBlur(this);" class="form-control input-sm"
+                        onkeydown="return Numericvalidation();" maxlength="5" />
+                </td>
+
+                <td style="width: 160px; float: left; padding-left: 46px;">
+                    Order No.:&nbsp;&nbsp;
+                </td>
+                <td style="width: 150px; float: left; padding-left: 15px;">
+                    <input id="txtorder" onfocus="DoFocus(this);" onblur="DoBlur(this);" class="form-control input-sm"
+                        onkeydown="return Numericvalidation();" maxlength="5" />
+                </td>
+            </tr>
+
+             <tr>
+                <td align="left" style="width: 150px; float: left">
+                    Foundation:&nbsp;&nbsp;
+                </td>
+                <td align="left" style="width: 150px; float: left">
+                    <input id="txtfoundation" onfocus="DoFocus(this);" onblur="DoBlur(this);" class="form-control input-sm" />
+                </td>
+                 <td align="left" style="width: 200px; float: left; padding-left:40px;">
+                  Date:&nbsp;&nbsp;
+                </td>
+                <td align="left" style="width: 150px; float: left; padding-left:15px;">
+                    <input id="txtdate" onfocus="DoFocus(this);" onblur="DoBlur(this);" class="form-control input-sm"
+                        onkeydown="return Numericvalidation();" maxlength="5" />
+                </td>
+
+                <td style="width: 160px; float: left; padding-left: 46px;">
+                    Subscription:&nbsp;&nbsp;
+                </td>
+                <td style="width: 150px; float: left; padding-left: 15px;">
+                    <input id="txtsubscription1" onfocus="DoFocus(this);" onblur="DoBlur(this);" class="form-control input-sm"
+                        onkeydown="return Numericvalidation();" maxlength="5" />
+                </td>
+            </tr>
+
+             <tr>
+                <td align="left" style="width: 150px; float: left">
+                    Bill No.:&nbsp;&nbsp;
+                </td>
+                <td align="left" style="width: 150px; float: left">
+                    <input id="txtbillno" onfocus="DoFocus(this);" onblur="DoBlur(this);" class="form-control input-sm" />
+                </td>
+
+                 <td align="left" style="width: 200px; float: left; padding-left:40px;">
+                    Amount:&nbsp;&nbsp;
+                </td>
+                <td align="left" style="width: 150px; float: left; padding-left:15px;">
+                    <input id="txtamount" onfocus="DoFocus(this);" onblur="DoBlur(this);" class="form-control input-sm"
+                        onkeydown="return Numericvalidation();" maxlength="5" />
+                </td>
+
+                <td style="width: 160px; float: left; padding-left: 46px;">
+                    Paid On:&nbsp;&nbsp;
+                </td>
+                <td style="width: 150px; float: left; padding-left: 15px;">
+                    <input id="txtpaidon" onfocus="DoFocus(this);" onblur="DoBlur(this);" class="form-control input-sm"
+                        onkeydown="return Numericvalidation();" maxlength="5" />
+                </td>
+            </tr>
+            <tr>
+                 <td align="center" class="pageheader" colspan="2" valign="middle">
+                    <input type="radio" value="1" id="rdxjournal" checked="checked" class="inputRadio" name="radiobutton"
+                        onclick="OnRadioClick(this);" />&nbsp;&nbsp;Journal&nbsp;
+                          <input type="radio" value="1" id="rdxmagzin" checked="checked" class="inputRadio" name="radiobutton"
+                        onclick="OnRadioClick(this);" />&nbsp;&nbsp;Magazin&nbsp;
+                    <input type="radio" value="2"
+                            id="rdxnewspaper" class="inputRadio" name="radiobutton" onclick="OnRadioClick(this);" />&nbsp;&nbsp;NewsPaper&nbsp;
+
+                </td>
+                  <td align="left" style="width: 150px; float: left">
+                   New Letter:&nbsp;&nbsp;
+                </td>
+                <td align="left" style="width: 150px; float: left">
+                    <input id="txtnewsletter" onfocus="DoFocus(this);" onblur="DoBlur(this);" class="form-control input-sm" />
+                </td>
+
+            </tr>
+            <tr>
+               <td align="left" style="width: 150px; float: left">
+                    SR.No:&nbsp;&nbsp;
+                </td>
+                <td align="left" style="width: 150px; float: left">
+                    <input id="txtsrno" onfocus="DoFocus(this);" onblur="DoBlur(this);" class="form-control input-sm" />
+                </td>
+                 <td align="left" style="width: 200px; float: left; padding-left:40px;">
+                  Date:&nbsp;&nbsp;
+                </td>
+                <td align="left" style="width: 150px; float: left; padding-left:15px;">
+                    <input id="txtdate1" onfocus="DoFocus(this);" onblur="DoBlur(this);" class="form-control input-sm"
+                        onkeydown="return Numericvalidation();" maxlength="5" />
+                </td>
+
+                <td style="width: 160px; float: left; padding-left: 46px;">
+                    Number:&nbsp;&nbsp;
+                </td>
+                <td style="width: 150px; float: left; padding-left: 15px;">
+                    <input id="txtnumber" onfocus="DoFocus(this);" onblur="DoBlur(this);" class="form-control input-sm"
+                        onkeydown="return Numericvalidation();" maxlength="5" />
+                </td>
+            </tr>
+            <tr>
+                  <td align="left" style="width: 150px; float: left">
+                    Date of Recipt:&nbsp;&nbsp;
+                </td>
+                <td align="left" style="width: 150px; float: left">
+                    <input id="txtdateofrecipt" onfocus="DoFocus(this);" onblur="DoBlur(this);" class="form-control input-sm" />
+                </td>
+                 <td align="left" style="width: 200px; float: left; padding-left:40px;">
+                  librariant initieds:&nbsp;&nbsp;
+                </td>
+                <td align="left" style="width: 150px; float: left; padding-left:15px;">
+                    <input id="txtlibrariant" onfocus="DoFocus(this);" onblur="DoBlur(this);" class="form-control input-sm"
+                        onkeydown="return Numericvalidation();" maxlength="5" />
+                </td>
+
+                <td style="width: 160px; float: left; padding-left: 46px;">
+                    Remarks:&nbsp;&nbsp;
+                </td>
+                <td style="width: 150px; float: left; padding-left: 15px;">
+                    <input id="txtremarks" onfocus="DoFocus(this);" onblur="DoBlur(this);" class="form-control input-sm"
+                        onkeydown="return Numericvalidation();" maxlength="5" />
+                </td>
+            </tr>
+            <tr>
+               <td align="left" style="width: 150px; float: left">
+                    Rack Number:&nbsp;&nbsp;
+                </td>
+                <td align="left" style="width: 150px; float: left">
+                    <input id="txtracknumber" onfocus="DoFocus(this);" onblur="DoBlur(this);" class="form-control input-sm" />
+                </td>
+                 <td align="left" style="width: 200px; float: left; padding-left:40px;">
+                  CD fecility:&nbsp;&nbsp;
+                </td>
+                <td align="left" style="width: 150px; float: left; padding-left:15px;">
+                    <input id="txtcdfacility" onfocus="DoFocus(this);" onblur="DoBlur(this);" class="form-control input-sm"
+                        onkeydown="return Numericvalidation();" maxlength="5" />
+                </td>
+
+                <td style="width: 160px; float: left; padding-left: 46px;">
+                    No. of CD:&nbsp;&nbsp;
+                </td>
+                <td style="width: 150px; float: left; padding-left: 15px;">
+                    <input id="txtnoofcd" onfocus="DoFocus(this);" onblur="DoBlur(this);" class="form-control input-sm"
+                        onkeydown="return Numericvalidation();" maxlength="5" />
+                </td>
+            </tr>
+            <tr> <td style="width: 160px; float: left; padding-left: 46px;">
+                   Journal Type:&nbsp;&nbsp;
+                </td>
+                <td style="width: 150px; float: left; padding-left: 15px;">
+                    <input id="txtjournaltype" onfocus="DoFocus(this);" onblur="DoBlur(this);" class="form-control input-sm"
+                        onkeydown="return Numericvalidation();" maxlength="5" />
+                </td>
+                </tr>
+             <tr>
+                <td >
+                    <input class="btn btn-primary" id="btnsubmit" value="Submit" type="button" onclick="fngetdata();" />
+                    <input class="btn btn-info" id="btnclear" value="Clear" type="button" onclick="window.location='../Library/BookPurchaseAcuession.aspx'" />
+                    <input class="btn btn-worning" id="btnexit" value="Exit" type="button" onclick="window.location='../Home/HomeDashboard'" />
+                </td>
+            </tr>
+        </table>
+
+</asp:Content>
+

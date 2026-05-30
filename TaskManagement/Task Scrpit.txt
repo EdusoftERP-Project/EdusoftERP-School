@@ -1,0 +1,189 @@
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[tblTaskAssignEntry](
+	[ID] [int] IDENTITY(1,1) NOT NULL,
+	[Staff_ID] [int] NOT NULL,
+	[Staff_Name] [varchar](550) NULL,
+	[Urgency] [varchar](550) NULL,
+	[Task_Date] [datetime] NULL,
+	[Start_Time] [varchar](50) NULL,
+	[Task_Due_Date] [datetime] NULL,
+	[End_Time] [varchar](50) NULL,
+	[Task_Name] [varchar](550) NULL,
+	[Task_Details] [nvarchar](max) NULL,
+	[STS] [bit] NULL,
+	[Created_On] [datetime] NOT NULL,
+	[Created_By] [int] NOT NULL,
+	[Modified_On] [datetime] NULL,
+	[Modified_By] [int] NULL,
+	[status_id] [bit] NOT NULL,
+	[Status_Name] [varchar](max) NULL,
+	[Staff_Desc] [varchar](max) NULL,
+	[Urgency_ID] [int] NULL
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+GO
+
+
+CREATE Proc [dbo].[Arvind_GetTaskAssignEntrysData]          
+as          
+begin          
+   select ID as TID,Urgency,Task_Name ,case when Status_id=0 then 'Pending'  else  Status_Name end as Status,convert(varchar,Task_Date,103)Date,Start_Time, convert(varchar,Task_Due_Date,103)Due_Date,End_Time ,UserName as SendBY      
+   ,[dbo].[Arvind_InitCap] (Staff_Name)SendTo      
+   from tblTaskAssignEntry inner join tblUserMaster on tblTaskAssignEntry.created_by=UserId where STS=0 order by   TID desc           
+end
+
+
+go 
+
+CREATE proc [dbo].[Arvind_UpdateTaskStatusAssign]  
+@status_id int,  
+@status_Name varchar(max) ,   
+@ID int,  
+@Staff_Desc varchar(max)   
+as  
+begin  
+ update tblTaskAssignEntry set status_id=@status_id,status_Name=@status_Name,Staff_Desc=@Staff_Desc where ID=@ID  
+end
+
+go
+
+
+CREATE Proc [dbo].[Arvind_GetStaffTaskAssignData]            
+as                
+begin                 
+   select ID as TID ,Staff_ID as Staff_ID,Urgency,Task_Name , case when Status_id=0 then 'Pending'  else  Status_Name end as Status,convert(varchar,Task_Date,103)Date,Start_Time, convert(varchar,Task_Due_Date,103)Due_Date,End_Time ,UserName as SendBY     
+       
+   ,[dbo].[Arvind_InitCap] (Staff_Name)SendTo            
+   from tblTaskAssignEntry inner join tblUserMaster on tblTaskAssignEntry.created_by=UserId where STS=0         
+  order by  Created_on desc                 
+end      
+      
+--alter table tblTaskAssignEntry add status_id int,Status_Name varchar(max)      
+      
+--ALTER TABLE tblTaskAssignEntry ADD CONSTRAINT NewColumnDefault DEFAULT 0 FOR NewColumn      
+--ALTER TABLE tblTaskAssignEntry       
+--ADD status_id bit       
+--DEFAULT 0 NOT NULL,Status_Name varchar(max);
+
+
+go
+
+CREATE Proc [dbo].[Arvind_GetTaskAssignReportData]      --exec [dbo].[Arvind_GetTaskAssignReportData]  '03/27/2024','03/29/2024'  
+@Start_Date varchar(25),         
+@Till_Date varchar(25)        
+as              
+begin              
+   select Urgency,Task_Name ,case when Status_id=0 then 'Pending'  else  Status_Name end as Status,convert(varchar,Task_Date,103)Date,Start_Time,  
+   convert(varchar,Task_Due_Date,103)Due_Date,End_Time ,[dbo].[Arvind_InitCap] (UserName) as SendBY          
+   ,[dbo].[Arvind_InitCap] (Staff_Name)SendTo        
+   from tblTaskAssignEntry inner join tblUserMaster on tblTaskAssignEntry.created_by=UserId where STS=0      
+  and DATEDIFF(d,convert(varchar,tblTaskAssignEntry.Created_on,101),@Start_Date)<=0 and DATEDIFF(d,convert(varchar,tblTaskAssignEntry.Created_on,101), @Till_Date)>=0  
+  -- and  tblTaskAssignEntry.Created_on between Convert(DateTime, Convert(VarChar, @Start_Date, 101)) and Convert(DateTime, Convert(VarChar, @Till_Date, 101))   
+   order by  Created_on desc               
+end  
+  
+--SELECT CONVERT(VARCHAR(10), GETDATE(), 103)
+
+go
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[tblTaskManagementMaster](
+	[Status_ID] [int] IDENTITY(1,1) NOT NULL,
+	[Status_Name] [varchar](150) NOT NULL,
+	[STS] [bit] NULL,
+	[Created_On] [datetime] NOT NULL,
+	[Created_By] [int] NOT NULL,
+	[Modified_On] [datetime] NULL,
+	[Modified_By] [int] NULL
+) ON [PRIMARY]
+GO
+
+
+CREATE Proc [dbo].[Arvind_GetTaskManagementStatusData]      
+as      
+begin      
+   select Status_ID as TID, [dbo].[Arvind_InitCap] (Status_Name) as Name from tblTaskManagementMaster where STS=0 order by   TID     
+     
+end
+
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[tblTaskManagementUrgencyMaster](
+	[Urgency_ID] [int] IDENTITY(1,1) NOT NULL,
+	[Urgency_Name] [varchar](150) NOT NULL,
+	[STS] [bit] NULL,
+	[Created_On] [datetime] NOT NULL,
+	[Created_By] [int] NOT NULL,
+	[Modified_On] [datetime] NULL,
+	[Modified_By] [int] NULL
+) ON [PRIMARY]
+GO
+ALTER TABLE [dbo].[tblAssetsManagementCategoryMaster] ADD  DEFAULT ((0)) FOR [STS]
+GO
+ALTER TABLE [dbo].[tblAssetsManagementEntryPage] ADD  DEFAULT ((0)) FOR [STS]
+GO
+ALTER TABLE [dbo].[tblAssetsManagementLocationMaster] ADD  DEFAULT ((0)) FOR [STS]
+GO
+ALTER TABLE [dbo].[tblTaskAssignEntry] ADD  DEFAULT ((0)) FOR [STS]
+GO
+ALTER TABLE [dbo].[tblTaskAssignEntry] ADD  DEFAULT ((0)) FOR [status_id]
+GO
+ALTER TABLE [dbo].[tblTaskManagementMaster] ADD  DEFAULT ((0)) FOR [STS]
+GO
+ALTER TABLE [dbo].[tblTaskManagementUrgencyMaster] ADD  DEFAULT ((0)) FOR [STS]
+GO
+
+go
+
+CREATE Proc [dbo].[Arvind_GetTaskManagementUrgencyMasterData]                 
+as              
+begin              
+  select Urgency_ID as TID ,Urgency_ID as ID,[dbo].[Arvind_InitCap] (Urgency_Name) as name from tblTaskManagementUrgencyMaster where STS=0 order by TID           
+             
+end
+go
+CREATE Proc [dbo].[Arvind_InsertUpdateTaskManagementUrgencyMasterEntry]      --exec  [Arvind_InsertUpdateTaskManagementUrgencyMasterEntry] 'gOA',6,1     
+@Name varchar(max),          
+@ID int,          
+@userid int          
+as          
+begin     
+if(@ID=0)    
+  begin    
+     if  exists(select Urgency_Name from tblTaskManagementUrgencyMaster where Urgency_Name= LTRIM(RTRIM(@Name)))     
+   begin    
+    select 'AlreadyExists' as 'Msg'    
+   end    
+ else          
+         begin          
+    insert into tblTaskManagementUrgencyMaster(Urgency_Name,Created_On,Created_By) values([dbo].[Arvind_InitCap] (@Name),getdate(),@userid)          
+    select @@IDENTITY as 'Msg'          
+         end     
+   end    
+else    
+     begin    
+                if exists(select Urgency_ID from tblTaskManagementUrgencyMaster where Urgency_ID=@ID)          
+                   begin          
+                      update tblTaskManagementUrgencyMaster set Urgency_Name=[dbo].[Arvind_InitCap] (@Name) ,Modified_On=getdate(),Modified_By=@userid where Urgency_ID=@ID    
+       update tblTaskAssignEntry set Urgency=[dbo].[Arvind_InitCap] (@Name) where Urgency_ID=@ID     
+                      select @ID as 'Msg'          
+       end          
+       --  alter table tblTaskAssignEntry add Urgency_ID int  
+     end    
+end
+
+
+
+
+
+
+
+
+
+
+
+

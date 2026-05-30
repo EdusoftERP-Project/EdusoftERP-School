@@ -1,0 +1,75 @@
+
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[tblTutorialMaster](
+	[Status_ID] [int] IDENTITY(1,1) NOT NULL,
+	[MAST_NAME] [nvarchar](max) NOT NULL,
+	[Sub_master] [nvarchar](max) NOT NULL,
+	[url_1] [nvarchar](max) NOT NULL,
+	[STS] [bit] NULL,
+	[Created_On] [datetime] NOT NULL,
+	[Created_By] [int] NOT NULL,
+	[Modified_On] [datetime] NULL,
+	[Modified_By] [int] NULL
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+GO
+/****** Object:  StoredProcedure [dbo].[ERP_EditTutorialGrid]    Script Date: 10/5/2024 11:34:57 AM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+Create Proc [dbo].[ERP_EditTutorialGrid]   
+@ID int  
+as    
+begin    
+  select * from tblTutorialMaster where Status_ID=@ID  
+   
+end  
+GO
+/****** Object:  StoredProcedure [dbo].[ERP_GetTutorialdata]    Script Date: 10/5/2024 11:34:57 AM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE Proc [dbo].[ERP_GetTutorialdata]      
+as      
+begin      
+   select Status_ID as TID, MAST_NAME, Sub_master, url_1 from tblTutorialMaster where STS=0 order by   TID     
+     
+end  
+GO
+/****** Object:  StoredProcedure [dbo].[ERP_InsertUpdateTutorial]    Script Date: 10/5/2024 11:34:57 AM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE Proc [dbo].[ERP_InsertUpdateTutorial]      
+@Name Nvarchar(max),   
+@SubMaster Nvarchar(max),
+@URL Nvarchar(max),
+@ID int,      
+@userid int      
+as      
+begin      
+  if(@ID=0)    
+          begin    
+               if  exists(select MAST_NAME, Sub_master, url_1 from tblTutorialMaster where MAST_NAME= LTRIM(RTRIM(@Name)) AND Sub_master= LTRIM(RTRIM(@SubMaster)) AND url_1= LTRIM(RTRIM(@URL)))     
+                 begin    
+                   select 'AlreadyExists' as 'Msg'    
+                 end    
+          else      
+                 begin      
+                   insert into tblTutorialMaster(MAST_NAME, Sub_master, url_1, Created_On,Created_By, STS) 
+											values(@Name,@SubMaster,@URL, getdate(),@userid, '0')      
+                   select @@IDENTITY as 'Msg'      
+                 end    
+        end    
+ else   
+     if exists(select Status_ID from tblTutorialMaster where Status_ID=@ID)      
+          begin      
+            update tblTutorialMaster set MAST_NAME=@Name, Sub_master=@SubMaster, url_1=@URL ,Modified_On=getdate(),Modified_By=@userid where Status_ID=@ID      
+            --update tblTaskAssignEntry set status_Name=[dbo].[Arvind_InitCap] (@Name) where status_id=@ID and STS=0     
+            select @ID as 'Msg'      
+          end            
+end  
+GO

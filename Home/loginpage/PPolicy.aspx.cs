@@ -1,0 +1,48 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Web;
+using System.Web.UI;
+using System.Web.UI.WebControls;
+using System.Data;
+using System.Configuration;
+using System.Data.SqlClient;
+using System.Text;
+using System.Web.Services;
+
+public partial class Home_PPolicy : System.Web.UI.Page
+{
+    protected void Page_Load(object sender, EventArgs e)
+    {
+
+      
+    }
+
+    [WebMethod]
+    public static List<BusinessEntities> GetExistingDetails()
+    {
+        List<BusinessEntities> ilist = new List<BusinessEntities>();
+        OperationClass opration = new OperationClass();
+        try
+        {
+            string sql = string.Format("select Message from tblPrivacyPolicy");
+            DataTable dt = opration.GetTable4Command(sql);
+            if (dt.Rows.Count > 0)
+            {
+                foreach (DataRow row in dt.Rows)
+                {
+                    BusinessEntities bussiness = new BusinessEntities();
+                     
+                    bussiness.Code = Convert.ToString(row["Message"]);
+                    
+                    ilist.Add(bussiness);
+                }
+            }
+        }
+        catch (Exception)
+        {
+        }
+        return ilist;
+    }
+
+}

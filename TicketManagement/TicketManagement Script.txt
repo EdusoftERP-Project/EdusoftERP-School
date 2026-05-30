@@ -1,0 +1,157 @@
+CREATE Proc [dbo].[Arvind_GetTicketModuleMasterData]            
+as            
+begin            
+  select TicketModule_ID as id ,[dbo].[Arvind_InitCap] (TicketModule_Name) as name from tblTicketManagementModuleMaster where sts=0  order by TicketModule_ID     
+           
+end 
+
+GO
+CREATE Proc [dbo].[Arvind_EditTicketManagementEntryPageData]           
+@ID int          
+as            
+begin            
+  select TicketModule_ID,TicketModule_Name,TicketTo,Subject,Description_Name from tblTicketManagementEntryPage where ID=@ID          
+end
+
+go
+
+CREATE Proc [dbo].[Arvind_InsertUpdateTicketManagementEntryPage] -- exec  [Arvind_InsertUpdateAssetsManagementEntryPage] 1,'1','vcx','03/27/2024','06:00','03/27/2024','06:00','sfs','dsff',0,1         
+@TicketModule_ID int,      
+@TicketModule_Name varchar(550),        
+@TicketTo nvarchar(max),    
+@Subject nvarchar(max),    
+@Description_Name nvarchar(max),      
+@ID int,        
+@userid int   
+as      
+DECLARE @Counter INT , @lastValUsed INT      
+SET @Counter=1      
+set  @lastValUsed = (SELECT ISNULL(MAX(ID),1) FROM tblTicketManagementEntryPage)      
+DECLARE @last_value INT = CONVERT(INT, (SELECT ISNULL(last_value,0) FROM sys.identity_columns WHERE OBJECT_NAME(OBJECT_ID) = 'tblTicketManagementEntryPage'))      
+      
+   WHILE (@last_value >= @Counter)      
+ begin       
+        -- Table newly created and no rows inserted yet; start the IDs off from 1      
+        DBCC CHECKIDENT ('tblTicketManagementEntryPage', RESEED, 1);      
+   SET @Counter  = @Counter  + 1        
+    END      
+      
+begin       
+     if exists(select ID from tblTicketManagementEntryPage where ID=@ID)        
+          begin        
+            update tblTicketManagementEntryPage set  TicketModule_ID=@TicketModule_ID,TicketModule_Name=@TicketModule_Name,  
+   TicketTo=[dbo].[Arvind_InitCap] (@TicketTo),[Subject] =[dbo].[Arvind_InitCap] (@Subject)  
+   ,Description_Name=[dbo].[Arvind_InitCap] (@Description_Name),Modified_On=getdate(),Modified_By=@userid  where ID=@ID        
+   select @ID as 'Msg'        
+          end        
+     else        
+         begin           
+        DBCC CHECKIDENT ('tblTicketManagementEntryPage', RESEED, @lastValUsed)      
+      insert into tblTicketManagementEntryPage(TicketModule_ID,TicketModule_Name,TicketTo,Subject,Description_Name,Created_On,Created_By)       
+   values(@TicketModule_ID,[dbo].[Arvind_InitCap] (@TicketModule_Name),[dbo].[Arvind_InitCap] (@TicketTo),[dbo].[Arvind_InitCap] (@Subject),  
+   [dbo].[Arvind_InitCap] (@Description_Name),getdate(),@userid)        
+      select @@IDENTITY as 'Msg'        
+         end        
+end      
+--truncate table tblTicketManagementEntryPage
+
+go
+
+CREATE Proc [dbo].[Arvind_GetTicketManagementReportsData]     
+@Start_Date varchar(25),           
+@Till_Date varchar(25)    
+as                  
+begin                  
+   select ID as TID,TicketModule_ID,TicketModule_Name,TicketTo, Subject,Description_Name               
+   from tblTicketManagementEntryPage where STS=0     
+   and DATEDIFF(d,convert(varchar,Created_on,101),@Start_Date)<=0 and DATEDIFF(d,convert(varchar,Created_on,101), @Till_Date)>=0    
+ order by   TID desc                   
+end      
+
+go
+
+CREATE Proc [dbo].[Arvind_GetTicketManagementEntrysData]     
+as                
+begin                
+   select ID as TID,TicketModule_ID,TicketModule_Name,TicketTo, Subject,Description_Name             
+   from tblTicketManagementEntryPage where STS=0     
+ order by   TID desc                 
+end    
+    
+
+go
+
+CREATE Proc [dbo].[Arvind_GetTicketManagementModuleMasterData]                
+as                    
+begin                     
+   select TicketModule_ID as TID ,[dbo].[Arvind_InitCap] (TicketModule_Name)Name from tblTicketManagementModuleMaster where STS=0             
+  order by  Created_on desc                     
+end 
+
+go
+
+CREATE Proc [dbo].[Arvind_InsertUpdateTicketManagementModuleMasterEntry]      --exec   [Arvind_InsertUpdateAssetsManagementLocationMasterEntry] 'gOA',6,1     
+@Name varchar(max),          
+@ID int,          
+@userid int          
+as          
+begin     
+if(@ID=0)    
+  begin    
+     if  exists(select TicketModule_Name from tblTicketManagementModuleMaster where TicketModule_Name= LTRIM(RTRIM(@Name)))     
+   begin    
+    select 'AlreadyExists' as 'Msg'    
+   end    
+ else          
+         begin          
+    insert into tblTicketManagementModuleMaster(TicketModule_Name,Created_On,Created_By) values([dbo].[Arvind_InitCap] (@Name),getdate(),@userid)          
+    select @@IDENTITY as 'Msg'          
+         end     
+   end    
+else    
+     begin    
+                if exists(select TicketModule_ID from tblTicketManagementModuleMaster where TicketModule_ID=@ID)          
+                   begin          
+                      update tblTicketManagementModuleMaster set TicketModule_Name=[dbo].[Arvind_InitCap] (@Name) ,Modified_On=getdate(),Modified_By=@userid where TicketModule_ID=@ID    
+                   --update tblAssetsManagementEntryPage set Location_Name=[dbo].[Arvind_InitCap] (@Name) where Location_ID=@ID     
+                      select @ID as 'Msg'          
+       end          
+           
+     end    
+end
+
+
+GO
+CREATE TABLE [dbo].[tblTicketManagementEntryPage](
+	[ID] [int] IDENTITY(1,1) NOT NULL,
+	[TicketModule_ID] [int] NULL,
+	[TicketModule_Name] [varchar](550) NULL,
+	[TicketTo] [nvarchar](max) NULL,
+	[Subject] [nvarchar](max) NULL,
+	[Description_Name] [nvarchar](max) NULL,
+	[STS] [bit] NOT NULL,
+	[Created_On] [datetime] NOT NULL,
+	[Created_By] [int] NOT NULL,
+	[Modified_On] [datetime] NULL,
+	[Modified_By] [int] NULL
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[tblTicketManagementModuleMaster]    Script Date: 18-10-2024 10:19:24 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[tblTicketManagementModuleMaster](
+	[TicketModule_ID] [int] IDENTITY(1,1) NOT NULL,
+	[TicketModule_Name] [varchar](150) NOT NULL,
+	[STS] [bit] NOT NULL,
+	[Created_On] [datetime] NOT NULL,
+	[Created_By] [int] NOT NULL,
+	[Modified_On] [datetime] NULL,
+	[Modified_By] [int] NULL
+) ON [PRIMARY]
+GO
+ALTER TABLE [dbo].[tblTicketManagementEntryPage] ADD  DEFAULT ((0)) FOR [STS]
+GO
+ALTER TABLE [dbo].[tblTicketManagementModuleMaster] ADD  DEFAULT ((0)) FOR [STS]
+GO

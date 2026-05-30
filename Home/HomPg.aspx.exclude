@@ -1,0 +1,3162 @@
+<%@ Page  Language="C#" MasterPageFile="~/MasterPage/MasterPage.master"
+    AutoEventWireup="true" CodeFile="HomPg.aspx.cs" Inherits="Groupanduser_DisplayUser"
+    EnableEventValidation="false" %>
+
+<asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="Server">
+
+ 
+
+
+   
+    <script src="../Chart/highcharts.js" type="text/javascript"></script>
+
+
+
+    <script src="../Chart/data.js" type="text/javascript"></script>
+<%--
+    <script src="../Chart/exporting.js" type="text/javascript"></script>
+
+    <script src="../Chart/jsapi.js" type="text/javascript"></script>--%>
+
+    <script src="../Chart/echarts-all.js" type="text/javascript"></script>
+
+    <script src="../Chart/green.js" type="text/javascript"></script>
+     <!--Whatsaap API -->  
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.5.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" integrity="sha384-GLhlTQ8iKu1i6W3pZzxqDOtV6Z9IqQIpuTSB+CD9PDZIwe5k1uF7A2KR5PJVaVRz" crossorigin="anonymous">
+
+      <!-- End Whatsaap API -->  
+    <!-- Script code for google translator API -->  
+     <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>   
+    <script type="text/javascript">
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({ pageLanguage: 'en' }, 'google_translate_element');
+        }
+    </script>
+    <!-- End of google translator API --> 
+    <style>
+    .path
+    {
+    	color:Navy;
+    }
+      .pagebody
+      {
+              width: 99%;
+              }
+    .panel-body {
+    /*min-height: 373px;*/
+}
+#container1 button:hover
+{
+    display:none;
+}
+    </style>
+
+
+ 
+
+
+
+        <style>
+
+
+            
+            @media(min-width: 700px) and (max-width:894px) {
+
+
+
+              
+
+
+                     #navbar-collapse-1{
+
+            position: absolute;
+            width: 100%;
+
+
+        }
+
+
+              #Div4{
+
+                  display:none;
+
+              }
+
+
+
+             #divCircle5_1{
+
+                 width: 645px;
+
+             }
+
+
+
+             #divCircle_1{
+
+                 border-radius:30px;
+
+
+             }
+
+             #vig6_1_2{
+
+                 
+                   border-radius:30px;
+             }
+             #vig6_1_3 {
+                    border-radius: 30px;
+                }
+             #vig6_1{
+
+                   border-radius:30px;
+
+
+             }
+            
+
+               #a400{
+
+               right: 315px !important;
+               top: 10px !important;
+
+               }
+             
+             #divCircle6{
+
+                width: 265px !important;
+                position: absolute;
+                top: 1070px;
+                     left: 58%;
+
+             }
+
+             #divCircle4{
+
+                  width: 250px !important;
+                  position:absolute;
+                  padding-left: 0px;
+
+                 left: 60%;
+
+                  top: 950px;
+             }
+
+             #divCircle7{
+
+                 
+                 width: 265px !important;
+                 position: absolute;
+                top: 1190px;
+                left: 58%;
+             }
+
+
+         
+
+
+
+
+                #divCircle{
+
+                    left: 8% !important;
+                    width: 118% !important;
+
+                }
+
+
+                #vig6 {
+                    left: 3%;
+                    width: 118% !important;
+                }
+
+
+                  #MotiSuperadmin{
+
+                 display: flex;
+
+              
+             }
+
+
+
+             #vig1{
+
+                 
+              position: absolute !important;
+             top: 1550px !important;
+             left: 77% !important;
+
+
+
+             }
+
+
+
+             
+             #vig2{
+
+                 
+              position: absolute !important;
+             top:  1550px !important;
+              left: 7% !important;
+
+
+
+             }
+
+             #vig3{
+
+                 position: absolute;
+
+                   top: 1400px;
+                     left: 39%;
+
+             }
+
+             #vig4{
+
+                 width:150% !important;
+
+             }
+
+             #divCircle1{
+
+                   width:200px !important;
+                       left: 8%;
+             }
+
+
+             #vig5{
+
+                 width:80% !important;
+
+
+             }
+
+
+             #divCircle2{
+
+               width: 284px !important;
+               left: 8%;
+             }
+
+             #divCircle3{
+             width: 284px !important;
+             left: 8%;
+             }
+
+
+
+           
+
+
+             #container5{
+
+                 width: 300px; 
+
+
+             }
+             #divCircle5{
+                     left: 8%;
+
+                 width:500px !important;
+             }
+
+            .highcharts-container {
+                width: 500px; /* Example width for the container */
+              }
+
+             .highcharts-container svg {
+                width: 500px; /* Adjust the width as needed */
+       
+                 }
+
+
+             #highcharts-0{
+
+                 width:500px !important ;
+             }
+           
+    
+            }
+
+
+
+
+         @media only screen and (max-width: 699px){
+
+              #navbar-collapse-1{
+
+            position: absolute;
+            width: 100%;
+
+
+        }
+
+
+              #Div4{
+
+                  display:none;
+
+              }
+
+
+
+             #divCircle5_1{
+
+                 width: 525px;
+
+             }
+
+
+
+             #divCircle_1{
+
+                 border-radius:30px;
+
+
+             }
+
+             #vig6_1_2{
+
+                 
+                   border-radius:30px;
+             }
+             #vig6_1_3 {
+                    border-radius: 30px;
+                }
+             #vig6_1{
+
+                   border-radius:30px;
+
+
+             }
+            
+
+               #a400{
+
+               right: 315px !important;
+               top: 10px !important;
+
+               }
+             
+             #divCircle6{
+
+                width: 265px !important;
+                position: absolute;
+                top: 1070px;
+                 left: 315px;
+
+             }
+
+             #divCircle4{
+
+                  width: 250px !important;
+                  position:absolute;
+                  padding-left: 0px;
+
+                 left: 330px;
+
+                  top: 950px;
+             }
+
+             #divCircle7{
+
+                 
+                 width: 265px !important;
+                 position: absolute;
+                top: 1190px;
+                 left: 315px;
+             }
+
+
+         }
+
+
+    </style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <style>
+
+         @media only screen and (max-width: 768px)
+
+         {
+
+
+             #MotiSuperadmin{
+
+                 display: flex;
+
+              
+             }
+
+
+
+             #vig1{
+
+                 
+              position: absolute !important;
+             top: 1550px !important;
+              left: 450px !important;
+
+
+
+             }
+
+
+
+             
+             #vig2{
+
+                 
+              position: absolute !important;
+             top:  1550px !important;
+              left: 30px !important;
+
+
+
+             }
+
+             #vig3{
+
+                 position: absolute;
+
+                   top: 1400px;
+                     left: 170px;
+
+             }
+
+             #vig4{
+
+                 width:150% !important;
+
+             }
+
+             #divCircle1{
+
+                   width:200px !important;
+             }
+
+
+             #vig5{
+
+                 width:80% !important;
+
+
+             }
+
+
+             #divCircle2{
+
+               width: 284px !important;
+
+             }
+
+             #divCircle3{
+             width: 284px !important;
+             }
+
+
+
+             #vig6{
+
+                     width: 530px !important;
+
+             }
+
+
+             #container5{
+
+                 width: 300px; 
+
+
+             }
+             #divCircle5{
+                 left: 3%;
+
+                 width:500px !important;
+             }
+
+            .highcharts-container {
+                width: 500px; /* Example width for the container */
+              }
+
+             .highcharts-container svg {
+                width: 500px; /* Adjust the width as needed */
+       
+                 }
+
+
+             #highcharts-0{
+
+                 width:500px !important ;
+             }
+           
+    
+
+
+           }
+
+
+
+    </style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <%--  <style>		
+        	#nav{list-style:none;margin: 0px;padding: 0px;}
+			#nav li {
+			float: left;
+			margin-right: 20px;
+			font-family: Arial;
+			font-size: 14px;
+			font-weight:bold;
+			}
+			#nav li a{color:#333333;text-decoration:none}
+			#nav li a:hover{color:#006699;text-decoration:none}
+
+
+			#notification_li
+			{
+			position:relative
+			}
+			#notificationContainer 
+			{
+			background-color: #fff;
+			border: 1px solid rgba(100, 100, 100, .4);
+			-webkit-box-shadow: 0 3px 8px rgba(0, 0, 0, .25);
+			overflow: visible;
+			position: absolute;
+			top: 30px;
+			margin-right: -170px;
+			width: 400px;
+			z-index: -1;
+			display: none; 
+			 
+			}
+	
+			#notificationContainer:before {
+			content: '';
+			display: block;
+			position: absolute;
+			width: 0;
+			height: 0;
+			color: transparent;
+			border: 10px solid black;
+			border-color: transparent transparent white;
+			margin-top: -20px;
+			margin-left: 188px;
+			}
+			#notificationTitle
+			{
+			font-weight: bold;
+			padding: 8px;
+			font-size: 13px;
+			background-color: #ffffff;
+			position: fixed;
+			z-index: 1000;
+			width: 384px;
+			border-bottom: 1px solid #dddddd;
+			}
+			#notificationsBody
+			{
+			padding: 33px 0px 0px 0px !important;
+			min-height:300px;
+			}
+			#notificationFooter
+			{
+			background-color: #e9eaed;
+			text-align: center;
+			font-weight: bold;
+			padding: 8px;
+			font-size: 12px;
+			border-top: 1px solid #dddddd;
+			}
+
+
+
+		#notification_count 
+		{
+		padding: 3px 7px 3px 7px;
+		background: #cc0000;
+		color: #ffffff;
+		font-weight: bold;
+		margin-left: 10px;
+		border-radius: 9px;
+		-moz-border-radius: 9px; 
+		-webkit-border-radius: 9px;
+		position: absolute;
+		margin-top: -11px;
+		font-size: 11px;
+		}</style>--%>
+   <style>		
+        	#nav{list-style:none;margin: 0px;padding: 0px;}
+			#nav li {
+			float: left;
+			margin-right: 20px;
+			font-family: Book Antiqua;
+			font-size: 14px;
+			font-weight:bold;
+			}
+			#nav li a{color:#333333;text-decoration:none}
+			#nav li a:hover{color:#006699;text-decoration:none}
+
+
+			#notification_li
+			{
+			position:relative
+			}
+			#notificationContainer 
+			{
+			background-color: #fff;
+			border: 1px solid rgba(100, 100, 100, .4);
+			-webkit-box-shadow: 0 3px 8px rgba(0, 0, 0, .25);
+			overflow: visible;
+			position: absolute;
+			top: 30px;
+			margin-left: -170px;
+			width: 400px;
+			z-index: -1;
+			display: none; 
+			 
+			}
+	
+			#notificationContainer:before {
+			content: '';
+			display: block;
+			position: absolute;
+			width: 0;
+			height: 0;
+			color: transparent;
+			border: 10px solid black;
+			border-color: transparent transparent white;
+			margin-top: -20px;
+			margin-left: 188px;
+			}
+			#notificationTitle
+			{
+			font-weight: bold;
+			padding: 8px;
+			font-size: 13px;
+			background-color: #ffffff;
+			position: fixed;
+			z-index: 1000;
+			width: 384px;
+			border-bottom: 1px solid #dddddd;
+			}
+			#notificationsBody
+			{
+			padding: 33px 0px 0px 0px !important;
+			min-height:300px;
+			}
+			#notificationFooter
+			{
+			background-color: #e9eaed;
+			text-align: center;
+			font-weight: bold;
+			padding: 8px;
+			font-size: 12px;
+			border-top: 1px solid #dddddd;
+			}
+
+          
+</style>
+    <script type="text/javascript">
+        $(document).ready(function () {
+            debugger;
+            $('#wait').hide();
+            var changesSaved = true;
+            //fninsert1();
+            //fninsertbonafied1();
+            TodayAdmission1();
+            //Birthday1();
+            //Birthdaystaff1();
+            TodaysCollection();
+            
+            //$("#date1").mask("99/99/9999", { placeholder: 'dd/mm/yyyy' });
+            //  fngetchequedata1();
+
+            var UserName = '<%= Session["UserName"] %>';
+            if (UserName.toString().toLowerCase().trim() == 'admin' || UserName.toString().toLowerCase().trim() == 'superadmin') {
+                debugger;
+                StaffAttendence();
+                StudentsAttendence();
+                TodaysEnquriy();
+                Visitorreport();
+                StudentsDeleted();
+                StudentsDeletedReceipt();
+                TodaysStudentBirthday();
+                TodaysStaffBirthday();
+                TodaysStudentsTransportReg();
+                TodaysStudentsHostelReg();
+                TodaysStudentsDayBoardingReg();
+                        $('#Div1').show();
+                        
+                        $('#MotiSuperadmin').show();
+                        $('#MotiWithoutSuperadmin').hide();
+                        
+                        //$('#divCircle1').show();
+                        //$('#divCircle2').show();
+                        //$('#divCircle3').show();
+                        //$('#divCircle4').show();
+                        //$('#divCircle5').show();
+                        //$('#divCircle6').show();
+                        //$('#divCircle7').show();
+                    }
+                    else {
+
+                        $('#Div1').hide();
+                        $('#MotiWithoutSuperadmin').show();
+                        $('#MotiSuperadmin').hide();
+                        //$('#divCircle1').hide();
+                        //$('#divCircle2').hide();
+                        //$('#divCircle3').hide();
+                        //$('#divCircle4').hide();
+                        //$('#divCircle5').hide();
+                        //$('#divCircle6').hide();
+                        //$('#divCircle7').hide();
+                    }
+                });
+
+
+
+
+        $(function () {
+            $('#wait').show();
+            debugger;
+
+            $.ajax({
+                type: 'POST',
+                dataType: 'json',
+                contentType: 'application/json',
+                url: 'HomPg.aspx/GetChartData',
+                data: '{}',
+                success:
+                    function (response) {
+                        debugger;
+                        fngetData(response);
+                        getbatchdetails();
+                        var UserName = '<%= Session["UserName"] %>';
+                        if (UserName.toString().toLowerCase().trim() == 'admin' || UserName.toString().toLowerCase().trim() == 'superadmin') {
+                            Totalstaffs();
+                            TodayAdmission143();
+                        }
+                        
+                        $('#wait').hide();
+                    },
+                error: function () {
+                    //  alert("Error loading data! Please try again.");
+                    $('#wait').hide();
+                }
+            })
+        });
+
+
+
+        $(function () {
+            $('#wait').show();
+            debugger;
+            $.ajax({
+                type: 'POST',
+                dataType: 'json',
+                contentType: 'application/json',
+                url: 'HomPg.aspx/GetChartDatanew',
+                data: '{}',
+                success:
+                    function (response) {
+                        debugger;
+
+                        fngetDatanew(response);
+                        $('#wait').hide();
+
+                    },
+                error: function () {
+                    //  alert("Error loading data! Please try again.");
+                    $('#wait').hide();
+                }
+            })
+        });
+
+        function fngetDatanew(msg) {
+            debugger;
+            $('#wait').show();
+            var jsonx = [];
+            var jsony = [];
+            for (var a = 0; a < msg.d.length; a++) {
+                jsonx.push(msg.d[a].monthpp1);
+                //        if(monthpp1=0)
+                //        {
+                //        jsonx.push("Active");
+                //        }
+                //        else if(monthpp1=1)
+                //        {
+                //        jsonx.push("InActive");
+                //        }
+                //        else if(monthpp1=2)
+                //        {
+                //        jsonx.push("Total");
+                //        }
+
+            }
+
+
+            for (var a = 0; a < msg.d.length; a++) {
+                //  jsony.push(msg.d[a].monthp1);
+                jsony.push(msg.d[a].monthp1);
+            }
+
+            
+            var UserName = '<%= Session["UserName"] %>';
+            var myChart9 = "";
+            if (UserName.toString().toLowerCase().trim() == 'admin' || UserName.toString().toLowerCase().trim() == 'superadmin') {
+                myChart9= echarts.init(document.getElementById('mainb1'), theme1);
+            }
+            else {
+                 myChart9 = echarts.init(document.getElementById('mainb1WithSuperadmin'), theme1);
+            }
+            myChart9.setOption({
+                title: {
+                    text: '',
+                    subtext: ''
+                },
+                theme: theme,
+                tooltip: {
+                    trigger: 'axis'
+                },
+                legend: {
+                    // data: ['Current Year Students']
+                    data: ['Login Academic Year Students']
+                },
+                toolbox: {
+                    show: false
+                },
+                calculable: false,
+                xAxis: [
+                    {
+                        type: 'category',
+
+                        data: jsonx
+
+                    }
+                ],
+                yAxis: [
+                    {
+                        type: 'value'
+                    }
+                ],
+                series: [
+                    {
+                        type: 'bar',
+
+                        data: jsony,
+
+                    }
+                ],
+            });
+
+            $('#wait').hide();
+        }
+
+
+
+
+        function fngetData(msg) {
+            debugger;
+            $('#wait').show();
+            var jsonx = [];
+            var jsony = [];
+            var jsony1 = [];
+
+            for (var a = 0; a < msg.d.length; a++) {
+                jsonx.push(msg.d[a].monthpp1);
+            }
+            for (var a = 0; a < msg.d.length; a++) {
+                jsony.push(msg.d[a].monthp1);
+                // jsony.push(100);
+            }
+
+            for (var a = 0; a < msg.d.length; a++) {
+                // jsony1.push(msg.d[a].monthp1);
+                jsony1.push(100);
+            }
+            var myChart9 = "";
+            var UserName = '<%= Session["UserName"] %>';
+            if (UserName.toString().toLowerCase().trim() == 'admin' || UserName.toString().toLowerCase().trim() == 'superadmin') {
+                myChart9 = echarts.init(document.getElementById('mainb'), theme);
+            }
+            else {
+                 myChart9 = echarts.init(document.getElementById('mainbWithSuperadmin'), theme);
+            }
+            //var myChart9 = echarts.init(document.getElementById('mainb'), theme);
+            myChart9.setOption({
+                title: {
+                    text: '',
+                    subtext: ''
+                },
+                //theme : theme,
+                tooltip: {
+                    trigger: 'axis'
+                },
+                legend: {
+                    data: ['Total No of Student-Year Wise ']
+                },
+                toolbox: {
+                    show: false
+                },
+                calculable: false,
+                xAxis: [
+                    {
+                        type: 'category',
+
+                        data: jsonx
+
+                    }
+                ],
+                yAxis: [
+                    {
+                        type: 'value'
+                    }
+                ],
+                series: [
+                    {
+                        type: 'bar',
+
+                        data: jsony,
+                        //                    markPoint: {
+                        //                        data: [
+                        //                            {
+                        //                                name: 'Students Present',
+                        //                                value: 121.2,
+                        //                                xAxis: 12,
+                        //                                yAxis: 181.3,
+                        //                                symbolSize: 0
+                        //                            },
+                        //                        ]
+                        //                    },
+                        //                    markLine: {
+                        //                        data: [
+                        //                            {
+                        //                              type: 'average',
+                        //                                name: '???'
+                        //                            }
+                        //                        ]
+                        //                    }
+
+
+
+
+
+                    }
+                ]
+            });
+            $('#wait').hide();
+        }
+        var UserName = '<%= Session["UserName"] %>';     
+        if (UserName.toString().toLowerCase().trim() == 'admin' || UserName.toString().toLowerCase().trim() == 'superadmin') {
+            function getbatchdetails() {
+                debugger;
+                $('#wait').show();
+                let A;
+                var data = '<%= Session["acadmicyear"] %>';                
+                var data1 = "";
+                $.ajax({
+                    type: 'POST',
+                    dataType: 'json',
+                    contentType: 'application/json',
+                    url: 'HomPg.aspx/GetPieData',
+                    data: '{}',
+                    success: function (msg) {
+                        debugger;
+                        var arr = [];
+                        var totalStudents = 0;                       
+                        for (var i = 0; i < msg.d.length; i++) {
+                            var containr = [msg.d[i].Batch, parseInt(msg.d[i].Student)];
+                            totalStudents += containr[1];
+                            arr.push(containr);
+                        }
+
+                        RenderDoughnutChart('container', arr, totalStudents);
+
+                        function RenderDoughnutChart(elementId, dataList, totalStudents) {
+                            debugger;
+                            let length = totalStudents.toString().length;
+                            A = 6 + length;
+                            var chart = new Highcharts.Chart({
+                                chart: {
+                                    renderTo: elementId,
+                                    plotBackgroundColor: null,
+                                    plotBorderWidth: null,
+                                    plotShadow: true,
+                                    type: 'variablepie',
+                                },
+                                title: {
+                                    text: ['Total Student'],
+
+                                    align: 'center',
+                                },
+                                tooltip: {
+                                    formatter: function () {
+                                        debugger;
+                                        data1 = Math.round((this.percentage / 100) * (this.total));
+
+                                        return '<b>' + this.point.name + '</b>: ' + parseInt(data1);
+                                    }
+                                },
+                                plotOptions: {
+                                    pie: {
+                                        allowPointSelect: false,
+                                        borderColor: '#000000',
+                                        cursor: 'pointer',
+                                        innerSize: '60%', // Set the innerSize for the doughnut effect
+                                        center: ['10%', '50%'],
+                                        size: '105%',
+                                        dataLabels: {
+                                            enabled: false,
+                                            textAlign: 'right',
+                                            color: '#0a0a29',
+                                            connectorColor: '#000000',
+                                            formatter: function () {
+                                                debugger;
+                                                data1 = Math.round((this.percentage / 100) * (this.total));
+                                                return '<b>' + this.point.name + '</b>: ' + parseInt(data1);
+                                            },
+                                            distance: -30,
+                                            connectorPadding: 0,
+                                        }
+                                    }
+                                },
+
+                                navigation: {
+                                    buttonOptions: {
+                                        enabled: true
+                                    }
+                                },
+                                series: [{
+                                    center: ['10%', '25%'],
+                                    borderColor: 'rgba(255, 255, 255, 0.2)',
+                                    minPointSize: 10,
+                                    innerSize: '60%',
+                                    zMin: 0,
+                                    textAlign: 'center',
+                                    type: 'pie',
+                                    name: 'Browser share',
+                                    data: dataList
+                                }]
+                            });
+
+
+
+                            // var textArray = ['Text 1', 'Text 2', 'Text 3'];
+                            var a = 0;
+
+                            for (var i = 0; i < msg.d.length; i++) {
+                                debugger;
+
+                                var textElement = chart.renderer.text('', chart.plotWidth / 2.2, chart.plotHeight / 2 - (a = a - 10))
+                                    .css({
+                                        fontSize: '17px',
+                                        color: 'black'
+                                    })
+                                    .add();
+                                textElement.element.innerHTML = '<tspan ></tspan>' + msg.d[i].Batch;
+
+                                a = a - 10;
+                            }
+                            a = 0;
+
+                            for (var i = 0; i < msg.d.length; i++) {
+                                debugger;
+                                var textElement = chart.renderer.text('', chart.plotWidth / 1.3, chart.plotHeight / 2 - (a = a - 10))
+                                    .css({
+                                        fontSize: '17px',
+                                        color: 'black'
+                                    })
+                                    .add();
+                                textElement.element.innerHTML = ' <tspan >:</tspan>&nbsp;' + msg.d[i].Student;
+                                a = a - 10;
+                            }
+                            chart.renderer.label(totalStudents, chart.plotWidth / A, chart.plotHeight / 2.0 + 10)
+                                .css({
+                                    color: 'black',
+                                    fontSize: '20px',
+                                    position: 'static'
+                                })
+                                .add();
+                            a = 0;
+                            z = 0;
+                            for (var i = 0; i < msg.d.length; i++) {
+                                var myArray = ['rgb(215, 218, 219)', 'rgb(44, 62, 80)', 'rgb(254, 68, 0)', 'rgb(1, 138, 182)', 'rgb(128, 133, 233)', 'rgb(241, 92, 128)', 'rgb(228, 211, 84)', 'rgb(43, 144, 143)', 'rgb(244, 91, 91)', 'rgb(145, 232, 225)'];
+                                var fillColor = myArray[z % myArray.length];
+                                chart.renderer.text('<b style="fill:' + fillColor + '"> \uf111  </b>', chart.plotWidth / 2.4, chart.plotHeight / 2 - (a = a - 10))
+                                    .attr({
+                                        'position': 'static',
+                                        'class': 'highcharts-fontawesome',
+                                        'stroke-width': 0,
+                                        'font-size': '15px',
+                                        'font-family': 'FontAwesome'
+                                    })
+                                    .add();
+                                a = a - 10;
+                                z = z + 1;
+                            }
+
+                            debugger;
+                            chart.renderer.text('<b style="font-size: 10px;"> \uf111 </b><b style="font-size: 14px;">Boys</b><b> \uf183 </b><b style="font-size: 14px;">:' + '<%= Session["Male143"] %>' + '</b>', chart.plotWidth / 12, chart.plotHeight / 2 - (-120))
+                                .attr({
+                                    'position': 'static',
+                                    'class': 'highcharts-fontawesome',
+                                    'stroke-width': 0,
+                                    'fill': 'green',
+                                    'font-size': '20px',
+                                    'font-family': 'FontAwesome',
+                                    'line-break': 'anywhere'
+                                })
+                                .add();                            
+                            chart.renderer.text('<b style="font-size: 10px;"> \uf111 </b><b style="font-size: 14px;">Girls</b><b> \uf182 </b><b style="font-size: 14px;">:' + '<%= Session["FeMale143"] %>' + '</b>', chart.plotWidth / 3.2, chart.plotHeight / 2 - (-120))
+                                .attr({
+                                    'position': 'static',
+                                    'class': 'highcharts-fontawesome',
+                                    'stroke-width': 0,
+                                    'fill': 'orange',
+                                    'font-size': '20px',
+                                    'font-family': 'FontAwesome',
+                                    'line-break': 'anywhere'
+                                })
+                                .add();                           
+                            chart.renderer.text('<b style="font-size: 10px;"> \uf111 </b><b style="font-size: 14px;">Other</b><b> \uf182 </b><b style="font-size: 14px;">:' + '<%= Session["TRANSGENDER"] %>' + '</b>', chart.plotWidth / 1.8, chart.plotHeight / 2 - (-120))
+                                .attr({
+                                    'position': 'static',
+                                    'class': 'highcharts-fontawesome',
+                                    'stroke-width': 0,
+                                    'fill': 'blue',
+                                    'font-size': '20px',
+                                    'font-family': 'FontAwesome',
+                                    'line-break': 'anywhere'
+                                })
+                                .add();                           
+                            chart.renderer.text('<b style="font-size: 10px;"> \uf111 </b><b style="font-size: 14px;">NGSC</b><b> \uf182 </b><b style="font-size: 14px;">:' + '<%= Session["NGSC"] %>' + '</b>', chart.plotWidth / 1.24, chart.plotHeight / 2 - (-120))
+                                .attr({
+                                    'position': 'static',
+                                    'class': 'highcharts-fontawesome',
+                                    'stroke-width': 0,
+                                    'fill': '#fe4400',
+                                    'font-size': '20px',
+                                    'font-family': 'FontAwesome',
+                                    'line-break': 'anywhere'
+                                })
+                                .add();   
+                            
+                        }
+                        $('#wait').hide();
+                    },
+
+
+                    error: function () {
+                        // Handle error
+                        $('#wait').hide();
+                    }
+                });
+            }
+        }
+        else {
+            function getbatchdetails() {
+                $('#wait').show();
+                debugger;
+                var data = '<%= Session["acadmicyear"] %>';
+                var data1 = "";
+                $.ajax({
+                    type: 'POST',
+                    dataType: 'json',
+                    contentType: 'application/json',
+                    url: 'HomPg.aspx/GetPieData',
+                    data: '{}',
+                    success: function (msg) {
+                        debugger;
+                        var arr = [];
+                        for (var i = 0; i < msg.d.length; i++) {
+                            var containr = [msg.d[i].Batch, parseInt(msg.d[i].Student)];
+                            arr.push(containr);
+                        }
+                        RenderPieChart('containerwithoutSuperadmin',
+                            arr);
+                        function RenderPieChart(elementId, dataList) {
+                            debugger;
+                            new Highcharts.Chart({
+                                chart: {
+                                    renderTo: elementId,
+                                    plotBackgroundColor: null,
+                                    plotBorderWidth: null,
+                                    plotShadow: false
+                                }, title: {
+                                    text: ['Section Wise Student List', data]
+                                    // text: ['Section Wise Student List']
+                                },
+                                tooltip: {
+                                    formatter: function () {
+                                        debugger;
+                                        //                                data1 = Math.ceil((this.percentage / 100) * (this.total));
+                                        data1 = Math.round((this.percentage / 100) * (this.total));
+
+                                        return '<b>' + this.point.name + '</b>: ' + parseInt(data1);
+                                        //                                return '<b>' + this.point.name + '</b>: ' + this.percentage.toFixed(2) + ' %';
+                                    }
+                                },
+                                plotOptions:
+                                {
+
+                                    pie: {
+                                        allowPointSelect: true,
+                                        cursor: 'pointer',
+                                        dataLabels: {
+                                            enabled: true,
+                                            color: '#0a0a29',
+                                            connectorColor: '#000000',
+                                            formatter: function () {
+                                                debugger;
+                                                //						                data1 = Math.ceil((this.percentage / 100) * (this.total));
+                                                data1 = Math.round((this.percentage / 100) * (this.total));
+                                                return '<b>' + this.point.name + '</b>: ' + parseInt(data1);
+                                                //return '<b>' + this.point.name + '</b>: ' + this.percentage.toFixed(2) + ' %';
+                                            }
+                                        }
+                                    }
+                                },
+                                navigation:
+                                {
+                                    buttonOptions: {
+                                        enabled: false
+                                    }
+                                },
+                                series: [{
+                                    type: 'pie',
+                                    name: 'Browser share',
+                                    data: dataList
+                                }]
+                            });
+                        };
+                        $('#wait').hide();
+                    },
+                    error: function () {
+                        //  alert("Error loading data! Please try again.");
+                        $('#wait').hide();
+                    }
+                });
+            }
+        }
+       
+        function Totalstaffs() {
+            debugger;
+            $('#wait').show();
+            var data = '<%= Session["acadmicyear"] %>';
+            var data1 = "";
+            $.ajax({
+                type: 'POST',
+                dataType: 'json',
+                contentType: 'application/json',
+                url: 'HomPg.aspx/GetPieData1',
+                data: '{}',
+                success: function (msg) {
+                    debugger;
+                    var arr = [];
+                    var totalStudents = 0;
+
+                    for (var i = 0; i < msg.d.length; i++) {
+                        var containr = [msg.d[i].Batch, parseInt(msg.d[i].Student)];
+                        totalStudents += containr[1];
+                        arr.push(containr);
+                    }
+
+                    RenderDoughnutChart('container5', arr, totalStudents);
+
+                    function RenderDoughnutChart(elementId, dataList, totalStudents) {
+                        debugger;
+                        let length1 = totalStudents.toString().length;
+                        let b = 3.5 + (length1 * 0.5);
+                        var chart = new Highcharts.Chart({
+                            chart: {
+                                renderTo: elementId,
+                                plotBackgroundColor: null,
+                                plotBorderWidth: null,
+                                plotShadow: true,
+                                type: 'variablepie',
+                            },
+                            title: {
+                                text: ['Total Staffs'],
+                                align: 'center',
+                            },
+                            tooltip: {
+                                formatter: function () {
+                                    debugger;
+                                    data1 = Math.round((this.percentage / 100) * (this.total));
+
+                                    return '<b>' + this.point.name + '</b>: ' + parseInt(data1);
+                                }
+                            },
+                            plotOptions: {
+                                pie: {
+                                    allowPointSelect: false,
+                                    borderColor: '#000000',
+                                    cursor: 'pointer',
+                                    innerSize: '60%',
+                                    center: ['20%', '20%'],
+                                    size: '105%',
+                                    dataLabels: {
+                                        enabled: false,
+                                        color: '#FFA500',
+                                        connectorColor: '#000000',
+                                        formatter: function () {
+                                            debugger;
+                                            data1 = Math.round((this.percentage / 100) * (this.total));
+                                            return parseInt(data1);
+                                        }
+                                    }
+                                }
+                            },
+                            navigation: {
+                                buttonOptions: {
+                                    enabled: false
+                                }
+                            },
+                            series: [{
+                                center: ['20%', '50%'],
+                                borderColor: 'rgba(255, 255, 255, 0.2)',
+                                minPointSize: 10,
+                                innerSize: '75%',
+                                zMin: 0,
+                                textAlign: 'center',
+                                type: 'pie',
+                                name: 'Browser share',
+                                data: dataList
+                            }]
+                        });
+                        a = 20; z = 0; l = 0;
+                        var myArray1;
+                        for (var i = 0; i < msg.d.length; i++) {
+                            debugger;
+                            if (msg.d[i].Batch == 'Male') { myArray1 = '\uf183'; } else { myArray1 = '\uf182'; }
+                            var myArray = ['rgb(215, 218, 219)', 'rgb(44, 62, 80)', 'rgb(254, 68, 0)', 'rgb(1, 138, 182)'];
+                            var fillColor = myArray[z % myArray.length];
+                            chart.renderer.text('<b style="fill:' + fillColor + ';font-size:35px;">' + myArray1 + '  </b><b style="font-family: Georgia;">' + msg.d[i].Batch + '</b>', chart.plotWidth / 1.7, chart.plotHeight / 2 + a)
+                                .attr({
+                                    'position': 'static',
+                                    'class': 'highcharts-fontawesome',
+                                    'stroke-width': 0,
+                                    'font-size': '15px',
+                                    'font-family': 'FontAwesome'
+                                })
+                                .add();
+                            a = 80; z = z + 1; l = l + 1;
+                        }
+
+                        a = 20; z = 0; l = 0;
+                        for (var i = 0; i < msg.d.length; i++) {
+
+                            chart.renderer.text(':<b></b>' + msg.d[i].Student + '', chart.plotWidth / 1.06, chart.plotHeight / 2 + a)
+                                .attr({
+                                    'position': 'static',
+                                    'class': 'highcharts-fontawesome',
+                                    'stroke-width': 0,
+                                    'font-size': '15px',
+                                    'font-family': 'FontAwesome'
+                                })
+                                .add();
+                            a = 80; z = z + 1; l = l + 1;
+                        }
+
+
+
+
+                        var label = chart.renderer.label(totalStudents, chart.plotWidth / b, chart.plotHeight / 2 + 32)
+                            .css({
+                                color: 'black',
+                                fontSize: '20px'
+                            })
+                            .add();
+
+                    }
+                    $('#wait').hide();
+                },
+                error: function () {
+                    $('#wait').hide();
+                    // Handle error
+                }
+            });
+        }
+        //-----------------------cheque start-----------
+
+        function fngetchequedata() {
+            debugger;
+            $.ajax({
+                type: "POST",
+                url: "HomPg.aspx/GetChequeDetails",
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                    debugger;
+                    window.open('../reports/ReportViewer.aspx?FileName=Cheque.html', null, 'status:no;dialogWidth:1024px;dialogHeight:700px;dialogHide:true;help:no;scroll:yes');
+                }
+            });
+
+        }
+        //-----------end cheque---------------------
+
+
+        // ******* ADMISSION ******
+
+
+        function TodayAdmission() {
+            debugger;
+            $.ajax({
+                type: "POST",
+                url: "HomPg.aspx/Todayadmission",
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                    debugger;
+                    window.open('../reports/ReportViewer.aspx?FileName=Admission.html', null, 'status:no;dialogWidth:1024px;dialogHeight:700px;dialogHide:true;help:no;scroll:yes');
+                }
+            });
+
+        }
+
+
+        // ******* ADMISSION ******
+
+
+        // ******* BIRTHDAY ******
+
+
+        function Birthday() {
+            debugger;
+            $.ajax({
+                type: "POST",
+                url: "HomPg.aspx/Birthday",
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                    debugger;
+                    window.open('../reports/ReportViewer.aspx?FileName=Birthday.html', null, 'status:no;dialogWidth:1024px;dialogHeight:700px;dialogHide:true;help:no;scroll:yes');
+                }
+            });
+
+        }
+
+
+        // ******* BIRTHDAY ******
+
+        // ******* staff BIRTHDAY ******
+
+
+        function Birthdaystaff() {
+            debugger;
+            $.ajax({
+                type: "POST",
+                url: "HomPg.aspx/staffBirthday",
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                    debugger;
+                    window.open('../reports/ReportViewer.aspx?FileName=SaffBirthday.html', null, 'status:no;dialogWidth:1024px;dialogHeight:700px;dialogHide:true;help:no;scroll:yes');
+                }
+            });
+
+        }
+
+
+        // *******staff BIRTHDAY ******
+
+
+
+        // ******* LC ******
+
+
+        function fninsert() {
+            debugger;
+            $.ajax({
+                type: "POST",
+                url: "HomPg.aspx/getlistForHomepage",
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                    debugger;
+
+                    window.open('../reports/ReportViewer.aspx?FileName=LCReport.html', null, 'status:no;dialogWidth:1024px;dialogHeight:700px;dialogHide:true;help:no;scroll:yes');
+
+                }
+            });
+        }
+
+
+
+
+
+
+
+
+        //window.open('../reports/ReportViewer.aspx?FileName=DailyCollectionRegister.html', null, 'status:no;dialogWidth:1024px;dialogHeight:700px;dialogHide:true;help:no;scroll:yes');
+
+
+        // ******* LC ******
+
+
+        // ******* bona start ******
+
+
+        function fninsertbonafied() {
+            debugger;
+            $.ajax({
+                type: "POST",
+                url: "HomPg.aspx/getlistForbonafied",
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                    debugger;
+                    window.open('../reports/ReportViewer.aspx?FileName=BonaReport1.html', null, 'status:no;dialogWidth:1024px;dialogHeight:700px;dialogHide:true;help:no;scroll:yes');
+
+                },
+                error: function () {
+                    // $('#btndownload').attr('disabled', 'disabled');
+                    // $('#btnview').attr('disabled', 'disabled');
+                }
+            });
+        }
+
+
+
+        // ******* bona end ******
+
+
+        function fngettodayadmission() {
+            debugger;
+            $.ajax
+                ({
+                    type: "POST",
+                    url: "HomPg.aspx/gettodayadmission1",
+                    data: "{ReceiptNo:'YYYY'}",
+                    contentType: "application/json;charset=utf-8",
+                    dataType: "json",
+                    success: function () {
+                        // window.open('../Entry/ReceiptViewer.aspx?FileName=bookfeereceipt.txt', null, 'status:no;dialogWidth:470px;dialogHeight:500px;dialogHide:true;help:no;scroll:no');
+                    },
+                    error: function () {
+                        $('#btndownload').attr('disabled', 'disabled');
+                        $('#btnview').attr('disabled', 'disabled');
+                    }
+                });
+        }
+
+
+
+
+
+
+        function fngetbday() {
+
+            debugger;
+
+            document.body.style.cursor = "wait";
+            $('#btndownload').attr('disabled', 'disabled');
+            //  $('#btnbtndownload').attr('disabled', 'disabled');
+            $.ajax
+                ({
+
+                    type: "POST",
+                    url: "HomPg.aspx/getbday",
+                    data: "{}",
+
+                    contentType: "application/json;charset=utf-8",
+                    dataType: "json",
+                    success: function () {
+
+                    },
+                    error: function (msg) {
+                        jAlert('Error while creating file.', 'Error Message', function (r) {
+                            $('#btnsubmit').focus();
+                        });
+
+                    }
+                });
+
+
+        }
+
+        //        //********* Dai;y Collection *****
+
+
+
+
+        function fndaily() {
+            debugger;
+            $.ajax({
+                type: "POST",
+                url: "HomPg.aspx/GetDailyCollection",
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                    debugger;
+                    if (msg.d != "null" && msg.d != null && msg.d != "0")
+                    //                if ( msg.d.length > 0) 
+                    {
+                        window.open('../reports/ReportViewer.aspx?FileName=DailyCollectionRegister.html', null, 'status:no;dialogWidth:1024px;dialogHeight:700px;dialogHide:true;help:no;scroll:yes');
+                    }
+                    else {
+
+                        jAlert('Record not found.', 'Information Message', function (r) {
+                        });
+                    }
+                }
+            });
+
+        }
+
+
+
+       //********* Dai;y Collection *****
+
+    <%-- count code start--%>
+
+
+
+
+        function fninsert1() {
+            $('#wait').show();
+            debugger;
+            $.ajax({
+                type: "POST",
+                url: "HomPg.aspx/getlistForHomepage1",
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                    debugger;
+                    if (msg.d.length > 0) {
+                        AssignvalueTextBoxes1(msg.d[0]);
+                        $('#wait').hide();
+
+                    }
+                    else {
+                    }
+                },
+                error: function (msg) {
+                    jAlert('Loading Error ' + msg.d, 'Error Message', function (r) {
+                        $('#wait').hide();
+
+                    });
+                    return;
+                }
+            });
+        }
+
+
+        function AssignvalueTextBoxes1(item) {
+            debugger;
+            //   $('#button9')[0].value = item.ID;
+            //    $('#button9')[0].innerHTML = item.ID;
+            var idsds = item.ID;
+            if (idsds == 0) {
+
+                $('#button9').hide();
+            }
+
+        }
+
+        //  -----------------------------
+
+
+        // ******* bona start ******
+
+
+        function fninsertbonafied1() {
+            $('#wait').show();
+            debugger;
+            $.ajax({
+                type: "POST",
+                url: "HomPg.aspx/getlistForbonafied1",
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                    debugger;
+                    if (msg.d.length > 0) {
+                        AssignvalueTextBoxes(msg.d[0]);
+                    }
+                    else {
+                    }
+                    $('#wait').hide();
+                },
+                error: function (msg) {
+                    jAlert('Loading Error ' + msg.d, 'Error Message', function (r) {
+                        $('#wait').hide();
+
+                    });
+                    return;
+                }
+            });
+        }
+
+
+
+        function AssignvalueTextBoxes(item) {
+            debugger;
+            //  $('#button10')[0].value = item.Amount;
+            //       $('#button10')[0].innerHTML = item.Amount;
+            var amountdf = item.Amount;
+            if (amountdf == 0) {
+
+                $('#button10').hide();
+            }
+        }
+        // ******* bona end ******
+        //  -----------------------------
+
+
+
+        // ******* ADMISSION start ******
+
+
+
+
+
+
+        function TodayAdmission1() {
+            $('#wait').show();
+            debugger;
+            $.ajax({
+                type: "POST",
+                url: "HomPg.aspx/Todayadmission1",
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                    debugger;
+                    if (msg.d.length > 0) {
+                        AssignvalueTextBoxes3(msg.d[0]);
+                        $('#wait').hide();
+                    }
+                    else {
+                    }
+                    $('#wait').hide();
+                },
+                error: function (msg) {
+                    jAlert('Loading Error ' + msg.d, 'Error Message', function (r) {
+                        $('#wait').hide();
+                    });
+                    return;
+                }
+            });
+        }
+
+
+
+        function AssignvalueTextBoxes3(item) {
+            debugger;
+            $('#button13')[0].innerHTML = item.Alternateno;
+            //  $('#button13') = item.Alternateno;
+            var alterno = item.Alternateno;
+            if (alterno == 0) {
+
+                $('#button13').hide();
+            }
+        }
+
+        // ******* ADMISSION end ******
+
+
+        // ***************Birthday***********
+
+
+
+
+
+
+        function Birthday1() {
+            $('#wait').show();
+            debugger;
+            $.ajax({
+                type: "POST",
+                url: "HomPg.aspx/Birthday1",
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                    debugger;
+                    if (msg.d.length > 0) {
+                        AssignvalueTextBoxes4(msg.d[0]);
+                        $('#wait').hide();
+                    }
+                    else {
+                    }
+                    $('#wait').hide();
+                },
+                error: function (msg) {
+                    jAlert('Loading Error ' + msg.d, 'Error Message', function (r) {
+                        $('#wait').hide();
+                    });
+                    return;
+                }
+            });
+        }
+
+
+
+        function AssignvalueTextBoxes4(item) {
+            debugger;
+            //   $('#button12')[0].value = item.BookSetNo;
+            $('#button12')[0].innerHTML = item.BookSetNo;
+            var bookseat = item.BookSetNo;
+            if (bookseat == 0) {
+
+                $('#button12').hide();
+            }
+        }
+
+        // ***************Birthday end ***********
+
+
+
+        // *************** staff Birthday***********
+
+
+        function Birthdaystaff1() {
+            $('#wait').show();
+            debugger;
+            $.ajax({
+                type: "POST",
+                url: "HomPg.aspx/staffBirthday1",
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                    debugger;
+                    if (msg.d.length > 0) {
+                        AssignvalueTextBoxes8(msg.d[0]);
+                        $('#wait').hide();
+                    }
+                    else {
+                    }
+                    $('#wait').hide();
+                },
+                error: function (msg) {
+                    jAlert('Loading Error ' + msg.d, 'Error Message', function (r) {
+                        $('#wait').hide();
+                    });
+                    return;
+                }
+            });
+        }
+
+
+
+        function AssignvalueTextBoxes8(item) {
+            debugger;
+            //$('#button11')[0].value = item.PaidFee;
+            $('#button15')[0].innerHTML = item.PaidFee;
+            var paidfee = item.PaidFee;
+            if (paidfee == 0) {
+
+                $('#button15').hide();
+            }
+        }
+
+        // ***************staff Birthday end ***********
+
+        // *************** cheque start***********
+
+
+        function fngetchequedata1() {
+            $('#wait').show();
+            debugger;
+            $.ajax({
+                type: "POST",
+                url: "HomPg.aspx/GetChequeDetails1",
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                    debugger;
+                    if (msg.d.length > 0) {
+                        // AssignvalueTextBoxes10(msg.d[0]);
+                        $('#wait').hide();
+                    }
+                    else {
+                    }
+                    $('#wait').hide();
+                },
+                error: function (msg) {
+                    jAlert('Loading Error ' + msg.d, 'Error Message', function (r) {
+                        $('#wait').hide();
+                    });
+                    return;
+                }
+            });
+        }
+
+
+
+        function AssignvalueTextBoxes10(item) {
+            debugger;
+            //$('#button11')[0].value = item.PaidFee;
+            $('#Label2')[0].innerHTML = item.balanceamount;
+            var sfdnfgd = item.balanceamount;
+            if (sfdnfgd == 0) {
+
+                $('#Label2').hide();
+            }
+        }
+
+        // ***************cheque end ***********
+
+        function TodaysCollection() {
+            $('#wait').show();
+            debugger;
+            $.ajax({
+                type: "POST",
+                url: "HomPg.aspx/TodaysCollection",
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                    debugger;
+                    if (msg.d.length > 0) {
+
+                        AssignvalueTextBoxes0(msg.d[0]);
+                        $('#wait').hide();
+                    }
+                    else {
+                    }
+                    $('#wait').hide();
+                },
+                error: function (msg) {
+                    jAlert('Loading Error ' + msg.d, 'Error Message', function (r) {
+                        $('#wait').hide();
+                    });
+                    return;
+                }
+            });
+        }
+
+
+
+        function AssignvalueTextBoxes0(item) {
+            debugger;
+            //   $('#button12')[0].value = item.BookSetNo;
+            $('#div')[0].innerHTML = item.BookSetNo + ".00";
+            $('#date')[0].innerHTML = item.Date;
+            var bookseat = item.BookSetNo;
+            if (bookseat == 0) {
+
+                $('#div').show();
+            }
+        }
+        //
+
+        function StaffAttendence() {
+            $('#wait').show();
+            debugger;
+            $.ajax({
+                type: "POST",
+                url: "HomPg.aspx/StaffAttendence",
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                    debugger;
+                    if (msg.d.length > 0) {
+
+                        AssignvalueTextBoxes30(msg.d[0]);
+                        $('#wait').hide();
+                    }
+                    else {
+                    }
+                    $('#wait').hide();
+                },
+                error: function (msg) {
+                    jAlert('Loading Error ' + msg.d, 'Error Message', function (r) {
+                        $('#wait').hide();
+                    });
+                    return;
+                }
+            });
+        }
+
+
+
+        function AssignvalueTextBoxes30(item) {
+            debugger;
+            //   $('#button12')[0].value = item.BookSetNo;
+            $('#div7')[0].innerHTML = item.BookSetNo;
+            $('#date4')[0].innerHTML = item.Date;
+            var bookseat = item.BookSetNo;
+            if (bookseat == 0) {
+
+                $('#div7').show();
+            }
+        }
+
+        //
+        function StudentsAttendence() {
+            $('#wait').show();
+            debugger;
+            $.ajax({
+                type: "POST",
+                url: "HomPg.aspx/StudentsAttendence",
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                    debugger;
+                    if (msg.d.length > 0) {
+
+                        AssignvalueTextBoxes31(msg.d[0]);
+                        $('#wait').hide();
+                    }
+                    else {
+                    }
+                    $('#wait').hide();
+                },
+                error: function (msg) {
+                    jAlert('Loading Error ' + msg.d, 'Error Message', function (r) {
+                        $('#wait').hide();
+                    });
+                    return;
+                }
+            });
+        }
+
+
+
+        function AssignvalueTextBoxes31(item) {
+            debugger;
+            //   $('#button12')[0].value = item.BookSetNo;
+            $('#div6')[0].innerHTML = item.BookSetNo;
+            $('#date3')[0].innerHTML = item.Date;
+            var bookseat = item.BookSetNo;
+            if (bookseat == 0) {
+
+                $('#div6').show();
+            }
+        }
+
+        //
+
+        function TodaysEnquriy() {
+            $('#wait').show();
+            debugger;
+            $.ajax({
+                type: "POST",
+                url: "HomPg.aspx/TodaysEnquriy",
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                    debugger;
+                    if (msg.d.length > 0) {
+
+                        AssignvalueTextBoxes33(msg.d[0]);
+                        $('#wait').hide();
+                    }
+                    else {
+                    }
+                    $('#wait').hide();
+                },
+                error: function (msg) {
+                    jAlert('Loading Error ' + msg.d, 'Error Message', function (r) {
+                        $('#wait').hide();
+                    });
+                    return;
+                }
+            });
+        }
+
+
+
+        function AssignvalueTextBoxes33(item) {
+            debugger;
+            //   $('#button12')[0].value = item.BookSetNo;
+            $('#div3Value')[0].innerHTML = item.BookSetNo;
+            $('#date2')[0].innerHTML = item.Date;
+            var bookseat = item.BookSetNo;
+            if (bookseat == 0) {
+
+                $('#div3').show();
+            }
+        }
+
+        //
+
+        function Visitorreport() {
+            $('#wait').show();
+            debugger;
+            $.ajax({
+                type: "POST",
+                url: "HomPg.aspx/Visitorreport",
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                    debugger;
+                    if (msg.d.length > 0) {
+
+                        AssignvalueTextBoxes32(msg.d[0]);
+                        $('#wait').hide();
+                    }
+                    else {
+                    }
+                    $('#wait').hide();
+                },
+                error: function (msg) {
+                    jAlert('Loading Error ' + msg.d, 'Error Message', function (r) {
+                        $('#wait').hide();
+                    });
+                    return;
+                }
+            });
+        }
+
+
+
+        function AssignvalueTextBoxes32(item) {
+            debugger;
+            $('#div4Value').text(item.BookSetNo);
+            $('#date5')[0].innerHTML = item.Date;
+            var bookseat = item.BookSetNo;
+            if (bookseat == 0) {
+                $('#div4').show();
+            }
+        }
+
+        //
+
+        function TodayAdmission143() {
+            $('#wait').show();
+            debugger;
+            $.ajax({
+                type: "POST",
+                url: "HomPg.aspx/GetTodayAdmission",
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                    debugger;
+                    if (msg.d.length > 0) {
+                        $('#div2')[0].innerHTML = (msg.d[msg.d.length - 1].TotalFee) + "";                     
+                        var Date = '<%=Session["Date"]%>';
+                        debugger;
+                        $('#date1')[0].innerHTML = Date;                       
+                        $('#wait').hide();
+                    }
+                    else {
+                        var Date = '<%=Session["Date"]%>';
+                        debugger;
+                        $('#date1')[0].innerHTML = Date;
+                    }
+                    $('#wait').hide();
+                },
+                error: function (msg) {
+                    jAlert('Loading Error ' + msg.d, 'Error Message', function (r) {
+                        $('#wait').hide();
+                    });
+                    return;
+                }
+            });
+        }
+        function StudentsDeleted() {
+            $('#wait').show();
+            debugger;
+            $.ajax({
+                type: "POST",
+                url: "HomPg.aspx/StudentsDeleted",
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                    debugger;
+                    if (msg.d.length > 0) {
+
+                        AssignvalueTextBoxStudentsDeleted(msg.d[0]);
+                        $('#wait').hide();
+                    }
+                    else {
+                    }
+                    $('#wait').hide();
+                },
+                error: function (msg) {
+                    jAlert('Loading Error ' + msg.d, 'Error Message', function (r) {
+                        $('#wait').hide();
+                    });
+                    return;
+                }
+            });
+        }
+
+
+
+        function AssignvalueTextBoxStudentsDeleted(item) {
+            debugger;
+            $('#div7date_deletestudent')[0].innerHTML = item.BookSetNo;
+            $('#date_deletestudent')[0].innerHTML = item.Date;
+            var bookseat = item.BookSetNo;
+            if (bookseat == 0) {
+
+                $('#date_deletestudent').show();
+            }
+        }
+        function StudentsDeletedReceipt() {
+            $('#wait').show();
+            debugger;
+            $.ajax({
+                type: "POST",
+                url: "HomPg.aspx/StudentsDeletedReceipt",
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                    debugger;
+                    if (msg.d.length > 0) {
+
+                        AssignvalueTextBoxStudentsDeletedReceipt(msg.d[0]);
+                        $('#wait').hide();
+                    }
+                    else {
+                    }
+                    $('#wait').hide();
+                },
+                error: function (msg) {
+                    jAlert('Loading Error ' + msg.d, 'Error Message', function (r) {
+                        $('#wait').hide();
+                    });
+                    return;
+                }
+            });
+        }
+
+        function AssignvalueTextBoxStudentsDeletedReceipt(item) {
+            debugger;
+            $('#div7date_deletestudentRe')[0].innerHTML = item.BookSetNo;
+            $('#date_deletestudentRe')[0].innerHTML = item.Date;
+            var bookseat = item.BookSetNo;
+            if (bookseat == 0) {
+
+                $('#date_deletestudentRe').show();
+            }
+        }
+        function TodaysStudentBirthday() {
+            $('#wait').show();
+            debugger;
+            $.ajax({
+                type: "POST",
+                url: "HomPg.aspx/TodaysStudentBirthday",
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                    debugger;
+                    if (msg.d.length > 0) {
+
+                        AssignvalueTextBoxesTodaysStudentBirthday(msg.d[0]);
+                        $('#wait').hide();
+                    }
+                    else {
+                    }
+                    $('#wait').hide();
+                },
+                error: function (msg) {
+                    jAlert('Loading Error ' + msg.d, 'Error Message', function (r) {
+                        $('#wait').hide();
+                    });
+                    return;
+                }
+            });
+        }
+
+
+
+        function AssignvalueTextBoxesTodaysStudentBirthday(item) {
+            debugger;            
+            $('#BirthdaysStudentdiv3Value')[0].innerHTML = item.BookSetNo;
+            $('#BirthdaysStudentdate2')[0].innerHTML = item.Date;
+            var bookseat = item.BookSetNo;
+            if (bookseat == 0) {
+
+                $('#BirthdaysStudentdiv3Value').show();
+            }
+        }
+        function TodaysStaffBirthday() {
+            $('#wait').show();
+            debugger;
+            $.ajax({
+                type: "POST",
+                url: "HomPg.aspx/TodaysStaffBirthday",
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                    debugger;
+                    if (msg.d.length > 0) {
+
+                        AssignvalueTextBoxesTodaysStaffBirthday(msg.d[0]);
+                        $('#wait').hide();
+                    }
+                    else {
+                    }
+                    $('#wait').hide();
+                },
+                error: function (msg) {
+                    jAlert('Loading Error ' + msg.d, 'Error Message', function (r) {
+                        $('#wait').hide();
+                    });
+                    return;
+                }
+            });
+        }
+
+
+
+        function AssignvalueTextBoxesTodaysStaffBirthday(item) {
+            debugger;
+            $('#BirthdaysStaffdiv4Value')[0].innerHTML = item.BookSetNo;
+            $('#BirthdaysStaffdate5')[0].innerHTML = item.Date;
+            var bookseat = item.BookSetNo;
+            if (bookseat == 0) {
+
+                $('#BirthdaysStaffdiv4Value').show();
+            }
+        }
+        function TodaysStudentsTransportReg() {
+            $('#wait').show();
+            debugger;
+            $.ajax({
+                type: "POST",
+                url: "HomPg.aspx/TodaysStudentsTransportReg",
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                    debugger;
+                    if (msg.d.length > 0) {
+                        $('#Transportdiv3Value')[0].innerHTML = msg.d[0].BookSetNo;
+                        var bookseat = msg.d[0].BookSetNo;
+                        if (bookseat == 0) {
+
+                            $('#Transportdiv3Value').show();
+                        }                        
+                        $('#wait').hide();
+                    }
+                    else {
+                    }
+                    $('#wait').hide();
+                },
+                error: function (msg) {
+                    jAlert('Loading Error ' + msg.d, 'Error Message', function (r) {
+                        $('#wait').hide();
+                    });
+                    return;
+                }
+            });
+        }
+        function TodaysStudentsHostelReg() {
+            $('#wait').show();
+            debugger;
+            $.ajax({
+                type: "POST",
+                url: "HomPg.aspx/TodaysStudentsHostelReg",
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                    debugger;
+                    if (msg.d.length > 0) {
+                        $('#Hosteldiv3Value')[0].innerHTML = msg.d[0].BookSetNo;
+                        var bookseat = msg.d[0].BookSetNo;
+                        if (bookseat == 0) {
+
+                            $('#Hosteldiv3Value').show();
+                        }
+                        $('#wait').hide();
+                    }
+                    else {
+                    }
+                    $('#wait').hide();
+                },
+                error: function (msg) {
+                    jAlert('Loading Error ' + msg.d, 'Error Message', function (r) {
+                        $('#wait').hide();
+                    });
+                    return;
+                }
+            });
+        }
+        function TodaysStudentsDayBoardingReg() {
+            $('#wait').show();
+            debugger;
+            $.ajax({
+                type: "POST",
+                url: "HomPg.aspx/TodaysStudentsDayBoardingReg",
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                    debugger;
+                    if (msg.d.length > 0) {
+                        $('#DayBoardingdiv3Value')[0].innerHTML = msg.d[0].BookSetNo;
+                        var bookseat = msg.d[0].BookSetNo;
+                        if (bookseat == 0) {
+
+                            $('#DayBoardingdiv3Value').show();
+                        }
+                        $('#wait').hide();
+                    }
+                    else {
+                    }
+                    $('#wait').hide();
+                },
+                error: function (msg) {
+                    jAlert('Loading Error ' + msg.d, 'Error Message', function (r) {
+                        $('#wait').hide();
+                    });
+                    return;
+                }
+            });
+        }
+    </script>
+
+
+    <h1></h1>
+    <h1></h1><h1></h1>
+   <formview name="aspnetForm" method="post" action="HomPg.aspx" id="aspnetForm" style="width: 99%;">
+       <div id="MotiSuperadmin">
+     <div class="row" style="height:200px; margin-top:-25px;">
+          
+               <div class="col-lg-4" style="margin-left: 28px; width: 39%;" id="vig6">
+                    <div class="panel panel-default" id="vig6_1">
+                        <div  style="min-width: 500px auto; height: 220px; margin: 0 auto;">  <%-- height: 190px;--%>
+                            <div class="panel-body">
+                                <div class="x_panel">
+                                    <div class="x_title" style="min-width: 400px;">
+                                        <div class="clearfix">
+                                        </div>
+                                    </div>
+                                    <div class="x_content">
+                                        <div id="mainb" style="height: 190px;margin-top: 48px;">
+                                        </div>
+                                    </div>
+                                </div>
+                             
+                             
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="panel panel-default" id="vig6_1_2">
+                        <div  style="width: 400px auto; height: 220px; margin: 0 auto;"> <%--height: 139px;--%>
+                            <div >
+                                <div class="x_panel">
+                                    <div class="x_title" style="width: 300px;">
+                                        <div class="clearfix">
+                                        </div>
+                                    </div>
+                                    <div class="x_content">
+                                        <div id="mainb1" style="height: 190px;margin-top: 48px;">
+                                        </div>
+                                    </div>
+                                </div>
+                             
+                             
+                            </div>
+                        </div>
+
+                    </div>
+                   <div class="panel panel-default" id="vig6_1_3" style="border-color: #ffffff;">                        
+                                <div class="x_panel">                                                                                              
+                                              <div class="row">
+                                                   <div class="col-sm-12">
+                                                      <div class="col-sm-4" style="    padding-left: 0px;padding-right: 2px;">  
+                                                           <div class="form-group" style="height: 221px !important;border:1px solid #ddd;margin-bottom:0px">
+         <div style="text-align: center;"><h4> Transport</h4></div>
+                                                           
+
+                                                               <span id="Transportdiv3" class="fa fa-square" style="position: relative; padding: 0px; font-size: 62px; color:darkorange;  margin-block: -46px;left: 35%;top: 25%;">
+                                <span id="Transportdiv3Value" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: black; font-size: 27px;"></span></span>
+
+                                                               <div class="row" style="top: 55%;position: relative;">
+
+                                                                  <div class="col-sm-6">
+                                                                      <img src="../img/3917692-200.png" style="width: 50px;"/>
+                                                                         <span>0</span>
+                                                                  </div>
+                                                                  <div class="col-sm-6">
+                                                                       <img src="../img/girls.png" style="width: 50px;"/>
+                                                                         <span>0</span>
+                                                                  </div>
+                                                              </div>
+                                                           </div>
+                                                           </div>
+                                                          
+                                                         <div class="col-sm-4" style="    padding-left: 4px;padding-right: 4px;">  
+                                                           <div class="form-group" style="height: 221px !important;border:1px solid #ddd;margin-bottom:0px">
+         <div style="text-align: center;"><h4> Hostel</h4></div>
+                                                           
+
+                                                               <span id="Hosteldiv3" class="fa fa-square" style="position: relative; padding: 0px; font-size: 62px; color:darkorange;  margin-block: -46px;left: 35%;top: 25%;">
+                                <span id="Hosteldiv3Value" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: black; font-size: 27px;"></span></span>
+
+                                                               <div class="row" style="top: 55%;position: relative;">
+
+                                                                  <div class="col-sm-6">
+                                                                      <img src="../img/3917692-200.png" style="width: 50px;"/>
+                                                                         <span>0</span>
+                                                                  </div>
+                                                                  <div class="col-sm-6">
+                                                                       <img src="../img/girls.png" style="width: 50px;"/>
+                                                                         <span>0</span>
+                                                                  </div>
+                                                              </div>
+                                                           </div>
+                                                           </div>
+                                                         <div class="col-sm-4" style="    padding-right: 0px;padding-left: 2px;">  
+                                                            <div class="form-group" style="height: 221px !important;border:1px solid #ddd;margin-bottom:0px">                                           
+                                                   
+        <div style="text-align: center;"> <h4> Day-Boarding</h4></div>
+                                                           
+                                                           <span id="DayBoardingdiv3" class="fa fa-square" style="position: relative; padding: 0px; font-size: 62px; color:darkorange;  margin-block: -46px;left: 35%;top: 25%;">
+                                <span id="DayBoardingdiv3Value" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: black; font-size: 27px;"></span></span>
+
+
+
+
+                                                               <div class="row" style="top: 55%;position: relative;">
+
+                                                                  <div class="col-sm-6">
+                                                                      <img src="../img/3917692-200.png" style="width: 50px;"/>
+
+                                                                      <span>0</span>
+
+                                                                  </div>
+                                                                  <div class="col-sm-6">
+                                                                       <img src="../img/girls.png" style="width: 50px;"/>
+                                                                       <span>0</span>
+                                                                  </div>
+
+                                                              </div>
+                                                           </div>
+                                                           </div>
+                                                        </div>
+                                                       </div>
+                                             </div>                            
+                                </div>                                                                                                 
+                    <div class="panel panel-default" style="display: none;">
+                        <div class="panel-heading">
+                            <i class="fa fa-bar-chart-o fa-fw"></i>Bar Chart Example
+                            <div class="pull-right">
+                                <div class="btn-group">
+                                    <button type="button" class="btn btn-default btn-xs dropdown-toggle" data-toggle="dropdown">
+                                        Actions <span class="caret"></span>
+                                    </button>
+                                    <ul class="dropdown-menu pull-right" role="menu">
+                                        <li><a href="#">Action</a> </li>
+                                        <li><a href="#">Another action</a> </li>
+                                        <li><a href="#">Something else here</a> </li>
+                                        <li class="divider"></li>
+                                        <li><a href="#">Separated link</a> </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="panel-body">
+                            <div class="row">
+                                           <div class="col-lg-8">
+                              
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                   <a href="http://edusofterp.in/" target="_blank"> <span style="
+            /* margin-left: 14px; */
+            font-weight: bold;
+            color: Navy;
+            font-size: 90%;
+            font-size: 15px;
+            " id="vig3"><b
+">Version :<span style="color:Blue;">E</span><span style="color:Blue;">dusoft</span><span style="color:Orange;">ERP</span>&nbsp;<%=Session["version"]%></b></span>
+    </a> 
+                </div>
+             
+
+
+
+
+
+                <div   class="col-lg-5" id='divCircle'>
+                    <div style="height: 220px;" class="panel panel-default" id="divCircle_1">
+                        <div class="panel-body">
+                            <div id="container" style="min-width:200px; height: 203px; margin: 0 auto">
+                                                            
+                            </div>
+                             
+                           
+                        </div>
+                     
+                    </div>
+                      
+            </div>
+
+          
+          <div style="width: 15.55%;"   class="col-lg-3" id='divCircle1'  >
+                    <div style="height: 100px;" class="panel panel-default" id="vig4">
+                        <div class="panel-body" id="vig5">
+                            <div id="container1" style=" height: 187px; margin: 0 auto; font-weight: bold;">Today's Collection<br/><div id="date"></div><br /><div style="color:#0aab59;">INR <span style="color:black; padding: 10px;" id= "div"></span></div>
+                            </div>
+                            
+                        </div>
+                     
+                    </div>
+                    
+            </div>        
+         <div style="width: 15.55%; "  class="col-lg-3" id='divCircle2' >
+                    <div style="height: 100px;" class="panel panel-default">
+                        <div class="panel-body">
+                            <div id="container2" style=" height: 187px; font-weight: bold; margin: 0 auto">Today's Admission<br/><div id="date1"></div><br /><div style="color:darkorange;font-family:bold;">Count <span style="color:black; padding: 10px;" id= "div2"></span></div>
+                            </div>
+                            
+                        </div>
+                     
+                    </div>
+               
+            </div>
+               
+                   <div style="width: 17%; "  class="col-lg-4" id='divCircle3'>
+                    <div style="height: 100px;" class="panel panel-default">
+                        <div class="panel-body">
+                            
+                            <div id="container3" style=" height: 187px; margin: 0 auto; font-weight: bold; text-align: end;">Today's Enquriy<br /><div id="date2"></div><span id="div3" class="fa fa-square" style="position: relative; padding: 0px; font-size: 62px; color:darkorange; left: 113px; margin-block: -46px;left:-116px;">
+                                <span id="div3Value" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: black; font-size: 27px;"></span></span></div><br /><br /><span style="color:darkorange;"></span>
+                            
+                            </div>
+                            
+                        </div>
+                     
+                    </div>
+                             
+
+         <div style="width: 24.7%; "  class="col-lg-4" id='divCircle5'>
+                    <div style="height: 220px; right:140px" id="divCircle5_1" class="panel panel-default">
+                        <div class="panel-body">
+                            <div id="container5"  style=" height: 187px; margin: 0 auto; right:100px">Total Staffs<br/><br /><div style="color:darkorange;"><span style="color:black; padding: 10px;" id= "div5"></span></div>
+                            
+                            </div>
+                            
+                        </div>
+                     
+                    </div>
+             </div>
+                      
+            
+
+          
+
+          <div style="width: 15.5%; "  class="col-lg-4" id='divCircle6'>
+                    <div style="height: 100px;" class="panel panel-default">
+                        <div class="panel-body">
+                            <div id="container6" style=" height: 187px; font-weight: bold; margin: 0 auto">Student's Attendence<br/><div id="date3"></div><br /><div style="color:darkorange;font-family:bold;">Count<span style="color:black; padding: 10px;" id= "div6"></span></div>
+                            </div>
+                            
+                        </div>
+                     
+                    </div>
+                      
+            </div>
+
+         <div style="width: 15.5%; "  class="col-lg-4" id='divCircle7'>
+                    <div style="height: 100px;" class="panel panel-default">
+                        <div class="panel-body">
+                            <div id="container7" style="font-weight: bold; margin: 0 auto">Staff Attendence<br/><div id="date4"></div><br /><div style="color:darkorange;font-family:bold;">Count<span style="color:black; padding: 10px;" id= "div7"></span></div>
+                            </div>
+                            
+                        </div>
+                     
+                    </div>
+                      
+            </div>
+     
+
+         <div style="width: 17%; bottom: 118px; "   class="col-lg-4" id='divCircle4'>
+                    <div style="height: 100px;" class="panel panel-default">
+                        <div class="panel-body">
+                            <div id="container4" style="margin: 0 auto; font-weight: bold;">Visitors Report<div id="date5"></div><span id="div4" class="fa fa-square" style="position: relative; padding: 0px; font-size: 62px; color:aqua; left: 115px;  margin-block: -46px; ">
+        <span id="div4Value" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: black; font-size: 27px;"></span></span><br/><br /><div style="color:darkorange;"><%--<span style="color:black; padding: 10px;" id= "div4"></span>--%></div>
+                            </div>
+                            
+                        </div>
+                     
+                    </div>
+                              
+            </div>
+           <div style="width: 17%;right: 225px;    top: 5px; "  class="col-lg-4"  >
+                    <div style="height: 220px;" class="panel panel-default" >                       
+  <div class="panel-body">
+                            
+                            
+                              
+                            </div>    
+                        </div>
+                     
+                    </div>
+                 <div style="width: 17%;right: 225px;    top: 5px; "  class="col-lg-4"  >
+                    <div style="height: 220px;width: 298px;" class="panel panel-default"  >                       
+  <div class="panel-body">
+
+      <h4> Birthdays</h4>
+                            
+                            <div id="BirthdaysStudentcontainer3" style=" position: relative;right: 35%; margin: 0 auto; font-weight: bold; text-align: end;"> Student's Birthday<br><div id="BirthdaysStudentdate2"></div><span id="BirthdaysStudentdate2div3" class="fa fa-square" style="position: relative; padding: 0px; font-size: 62px; color:darkorange; left: 113px; margin-block: -46px;left: -122px;">
+                                <span id="BirthdaysStudentdiv3Value" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: black; font-size: 27px;"></span></span></div></br><br><span style="color:#8989ff;"></span>
+                            <div style="position: relative;left: 108px;bottom: 42px;"> <img style="width: 20%;height: 100%;" src="../img/birthday.png" /> </div>
+                            
+                            <div id="BirthdaysStaffcontainer4" style="position: absolute;width: 100%;left: 55%;bottom: 8%;margin: 0 auto; font-weight: bold;">Staff's Birthday<div id="BirthdaysStaffdate5"></div><span id="BirthdaysStaffdiv4" class="fa fa-square" style="position: relative; padding: 0px; font-size: 62px; color:aqua; left: 124px;  margin-block: -46px; ">
+                                 <span id="BirthdaysStaffdiv4Value" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: black; font-size: 27px;">0</span></span><br><br><div style="color:darkorange;"></div>
+                            </div>
+  
+  
+  
+  
+  </div>
+                        </div>
+                     
+                    </div>
+           <div style="width: 15.5%; left:41.8%;bottom: 234px;"  class="col-lg-4">
+                    <div style="height: 100px;" class="panel panel-default">
+                        <div class="panel-body">
+                            <div id="containerdeletestudent" style="font-weight: bold; margin: 0 auto">Deleted Student<br/><div id="date_deletestudent"></div><br /><div style="color:darkorange;font-family:bold;">Count<span style="color:black; padding: 10px;" id= "div7date_deletestudent"></span></div>
+                            </div>
+                            
+                        </div>
+                     
+                    </div>
+                      
+            </div>   
+          <div style="width: 15.5%; left:26.4%;bottom: 118px;"  class="col-lg-4">
+                    <div style="height: 100px;" class="panel panel-default">
+                        <div class="panel-body">
+                            <div id="containerdeletestudentRe" style="font-weight: bold; margin: 0 auto">Deleted Receipt<br/><div id="date_deletestudentRe"></div><br /><div style="color:darkorange;font-family:bold;">Count<span style="color:black; padding: 10px;" id= "div7date_deletestudentRe"></span></div>
+                            </div>
+                            
+                        </div>
+                     
+                    </div>
+                      
+            </div>                
+        
+
+                 <div class="col-lg-1">
+                    <div>
+                        <div >
+                            <div id="Div1"    >
+                        
+                    <div id="Div2"   style="display:none" >
+                        
+                    <button type="button" value="Login" id="Button21" style="width: 95px;margin-top: 65px;  background-color:green;color: white; font-family: Book Antiqua; border-radius: 11px;" onclick="TodayAdmission();"  ><span id="notification_count" style=" border-radius:25px;"><label id="button13"></label></span>
+                        Admission</button><br/><br />
+                       <button type="button" value="Login"  id="Button6" onclick="fndaily();" style="width: 95px;  background-color:green;color: white; font-family: Book Antiqua; border-radius: 11px;">
+                     Collection</button><br/><br />
+                   
+                  
+                    
+                      <a>  <button type="button" value="Login"  id="Button7" style="width: 95px;  background-color:green;color: white; font-family: Book Antiqua; border-radius: 11px;" onclick="window.open('../Reports/PendingFeeReport.aspx', '_self');">
+                     Pending-fe..</button></a><br/><br />
+                     <button type="button" value="Login" id="Button5" style="width: 95px;  background-color: green;color: white; font-family: Book Antiqua; border-radius: 11px;" onclick="Birthday();"  ><span id="notification_count"><label id="button12"></label></span>
+                       Stu.BirthDays</button><br/><br />
+
+
+                            <button type="button" value="Login" id="Button8" style=" width: 95px;  background-color: green;color: white; font-family: Book Antiqua; border-radius: 11px;" onclick="Birthdaystaff()();"  ><span id="notification_count"><label id="button15"></label></span>
+                        Emp.BirthDays</button><br/><br />
+
+
+
+                           <button type="button" value="Login" id="Button4" style="  display:none;width: 96px;  background-color: #03a9f4;color: white; font-family: Book Antiqua; border-radius: 11px;" onclick="fngetchequedata();"  ><%--<span id="notification_count" style=" border-radius:25px;"><label id="Label2"></label></span>--%>
+                     <font  style="font-size: 12px;">Cheque-Dtls.</font></button><br/><br />
+                    
+                
+                 <button type="button" value="Login" id="Button2" style=" display:none; width: 95px;  background-color: #03a9f4;color: white; font-family: Book Antiqua; border-radius: 11px;" onclick="fninsert();"  ><span id="notification_count" ><label id="button9"></label></span>
+                        L.C Report</button><br/><br />
+                      <button type="button" value="Login"  id="Button3" style=" display:none; width: 95px;  background-color: #03a9f4;color: white; font-family: Book Antiqua; border-radius: 11px;" onclick="fninsertbonafied();"><span id="notification_count" ><label id="button10"></label></span>
+                      Bona.Report</button>
+
+
+
+                      <%--   <button type="button" value="Login"  id="Button6" onclick="window.open('../Reports/Dailycollection.aspx', '_self');" style="width: 95px;  background-color: #03a9f4;color: white; font-family: Book Antiqua; border-radius: 11px;">
+                     Collection</button><br/><br />--%>
+                        <%--<a>  <button type="button" value="Login"  id="Button1" style="width: 95px;  background-color: #03a9f4;color: white; font-family: Book Antiqua; border-radius: 11px;" onclick="window.open('../Reports/AttendanceRegister.aspx', '_self');">
+                     Attendence</button></a><br/><br />--%>
+                     <%--  <button type="button" value="Login"  id="Button4" style="width: 120px;  background-color: #03a9f4;color: white; font-family: Book Antiqua; border-radius: 11px";onclick="TodayAdmission();"  ><span id="Span1" style=" border-radius:25px;"><label id="Label2"></label></span>
+                     Cheque Details</button><br/><br />--%>
+                            </div>
+                    
+                    
+
+                            </div>
+                            
+                        </div>
+                     
+                    </div>
+                             
+            </div>
+	</div> 
+              
+            
+    </div>
+    
+
+        <div id="MotiWithoutSuperadmin">
+     <div class="row" style="height:200px; margin-top:-25px;">          
+               <div class="col-lg-6" style="margin-left: 28px;">
+                    <div class="panel panel-default">
+                        <div  style="min-width: 500px auto; height: 188px; margin: 0 auto;">  <%-- height: 190px;--%>
+                            <div class="panel-body">
+                                <div class="x_panel">
+                                    <div class="x_title" style="min-width: 400px;">
+                                        <div class="clearfix">
+                                        </div>
+                                    </div>
+                                    <div class="x_content">
+                                        <div id="mainbWithSuperadmin" style="height: 190px;">
+                                        </div>
+                                    </div>
+                                </div>
+                             
+                             
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="panel panel-default">
+                        <div  style="min-width: 500px auto; height: 164px; margin: 0 auto;"> <%--height: 139px;--%>
+                            <div >
+                                <div class="x_panel">
+                                    <div class="x_title" style="min-width: 400px;">
+                                        <div class="clearfix">
+                                        </div>
+                                    </div>
+                                    <div class="x_content">
+                                        <div id="mainb1WithSuperadmin" style="height: 190px;">
+                                        </div>
+                                    </div>
+                                </div>
+                             
+                             
+                            </div>
+                        </div>
+
+                    </div>
+
+                 
+
+                
+                    <div class="panel panel-default" style="display: none;">
+                        <div class="panel-heading">
+                            <i class="fa fa-bar-chart-o fa-fw"></i>Bar Chart Example
+                            <div class="pull-right">
+                                <div class="btn-group">
+                                    <button type="button" class="btn btn-default btn-xs dropdown-toggle" data-toggle="dropdown">
+                                        Actions <span class="caret"></span>
+                                    </button>
+                                    <ul class="dropdown-menu pull-right" role="menu">
+                                        <li><a href="#">Action</a> </li>
+                                        <li><a href="#">Another action</a> </li>
+                                        <li><a href="#">Something else here</a> </li>
+                                        <li class="divider"></li>
+                                        <li><a href="#">Separated link</a> </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="panel-body">
+                            <div class="row">
+                                           <div class="col-lg-8">
+                              
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+             
+
+
+
+
+
+                <div class="col-lg-5">
+                    <div class="panel panel-default">
+                        <div class="panel-body">
+                            <div id="containerwithoutSuperadmin" style="min-width: 430px; height: 344px; margin: 0 auto">
+                            </div>
+                            
+                        </div>
+                     
+                    </div>
+                      
+            </div>           
+            </div>
+            
+<div id="Div41" style=" height:10px;
+    text-align: left;
+    margin-right: 50%;
+">   
+                  <a href="http://edusofterp.in/" target="_blank">
+                      
+                      
+                      <span style="
+            /* margin-left: 14px; */
+            font-weight: bold;
+            color: Navy;
+            font-size: 90%;
+            font-size: 15px;
+            " id="vig3"><b style="
+    margin-left: 22px;
+">Version :<%-- <span style="color:Red;">E</span><span style="color:Black;">dusoft</span><span style="color:Blue;">ERP</span>&nbsp;2022</b></span>--%>
+ <span style="color:Blue;">E</span><span style="color:Blue;">dusoft</span><span style="color:Orange;">ERP</span>&nbsp;<%=Session["version"]%></b></span>
+    </a><span><img onmouseover="bigImg(this)" onmouseout="normalImg(this)" style="width: 28px;display:none;margin-top: -7px;" src="../Images/test.png"  onclick="TodayAdmission();"/><span id="Span1" class="noti1" style="border-radius:25px; border:0;"><label id="Label1"></label></span>
+    <span><img  onmouseover="bigImg1(this)" onmouseout="normalImg1(this)"  style="width: 38px;display:none;margin-top: -7px;" src="../Images/Collection.png"  onclick="fndaily();"/><span id="Span3" class="noti2" style="border-radius:25px; border:0;height: 14px;"><label id="Label2"></label></span>
+     <span><img onmouseover="bigImg2(this)" onmouseout="normalImg2(this)"  style="width: 48px;display:none;margin-top: -7px;" src="../Images/birthIcon.png" onclick="Birthday();"/><span id="notification_count1" class="noti3" style="border-radius:25px; border:0;"><label id="Label2"></label></span>
+     <span><img onmouseover="bigImg3(this)" onmouseout="normalImg3(this)"  style="width: 40px;display:none;margin-top: -7px;" src="../Images/StaffIcon.png" onclick="Birthdaystaff();"/><span id="notification_count2" class="noti4" style="border-radius:25px; border:0;"><label id="Label3"></label></span>
+      <%--  <div class="skiptranslate goog-te-gadget" style="color:Blue;margin-top: -21px;margin-left: 261px" id="google_translate_element"></div>
+          <span><img  style="width:100%;height: 175%;margin-top: -21px;background-color:white;" src="../Images/white.png"/><span/>--%>
+         <div>                                                                              
+          <a class="float" href="https://api.whatsapp.com/send?phone=(<%=Session["supportno1"]%>)&text=<%=Session["Sname"]%>&source=&data=&app_absent" target="_blank">                                               
+       <i class="fa fa-whatsapp my-float"></i>
+      </a>
+	</div> 
+    </div>
+   
+             <div align="center" id="wait" style="display: none;">       
+           <div id="ChaleKy" style="width: 100vw;height: 100vh;position: fixed;top: 0px;left: 0px;z-index: 1000;display: flex;justify-content: center;align-items: center;background-color: rgba(0, 0, 0, 0.5);">
+        <img src="../img/loader.gif" style="width: 80px; height: 80px;"></div>
+    </div>
+    </div>
+
+
+<!--Start of Tawk.to Script-->
+<script type="text/javascript">
+    var Tawk_API = Tawk_API || {}, Tawk_LoadStart = new Date();
+    (function () {
+        var s1 = document.createElement("script"), s0 = document.getElementsByTagName("script")[0];
+        s1.async = true;
+        s1.src = 'https://embed.tawk.to/60d2e3f97f4b000ac03911ff/1f8rsl27a';
+        s1.charset = 'UTF-8';
+        s1.setAttribute('crossorigin', '*');
+        s0.parentNode.insertBefore(s1, s0);
+    })();
+</script>
+<!--End of Tawk.to Script-->
+
+
+
+
+
+
+
+
+
+
+
+
+
+       <div class="sticky-icon">
+  
+   <a href="../Document/Support.aspx" target="_blank" class="support24"><img style="border-radius: 50%;" src="../Images/service1.png" />  Support </a>
+  
+   <a href="../TicketManagement/TicketModuleGrid.aspx" class="ticket"><img style="border-radius: 50%;" src="../Images/tickets.png" />Ticket</a>
+
+   <a href="../Retrieval/StudentRetrival.aspx" class="mis"><img style="border-radius: 50%;" src="../Images/mis-label.jpg" />  MIS </a>
+
+
+   <a href="https://api.whatsapp.com/send?phone=(<%=Session["supportno1"]%>)&text=<%=Session["Sname"]%>&source=&data=&app_absent" target="_blank" class="What"><img style="border-radius: 50%;" src="../Images/what.png" />  Whatsapp </a>
+
+
+
+
+</div>
+
+
+       <style>
+
+
+        
+
+
+
+
+           .sticky-icon {
+    /* z-index:100 !important;  */
+    position: fixed !important;
+    top: 55% !important;
+    right: 0% !important;
+    width: 220px !important;
+    display: flex !important;
+    flex-direction: column;
+    !important}
+
+.sticky-icon a {
+    transform: translate(170px,0px);
+    border-radius: 50px 0px 0px 50px;
+    text-align: left;
+    margin: 2px;
+    text-decoration: none;
+    text-transform: uppercase;
+    padding-top: 4px;
+    padding-bottom: 4px;
+    padding-left: 10px;
+    padding-right: 10px;
+
+    
+    font-size: 22px;
+    font-family: 'Oswald', sans-serif;
+    transition: all 0.8s;
+}
+
+.sticky-icon a:hover {
+    color: #FFF;
+    transform: translate(0px,0px);
+}
+
+.sticky-icon a:hover img {
+    transform: rotate(360deg);
+}
+
+/*.search_icon a:hover i  {
+	transform:rotate(360deg);}*/
+.support24 {
+    background: linear-gradient(344deg, #18dcdd, #0ceac7, #ff6f71, #76ffde);
+    background-size: 200% 200%;
+    animation: gradient 3s ease infinite;
+    color: #FFF;
+}
+
+.ticket {
+    background:linear-gradient(207deg, #44e1b4, #67e3cf, #e3c672cf, #f2dd0e);    
+    background-size: 200% 200%;
+    animation: gradient 3s ease infinite;
+    color: #FFF;
+}
+
+.mis {
+    background: linear-gradient(358deg, #ee7752, #6fdf41, #e8d836, #36b5d8);    
+    background-size: 200% 200%;
+    animation: gradient 3s ease infinite;
+    color: #FFF;
+}
+
+
+
+.What {
+    background: linear-gradient(220deg, #f5f5f5, #ececec, #41d523, #23d523);
+    background-size: 200% 200%;
+    animation: gradient 3s ease infinite;
+    color: #FFF;
+}
+
+.sticky-icon a img {
+    background-color: #FFF;
+    height: 32px;
+    width: 32px;
+    color: #000;
+    text-align: center;
+    line-height: 40px;
+    border-radius: 50%;
+    margin-right: 20px;
+    transition: all 0.5s;
+}
+
+.sticky-icon a img.fa-facebook-f {
+    background-color: #FFF;
+    color: #2C80D3;
+}
+
+.sticky-icon a img.fa-google-plus-g {
+    background-color: #FFF;
+    color: #d34836;
+}
+
+.sticky-icon a img.fa-instagram {
+    background-color: #FFF;
+    color: #FD1D1D;
+}
+
+.sticky-icon a img.fa-youtube {
+    background-color: #FFF;
+    color: #fa0910;
+}
+
+.sticky-icon a img.fa-twitter {
+    background-color: #FFF;
+    color: #53c5ff;
+}
+
+
+
+       </style>
+
+
+
+
+
+    </formview>
+ 
+</asp:Content>

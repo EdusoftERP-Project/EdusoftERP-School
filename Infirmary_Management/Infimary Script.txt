@@ -1,0 +1,145 @@
+
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[tblStudentInfirmaryEntry](
+	[id] [int] IDENTITY(1,1) NOT NULL,
+	[student_code] [int] NOT NULL,
+	[academic_year] [int] NOT NULL,
+	[occurredplace] [varchar](50) NULL,
+	[incidenttime] [varchar](10) NULL,
+	[classroom_id] [varchar](50) NULL,
+	[injuredarea_id] [varchar](50) NULL,
+	[otherspecify] [varchar](50) NULL,
+	[wasitbleeding_id] [varchar](20) NULL,
+	[firstaidgivenby] [varchar](50) NULL,
+	[firstaidgiventime] [varchar](10) NULL,
+	[informedparentby] [varchar](50) NULL,
+	[informedparentbytime] [varchar](10) NULL,
+	[takentohospital] [varchar](50) NULL,
+	[medicine] [varchar](50) NULL,
+	[quantity] [int] NULL,
+	[description] [varchar](100) NULL,
+	[parentcommunication_id] [varchar](50) NULL,
+	[other] [varchar](100) NULL,
+	[attendedbydr] [varchar](50) NULL,
+	[accompaniedby] [varchar](50) NULL,
+	[reportedtoprincipalat] [varchar](10) NULL,
+	[parentcameat] [varchar](50) NULL,
+	[reportedtomanagementat] [varchar](10) NULL,
+	[treatmentgiven] [varchar](50) NULL,
+	[parenttookfamilydoctor] [varchar](50) NULL,
+	[Created_on] [datetime] NULL,
+	[Created_by] [int] NULL,
+	[Modified_on] [datetime] NULL,
+	[Modified_by] [int] NULL,
+	[STS] [bit] NULL,
+	[image] [varchar](100) NULL,
+	[firstaiddate] [datetime] NULL
+) ON [PRIMARY]
+GO
+ALTER TABLE [dbo].[tblStudentInfirmaryEntry] ADD  DEFAULT ((0)) FOR [STS]
+GO
+
+
+ CREATE Proc [dbo].[GetInjuryEntrysData]     ---  exec GetInjuryEntrysData  1          
+@id int        
+as                            
+begin          
+if(@id=0)        
+BEGIN        
+   select   a.id as tid ,convert(varchar,a.firstaiddate,103)firstaiddate,a.occurredplace, CASE     
+  WHEN a.injuredarea_id IS NULL OR a.injuredarea_id = 'select' THEN '-'    
+  ELSE a.injuredarea_id     
+   END injuredarea_id,CASE WHEN  a.informedparentby  IS NULL OR  a.informedparentby  = 'select' THEN '-' ELSE  a.informedparentby END  informedparentby , b.Name,b.Class_Name ,    
+   b.Form_Number from tblStudentInfirmaryEntry a join tbladmissionfeemaster b   ON   a.student_code= b.Applicant_type and b.Applicant_type!='NEW'        
+   join tblstudentmaster c ON a.student_code= c.student_code          
+      where isnull( a.STS,0)=0           
+    order by   tid asc              
+   END        
+        
+ ELSE        
+ BEGIN        
+ select a.student_code,b.Name,b.Class_Name ,b.Father_Name,b.Form_Number,b.Contact_no,convert(varchar,c.Birth_date,103)Birth_date,convert(varchar,a.firstaiddate,103)firstaiddate,a.occurredplace,a.incidenttime,a.classroom_id,    
+     
+  a.injuredarea_id ,a.otherspecify,a.wasitbleeding_id,        
+ a.firstaidgivenby,a.firstaidgiventime,  a.informedparentby  , informedparentby , a.informedparentbytime,a.takentohospital,a.medicine,a.quantity,a.description,a.parentcommunication_id,a.other,        
+ a.attendedbydr,a.accompaniedby,a.reportedtoprincipalat,a.parentcameat,a.reportedtomanagementat,a.treatmentgiven,a.parenttookfamilydoctor        
+ from tblStudentInfirmaryEntry a JOIN tbladmissionfeemaster b  ON a.academic_year=b.Acadmic_Year and a.student_code= b.Applicant_type and b.Applicant_type!='NEW'        
+ join tblstudentmaster c ON a.academic_year=c.Acadmic_Year and a.student_code= c.student_code         
+ where a.id=@id        
+ END        
+end   
+
+Go
+
+CREATE  Proc [dbo].[GetInjuryEntrysDataGrid]     ---  exec GetInjuryEntrysDataGrid  '2024-08-08 00:00:00.000',   '2024-08-09 00:00:00.000'                  
+@startdate datetime ,           
+@enddate datetime        
+        
+as                                      
+begin               
+-- print @startdate;          
+  SELECT a.id as Tid, a.student_code, b.Name, b.Class_Name, b.Father_Name, b.Form_Number, b.Contact_no,          
+                   CONVERT(varchar, c.Birth_date, 103) AS Birth_date,          
+                   CONVERT(varchar, a.firstaiddate, 103) AS firstaiddate,          
+                   a.occurredplace, a.incidenttime, a.classroom_id, CASE     
+  WHEN a.injuredarea_id IS NULL OR a.injuredarea_id = 'select' THEN '-' ELSE a.injuredarea_id     
+   END injuredarea_id, a.otherspecify,          
+                   a.wasitbleeding_id, a.firstaidgivenby, a.firstaidgiventime, CASE WHEN  a.informedparentby  IS NULL OR  a.informedparentby  = 'select' THEN '-' ELSE  a.informedparentby END  informedparentby,           
+                   a.informedparentbytime, a.takentohospital, a.medicine, a.quantity, a.description,          
+                   a.parentcommunication_id, a.other, a.attendedbydr, a.accompaniedby,           
+                   a.reportedtoprincipalat, a.parentcameat, a.reportedtomanagementat,           
+                   a.treatmentgiven, a.parenttookfamilydoctor          
+            FROM tblStudentInfirmaryEntry a          
+            JOIN tbladmissionfeemaster b ON a.academic_year = b.Acadmic_Year AND a.student_code = b.Applicant_type AND b.Applicant_type != 'NEW'          
+            JOIN tblstudentmaster c ON a.academic_year = c.Acadmic_Year AND a.student_code = c.student_code          
+    WHERE DATEDIFF(day, a.created_on,@startdate) <= 0 AND DATEDIFF(day, a.created_on,@enddate ) >= 0          
+           
+          and a.STS=0   ORDER BY a.created_on ASC                  
+                 
+ END  
+ 
+ Go 
+
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[tblInjuryMaster](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[InjuredArea] [nvarchar](max) NULL,
+	[sts] [bit] NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+GO
+ALTER TABLE [dbo].[tblInjuryMaster] ADD  DEFAULT ((0)) FOR [STS]
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[tblclassroommaster](
+	[id] [int] IDENTITY(1,1) NOT NULL,
+	[Class_Name] [varchar](50) NULL,
+	[modified_on] [datetime] NULL,
+	[modified_by] [int] NULL,
+	[created_on] [datetime] NULL,
+	[sts] [bit] NULL
+) ON [PRIMARY]
+GO
+ALTER TABLE [dbo].[tblclassroommaster] ADD  DEFAULT ((0)) FOR [STS]
+Go
+
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[tblparentcommunication](
+	[id] [int] IDENTITY(1,1) NOT NULL,
+	[parentcommunication_type] [varchar](50) NULL,
+	[modified_on] [datetime] NULL,
+	[modified_by] [int] NULL,
+	[created_on] [datetime] NULL,
+	[sts] [bit] NULL
+) ON [PRIMARY]
+GO
+ALTER TABLE [dbo].[tblparentcommunication] ADD  DEFAULT ((0)) FOR [STS]
+Go

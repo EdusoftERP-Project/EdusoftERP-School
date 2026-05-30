@@ -1,0 +1,1707 @@
+﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasterPage/MasterPage.master" AutoEventWireup="true" CodeFile="TDSPAYMENTENTRY.aspx.cs" Inherits="Account_TDSPAYMENTENTRY" %>
+
+<asp:Content ID="Content1" ContentPlaceHolderID="ContentPlaceHolder1" runat="Server">
+    <script src="../Content/Script/DefaultScript.js" type="text/javascript"></script>
+    <script src="../Javascript/json2.js" type="text/javascript"></script>
+    <script type="text/javascript" src="../Javascript/jquery-1.7.1.min.js"></script>
+    <script src="../Javascript/jquery.alerts.js" type="text/javascript"></script>
+    <script type="text/javascript" src="../Javascript/jquery-ui-1.8.9.custom.min.js"></script>
+    <script src="../Javascript/dateInputmask.js" type="text/javascript"></script>
+    <link href="../App_Themes/Theme1/datePickerCalender.css" rel="stylesheet" type="text/css" />
+    <style>
+        .data-table {
+            font-family: Book Antiqua;
+        }
+
+        .table table-condensed {
+            font-family: Book Antiqua;
+        }
+    </style>
+
+    <link href="../Content/css/custom.css" rel="stylesheet" type="text/css" />
+    <%--==========================================JAVASCRIPT===================================================--%>
+    <script type="text/javascript" language="javascript">
+        $(document).ready(function () {
+
+            $('#txtchequeamount').change(function () {
+                $(this).val(parseFloat($(this).val()).toFixed(2))
+            });
+
+            //        $('#txtchequeno').change(function () {
+            //            $(this).val(parseFloat($(this).val()).toFixed(2))
+            //        });
+
+
+
+            BindAcadmicyear();
+            $("#txtchequedate").mask("99/99/9999", { placeholder: 'dd/mm/yyyy' });
+            $("#txtecsdate").mask("99/99/9999", { placeholder: 'dd/mm/yyyy' });
+            $('#txtbilldate').prop('disabled', 'disabled');
+            $('#txtcompanyname').prop('disabled', 'disabled');
+            $('#txtparticulars').prop('disabled', 'disabled');
+            $('#txtbillamount').prop('disabled', 'disabled');
+            $('#btndisplayandprint').prop('disabled', 'disabled');
+            $("#txtbillno").focus();
+            $('#txtbillinvoiceno').bind('keyup', function (e) {
+                debugger;
+
+                if ($('#txtbillinvoiceno')[0].value != "") {
+                    if ($('#txtbillinvoiceno')[0].value.length >= 1) {
+                        if ($('input[name=radiobutton]:checked').val() == "1") {
+                            $("#lblbillserialno").show();
+                            $("#txtbillno").show();
+                            fngetBill_Invoice_NoOnKeyPress1($('#txtbillinvoiceno'));
+                        }
+                        else if ($('input[name=radiobutton]:checked').val() == "2") {
+
+                            fngetBill_Invoice_NoOnKeyPress1($('#txtbillinvoiceno'));
+                        }
+                        else {
+                            fngetBill_Invoice_NoOnKeyPress3($('#txtbillinvoiceno'));
+                        }
+                    }
+                }
+            });
+
+            $('#txtbillno').bind('keyup', function (e) {
+
+                if ($('#txtbillno')[0].value != "") {
+                    if ($('#txtbillno')[0].value.length >= 1) {
+                        if ($('input[name=radiobutton]:checked').val() == "1" || $('input[name=radiobutton]:checked').val() == "2") {
+                            fngetBill_NoOnKeyPress($('#txtbillno'));
+
+                        }
+                    }
+                }
+            });
+            if ($('input[name=radiobutton]:checked').val() == "1") {
+                $("#txtbillno").focus();
+            }
+
+            $("#txtexpendituretype").focus();
+            $('#txtexpendituretype').bind('keyup', function (e) {
+                if ($('#txtexpendituretype')[0].value != "") {
+                    if ($('#txtexpendituretype')[0].value.length >= 1) {
+                        fngetExpenditureTypeOnKeyPress1($('#txtexpendituretype'));
+                    }
+                }
+            });
+            $("#txtbankname").focus();
+            $('#txtbankname').bind('keyup', function (e) {
+                if ($('#txtbankname')[0].value != "") {
+                    if ($('#txtbankname')[0].value.length >= 1) {
+                        fngetBankNameOnKeyPress1($('#txtbankname'));
+                    }
+                }
+            });
+            $("#txtecsbankname").focus();
+            $('#txtecsbankname').bind('keyup', function (e) {
+                if ($('#txtecsbankname')[0].value != "") {
+                    if ($('#txtecsbankname')[0].value.length >= 1) {
+                        fngetEcsBankNameOnKeyPress1($('#txtecsbankname'));
+                    }
+                }
+            });
+            $('#txtecsbankname').bind('keydown', function (e) {
+                var key = e.which;
+                if (key == 13) {
+                    e.preventDefault();
+                    if ($('#txtecsbankname')[0].value != "") {
+                        var loc_array = $('#txtecsbankname')[0].value.split('|');
+                        $('#txtecsbankname')[0].value = LTrim(RTrim(loc_array[0]));
+                        if ($('input[name=radiobutton]:checked').val() == "1") {
+                        }
+                    }
+                }
+            });
+            $('#txtbillinvoiceno').bind('keydown', function (e) {
+                debugger;
+                var key = e.which;
+                if (key == 13) {
+                    e.preventDefault();
+                    if ($('#txtbillinvoiceno')[0].value != "") {
+                        var loc_array = $('#txtbillinvoiceno')[0].value.split('|');
+                        $('#txtbillinvoiceno')[0].value = LTrim(RTrim(loc_array[0]));
+                        if ($('input[name=radiobutton]:checked').val() == "1") {
+                        }
+                    }
+                }
+            });
+            $('#txtbankname').bind('keydown', function (e) {
+                var key = e.which;
+                if (key == 13) {
+                    e.preventDefault();
+                    if ($('#txtbankname')[0].value != "") {
+                        var loc_array = $('#txtbankname')[0].value.split('|');
+                        $('#txtbankname')[0].value = LTrim(RTrim(loc_array[0]));
+                        if ($('input[name=radiobutton]:checked').val() == "1") {
+
+                        }
+                    }
+                }
+            });
+
+            $('#txtchequeamount').blur(function () {
+                checkStartPrice();
+            });
+
+            $('#txtecsamount').blur(function () {
+                checkStartPrice1();
+            });
+            document.getElementById("Radio3").checked = true;
+            $('#txtchequedate')[0].value = fngetDate();
+
+            $("#txtbillno").focus();
+
+            window.IsBankSelected = false;
+            window.Bank_Code = "0";
+
+            $('#txtbankname').on('keydown', function (e) {
+                if (e.keyCode !== 13 && e.keyCode !== 40) {
+                    window.IsBankSelected = false;
+                    window.Bank_Code = "0";
+                }
+            });
+
+
+        });
+
+        var Company_Code = 0;
+        var Bank_Code = 0;
+        var Bill_Id = 0;
+        var billEntry = 0;
+        function fnGetExistingPaymentEntryDetails() {
+            $('#table1').show();
+            $('tableexit').hide();
+            $('#autocompleteTable').show();
+            deleteRow('autocompleteTable');
+            $.ajax({
+                type: "POST",
+                url: "TDSPAYMENTENTRY.aspx/GetExistingBillPaymentDetailsforaddtable",
+                data: "{Bill_Invoice_No:'" + $('#txtbillinvoiceno')[0].value + "',Bill_No:'" + $('#hiddenBillId')[0].value + "'}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                    if (msg.d.length > 0) {
+                        $('#table1').show();
+                        $('#autocompleteTable').show();
+                        addTableRow('#autocompleteTable', msg);
+                    }
+                    else
+                        jAlert('Record not found', 'Information Message', function (r) { $('#txtbillno').focus(); });
+                },
+                error: function () {
+                    jAlert('Loading Error', 'Error Message', function (r) { });
+                }
+            });
+        }
+        function fngetBill_Invoice_NoOnKeyPress1(control) {
+            debugger;
+            if (control.value == "") {
+                jAlert('Please enter value', 'Warning Message', function (r) {
+                    control.focus();
+                });
+                return;
+            }
+            if ($(control)[0].value != "") {
+                $.ajax({
+                    type: "POST",
+                    url: "TDSPAYMENTENTRY.aspx/GetBill_Invoice_NowithDetails1",
+                    data: "{Bill_Invoice_No:'" + $(control)[0].value + "'}",
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (msg) {
+                        $(control).autocomplete({
+                            source: msg.d, selectFirst: true,
+                            select: function (event, ui) {
+                                var loc_array = ui.item.value.split('|');
+
+                                $(control)[0].value = loc_array[0];
+                                $("#hiddenCompanyExpenseCode")[0].value = LTrim(RTrim(loc_array[1]));
+                                $("#hiddenBillId")[0].value = LTrim(RTrim(loc_array[0]));
+                                $("#txtbillno")[0].value = LTrim(RTrim(loc_array[3]));
+
+
+                                if (loc_array[9] == 1) {
+                                    $('#txtbillinvoiceno').prop('disabled', 'disabled');
+                                    Bill_Id = loc_array[3];
+                                    $("#txtbillno")[0].value = LTrim(RTrim(loc_array[3]));
+                                    $("#txtbilldate")[0].value = LTrim(RTrim(loc_array[4]));
+                                    $("#txtcompanyname")[0].value = LTrim(RTrim(loc_array[2]));
+                                    Company_Code = LTrim(RTrim(loc_array[1]));
+                                    $("#txtparticulars")[0].value = LTrim(RTrim(loc_array[6]));
+                                    $("#txtbillamount")[0].value = LTrim(RTrim(loc_array[10]));
+
+                                }
+                                else {
+                                    $('#txtbillinvoiceno').prop('disabled', 'disabled');
+                                    Bill_Id = loc_array[0];
+                                    $("#txtbilldate")[0].value = LTrim(RTrim(loc_array[4]));
+                                    $("#txtcompanyname")[0].value = LTrim(RTrim(loc_array[2]));
+                                    Company_Code = LTrim(RTrim(loc_array[1]))
+
+                                    $("#txtparticulars")[0].value = LTrim(RTrim(loc_array[6]));
+                                    $("#txtbillamount")[0].value = LTrim(RTrim(loc_array[10]));
+
+                                }
+                                return false;
+                            }
+                        });
+
+                    },
+                    error: function (msg) {
+                        jAlert('Error Description:' + msg.d, 'Error Message', function (r) {
+                            control.focus();
+                        });
+                        return;
+                    }
+                });
+            }
+            $('#txtbilldate').prop('disabled', 'disabled');
+            $('#txtcompanyname').prop('disabled', 'disabled');
+            $('#txtparticulars').prop('disabled', 'disabled');
+            $('#txtbillamount').prop('disabled', 'disabled');
+        }
+        function fngetBill_NoOnKeyPress1(control) {
+            debugger;
+            if ($('#txtbillno')[0].value == "") {
+                jAlert('Please enter value', 'Warning Message', function (r) {
+                    $('#txtbillno').focus();
+                });
+                return;
+            }
+
+            if ($(control)[0].value != "") {
+                $.ajax({
+                    type: "POST",
+                    url: "TDSPAYMENTENTRY.aspx/GetBill_NowithDetails",
+                    data: "{Bill_No:'" + $(control)[0].value + "'}",
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (msg) {
+                        $(control).autocomplete({
+                            source: msg.d, selectFirst: true,
+                            select: function (event, ui) {
+                                var loc_array = ui.item.value.split('|');
+                                $(control)[0].value = loc_array[0];
+                                $("#hiddenBillId")[0].value = LTrim(RTrim(loc_array[0]));
+                                $("#txtbillno")[0].value = LTrim(RTrim(loc_array[0]));
+                                $("#txtbillinvoiceno")[0].value = LTrim(RTrim(loc_array[3]));
+                                $("#hiddenCompanyExpenseCode")[0].value = LTrim(RTrim(loc_array[1]));
+                                $('#txtbillinvoiceno').prop('disabled', 'disabled');
+                                Bill_Id = loc_array[0];
+                                $("#txtbilldate")[0].value = LTrim(RTrim(loc_array[4]));
+                                $("#txtcompanyname")[0].value = LTrim(RTrim(loc_array[2]));
+                                Company_Code = LTrim(RTrim(loc_array[1]))
+
+                                $("#txtparticulars")[0].value = LTrim(RTrim(loc_array[6]));
+                                $("#txtbillamount")[0].value = LTrim(RTrim(loc_array[10]));
+                                return false;
+                            }
+                        });
+
+                    },
+                    error: function (msg) {
+                        jAlert('Error Description:' + msg.d, 'Error Message', function (r) {
+                            control.focus();
+                        });
+                        return;
+                    }
+                });
+            }
+            $('#txtbillinvoiceno').prop('disabled', 'disabled');
+            $('#txtbilldate').prop('disabled', 'disabled');
+            $('#txtcompanyname').prop('disabled', 'disabled');
+            $('#txtparticulars').prop('disabled', 'disabled');
+            $('#txtbillamount').prop('disabled', 'disabled');
+        }
+
+        function fnchkispaid(control) {
+            debugger;
+            if ($('#txtbillno')[0].value == "") {
+                jAlert('Please enter value', 'Warning Message', function (r) {
+                    $('#txtbillno').focus();
+                });
+                return;
+            }
+            $.ajax({
+                type: "POST",
+                url: "TDSPAYMENTENTRY.aspx/chkpaid",
+                data: "{Bill_No:'" + $(control)[0].value + "',Year:'" + $("#ddlyear option:selected").val() + "'}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                    debugger;
+                    if (msg.d == "1") {
+                        jAlert("TDS PAYMENT already paid for this Bill Number.", "Warning Message", function (r) {
+                            location.reload();
+                        });
+
+                        $('#btnsubmit').prop('disabled', 'disabled');
+                    }
+                    else {
+
+
+                    }
+                }
+            });
+        }
+
+
+        function fngetBill_NoOnKeyPress(control) {
+            debugger;
+            if ($('#txtbillno')[0].value == "") {
+                jAlert('Please enter value', 'Warning Message', function (r) {
+                    $('#txtbillno').focus();
+                });
+                return;
+            }
+            if ($(control)[0].value != "") {
+                $.ajax({
+                    type: "POST",
+                    url: "TDSPAYMENTENTRY.aspx/GetBill_NowithDetails",
+                    data: "{Bill_No:'" + $(control)[0].value + "',Year:'" + $("#ddlyear option:selected").val() + "', val:'" + $('input[name=radiobutton]:checked').val() + "'}",
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (msg) {
+                        debugger;
+                        $(control).autocomplete({
+                            source: msg.d, selectFirst: true,
+                            select: function (event, ui) {
+                                var loc_array = ui.item.value.split('|');
+                                //alert('aaa');
+                                $(control)[0].value = loc_array[0];
+                                $("#hiddenBillId")[0].value = LTrim(RTrim(loc_array[0]));
+                                $("#txtbillno")[0].value = LTrim(RTrim(loc_array[0]));
+                                $("#ddlyear").attr("disabled", true);
+
+                                if ($("input[name=radiobutton]:checked").val() == "2") {
+                                    debugger;
+                                    if (LTrim(RTrim(loc_array[13])) != "0") {
+
+                                        $("#txtchequeno")[0].value = LTrim(RTrim(loc_array[13]));
+                                        $("#txtbankname")[0].value = LTrim(RTrim(loc_array[15]));
+                                        $("#txtbranch")[0].value = LTrim(RTrim(loc_array[16]));
+                                    }
+                                    else {
+                                        debugger
+                                        $('#Radio5').attr('checked', true);
+                                        OnRadioClick12(5);
+                                        $("#txttransactionid")[0].value = LTrim(RTrim(loc_array[14]));
+                                        $("#txtecsbankname")[0].value = LTrim(RTrim(loc_array[15]));
+                                        $("#txtecsaccountno")[0].value = LTrim(RTrim(loc_array[16]));
+                                    }
+
+                                }
+
+                                if (loc_array[9] == 1) {
+
+                                    $("#txtbillinvoiceno")[0].value = LTrim(RTrim(loc_array[3]));
+                                    $("#hiddenCompanyExpenseCode")[0].value = LTrim(RTrim(loc_array[1]));
+                                    $('#txtbillinvoiceno').prop('disabled', 'disabled');
+                                    Bill_Id = loc_array[0];
+                                    $("#txtbilldate")[0].value = LTrim(RTrim(loc_array[4]));
+                                    $("#txtcompanyname")[0].value = LTrim(RTrim(loc_array[2]));
+                                    Company_Code = LTrim(RTrim(loc_array[1]))
+
+                                    $("#txtparticulars")[0].value = LTrim(RTrim(loc_array[6]));
+                                    //$("#txtbillamount")[0].value = LTrim(RTrim(loc_array[10]));
+                                    $("#txtbillamount")[0].value = LTrim(RTrim(loc_array[7]));
+                                    $("#txtamttds")[0].innerHTML = LTrim(RTrim(loc_array[12]));
+                                }
+                                else {
+                                    $("#txtbillinvoiceno")[0].value = LTrim(RTrim(loc_array[3]));
+                                    $("#hiddenCompanyExpenseCode")[0].value = LTrim(RTrim(loc_array[1]));
+                                    $('#txtbillinvoiceno').prop('disabled', 'disabled');
+                                    Bill_Id = loc_array[0];
+                                    $("#txtbilldate")[0].value = LTrim(RTrim(loc_array[4]));
+                                    $("#txtcompanyname")[0].value = LTrim(RTrim(loc_array[2]));
+                                    Company_Code = LTrim(RTrim(loc_array[1]))
+
+                                    $("#txtparticulars")[0].value = LTrim(RTrim(loc_array[6]));
+                                    //$("#txtbillamount")[0].value = LTrim(RTrim(loc_array[10]));
+                                    $("#txtbillamount")[0].value = LTrim(RTrim(loc_array[7]));
+                                    $("#txtamttds")[0].innerHTML = LTrim(RTrim(loc_array[12]));
+                                }
+                                GetRAte();
+                                fnchkispaid($('#txtbillno'));
+                                return false;
+                            }
+                        });
+
+                    },
+                    error: function (msg) {
+                        jAlert('Error Description:' + msg.d, 'Error Message', function (r) {
+                            control.focus();
+                        });
+                        return;
+                    }
+                });
+            }
+            $('#txtbillinvoiceno').prop('disabled', 'disabled');
+            $('#txtbilldate').prop('disabled', 'disabled');
+            $('#txtcompanyname').prop('disabled', 'disabled');
+            $('#txtparticulars').prop('disabled', 'disabled');
+            $('#txtbillamount').prop('disabled', 'disabled');
+        }
+
+        function fngetBill_Invoice_NoOnKeyPress2(control) {
+            debugger;
+            if (control.value == "") {
+                jAlert('Please enter value', 'Warning Message', function (r) {
+                    control.focus();
+                });
+                return;
+            }
+            if ($(control)[0].value != "") {
+                $.ajax({
+                    type: "POST",
+                    url: "TDSPAYMENTENTRY.aspx/GetBill_Invoice_NowithDetails2",
+                    data: "{Bill_Invoice_No:'" + $(control)[0].value + "'}",
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (msg) {
+                        $(control).autocomplete({
+                            source: msg.d, selectFirst: true,
+                            select: function (event, ui) {
+                                var loc_array = ui.item.value.split('|');
+
+                                $(control)[0].value = loc_array[3];
+                                $("#hiddenBillId")[0].value = LTrim(RTrim(loc_array[0]));
+                                $("#txtbillno")[0].value = LTrim(RTrim(loc_array[0]));
+                                $("#txtbillinvoiceno")[0].value = LTrim(RTrim(loc_array[3]));
+                                $("#hiddenCompanyExpenseCode")[0].value = LTrim(RTrim(loc_array[1]));
+
+                                Bill_Id = loc_array[0];
+                                $("#txtbilldate")[0].value = LTrim(RTrim(loc_array[4]));
+                                $("#txtcompanyname")[0].value = LTrim(RTrim(loc_array[2]));
+                                Company_Code = LTrim(RTrim(loc_array[1]))
+
+                                $("#txtparticulars")[0].value = LTrim(RTrim(loc_array[6]));
+                                $("#txtbillamount")[0].value = LTrim(RTrim(loc_array[10]));
+                                fnGetExistingPaymentEntryDetails();
+                                return false;
+
+                            }
+                        });
+
+                    },
+                    error: function (msg) {
+                        jAlert('Error Description:' + msg.d, 'Error Message', function (r) {
+                            control.focus();
+                        });
+                        return;
+                    }
+                });
+            }
+
+            $('#txtbilldate').prop('disabled', 'disabled');
+            $('#txtcompanyname').prop('disabled', 'disabled');
+            $('#txtparticulars').prop('disabled', 'disabled');
+            $('#txtbillamount').prop('disabled', 'disabled');
+        }
+
+        function fngetBill_Invoice_NoOnKeyPress3(control) {
+
+            debugger;
+            if (control.value == "") {
+                jAlert('Please enter value', 'Warning Message', function (r) {
+                    control.focus();
+                });
+                return;
+            }
+            if ($(control)[0].value != "") {
+                $.ajax({
+                    type: "POST",
+                    url: "TDSPAYMENTENTRY.aspx/GetBill_Invoice_NowithDetails3",
+                    data: "{Bill_Invoice_No:'" + $(control)[0].value + "'}",
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (msg) {
+                        $(control).autocomplete({
+                            source: msg.d, selectFirst: true,
+                            select: function (event, ui) {
+                                var loc_array = ui.item.value.split('|');
+
+                                $(control)[0].value = loc_array[2];
+                                if (loc_array[13] == "3") {
+                                    document.getElementById("Radio3").checked = true;
+                                    document.getElementById("Radio4").checked = false;
+                                    document.getElementById("Radio5").checked = false;
+                                    $("#tblcheque").show();
+                                    $("#tblcash").hide();
+                                    $("#tblecs").hide();
+                                    Bill_Id = loc_array[0];
+                                    Company_Code = loc_array[1];
+                                    Bank_Code = loc_array[3];
+                                    billEntry = loc_array[8];
+
+                                    $("#hiddenCompanyExpenseCode")[0].value = loc_array[1];
+                                    $('#hiddenBillId')[0].value = LTrim(RTrim(loc_array[0]));
+                                    $("#hiddenBillEntryNo")[0].value = loc_array[0];
+                                    $("#txtbilldate")[0].value = LTrim(RTrim(loc_array[4]));
+                                    $("#txtcompanyname")[0].value = LTrim(RTrim(loc_array[5]));
+                                    $("#txtparticulars")[0].value = LTrim(RTrim(loc_array[6]));
+                                    $("#txtbillamount")[0].value = LTrim(RTrim(loc_array[7]));
+                                    $("#txtbankname")[0].value = LTrim(RTrim(loc_array[8]));
+                                    $("#txtbranch")[0].value = LTrim(RTrim(loc_array[9]));
+                                    $("#txtchequedate")[0].value = LTrim(RTrim(loc_array[10]));
+                                    $("#txtchequeno")[0].value = LTrim(RTrim(loc_array[11]));
+                                    $("#txtchequeamount")[0].value = LTrim(RTrim(loc_array[12]));
+                                    $("#hiddenPaymentId")[0].value = LTrim(RTrim(loc_array[23]));
+                                }
+                                else if (loc_array[13] == "4") {
+                                    document.getElementById("Radio3").checked = false;
+                                    document.getElementById("Radio4").checked = true;
+                                    document.getElementById("Radio5").checked = false;
+                                    $("#tblcheque").hide();
+                                    $("#tblcash").show();
+                                    $("#tblecs").hide();
+                                    Bill_Id = loc_array[0];
+
+                                    Company_Code = loc_array[1];
+                                    Bank_Code = loc_array[3];
+                                    billEntry = loc_array[8];
+                                    $('#hiddenBillId')[0].value = LTrim(RTrim(loc_array[0]));
+                                    $("#hiddenCompanyExpenseCode")[0].value = loc_array[1];
+                                    $("#hiddenBillEntryNo")[0].value = loc_array[0];
+                                    $("#txtbilldate")[0].value = LTrim(RTrim(loc_array[4]));
+                                    $('#txtbillinvoiceno')[0].value = loc_array[2];
+                                    $("#txtcompanyname")[0].value = LTrim(RTrim(loc_array[5]));
+                                    $("#txtparticulars")[0].value = LTrim(RTrim(loc_array[6]));
+                                    $("#txtbillamount")[0].value = LTrim(RTrim(loc_array[7]));
+
+                                    $("#txtvoucherno")[0].value = LTrim(RTrim(loc_array[14]));
+                                    $("#txtname")[0].value = LTrim(RTrim(loc_array[15]));
+                                    $("#txtidname")[0].value = LTrim(RTrim(loc_array[16]));
+                                    $("#txtidno")[0].value = LTrim(RTrim(loc_array[17]));
+
+                                    $("#txtcashamount")[0].value = LTrim(RTrim(loc_array[19]));
+                                    $("#hiddenPaymentId")[0].value = LTrim(RTrim(loc_array[23]));
+
+
+                                }
+                                else {
+                                    document.getElementById("Radio3").checked = false;
+                                    document.getElementById("Radio4").checked = false;
+                                    document.getElementById("Radio5").checked = true;
+                                    $("#tblcheque").hide();
+                                    $("#tblcash").hide();
+                                    $("#tblecs").show();
+                                    Bill_Id = loc_array[0];
+                                    Company_Code = loc_array[1];
+                                    Bank_Code = loc_array[3];
+                                    billEntry = loc_array[8];
+
+
+                                    $("#hiddenCompanyExpenseCode")[0].value = loc_array[1];
+                                    $('#hiddenBillId')[0].value = LTrim(RTrim(loc_array[0]));
+                                    $("#hiddenBillEntryNo")[0].value = loc_array[0];
+                                    $("#txtbilldate")[0].value = LTrim(RTrim(loc_array[4]));
+                                    $("#txtcompanyname")[0].value = LTrim(RTrim(loc_array[5]));
+                                    $("#txtparticulars")[0].value = LTrim(RTrim(loc_array[6]));
+                                    $("#txtbillamount")[0].value = LTrim(RTrim(loc_array[7]));
+                                    $("#txtecsbankname")[0].value = LTrim(RTrim(loc_array[8]));
+                                    $("#txtecsaccountno")[0].value = LTrim(RTrim(loc_array[20]));
+                                    $("#txtecsdate")[0].value = LTrim(RTrim(loc_array[21]));
+                                    $("#txtecsamount")[0].value = LTrim(RTrim(loc_array[22]));
+                                    $("#hiddenPaymentId")[0].value = LTrim(RTrim(loc_array[23]));
+                                }
+
+                                return false;
+                            }
+                        });
+
+                    },
+                    error: function (msg) {
+                        jAlert('Error Description:' + msg.d, 'Error Message', function (r) {
+                            control.focus();
+                        });
+                        return;
+                    }
+                });
+            }
+            $('#txtbilldate').prop('disabled', 'disabled');
+            $('#txtcompanyname').prop('disabled', 'disabled');
+            $('#txtparticulars').prop('disabled', 'disabled');
+            $('#txtbillamount').prop('disabled', 'disabled');
+        }
+        function fngetBankNameOnKeyPress1(control) {
+            if (control.value == "") {
+                jAlert('Please enter value', 'Warning Message', function (r) {
+                    control.focus();
+                });
+                return;
+            }
+            if ($(control)[0].value != "") {
+                $.ajax({
+                    type: "POST",
+                    url: "TDSPAYMENTENTRY.aspx/GetBank_NamewithDetails",
+                    data: "{Bank_Name:'" + $(control)[0].value + "'}",
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (msg) {
+                        $(control).autocomplete({
+                            source: msg.d, selectFirst: true,
+                            select: function (event, ui) {
+                                var loc_array = ui.item.value.split('|');
+
+                                $(control)[0].value = loc_array[1];
+                                Bank_Code = loc_array[0];
+                                window.IsBankSelected = true;   // ✅ REQUIRED
+                                $("#txtbankname")[0].value = LTrim(RTrim(loc_array[1]));
+                                $("#txtbranch")[0].value = LTrim(RTrim(loc_array[3]));
+                                $("#hiddenBankId")[0].value = loc_array[0];
+                                $("#hiddenBankBrach")[0].value = loc_array[2];
+                                
+                                return false;
+                            }
+                        });
+
+                    },
+                    error: function (msg) {
+                        jAlert('Error Description:' + msg.d, 'Error Message', function (r) {
+                            control.focus();
+                        });
+                        return;
+                    }
+                });
+            }
+        }
+        function fngetEcsBankNameOnKeyPress1(control) {
+            if (control.value == "") {
+                jAlert('Please enter value', 'Warning Message', function (r) {
+                    control.focus();
+                });
+                return;
+            }
+            if ($(control)[0].value != "") {
+                $.ajax({
+                    type: "POST",
+                    url: "TDSPAYMENTENTRY.aspx/GetEcsBank_NamewithDetails",
+                    data: "{Bank_Name:'" + $(control)[0].value + "'}",
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (msg) {
+                        $(control).autocomplete({
+                            source: msg.d, selectFirst: true,
+                            select: function (event, ui) {
+                                var loc_array = ui.item.value.split('|');
+                                $(control)[0].value = loc_array[1];
+                                Bank_Code = loc_array[0];
+                                window.IsBankSelected = true;
+                                //$("#txtecsbankname")[0].value = LTrim(RTrim(loc_array[1]));
+                                $("#txtecsbankname")[0].value = LTrim(RTrim(loc_array[2]));
+                                /* $("#txtecsaccountno")[0].value = LTrim(RTrim(loc_array[3]));*/
+                                $("#txtecsaccountno")[0].value = LTrim(RTrim(loc_array[4]));
+                                // $("#hiddenBankId")[0].value = loc_array[0];
+
+
+                                $("#txttransactionid").prop("disabled", false);
+                                //
+                                $("#txtbankname")[0].value = LTrim(RTrim(loc_array[2]));
+                                $("#txtbranch")[0].value = LTrim(RTrim(loc_array[3]));
+                                $("#hiddenBankId")[0].value = loc_array[0];
+                                return false;
+                            }
+                        });
+
+                    },
+                    error: function (msg) {
+                        jAlert('Error Description:' + msg.d, 'Error Message', function (r) {
+                            control.focus();
+                        });
+                        return;
+                    }
+                });
+            }
+        }
+        function OnRadioClick(ratio) {
+
+            $('#txtbillinvoiceno').prop('disabled', null);
+            $('#hiddenCompanyExpenseCode')[0].value = "";
+            $('#table1 input:text').each(function (index) {
+                var textbox = $(this)[0];
+                textbox.value = "";
+
+            });
+            $('#table1 input:text').each(function (index) {
+                var textbox = $(this)[0];
+                textbox.value = "";
+
+            });
+            $('#table1').show();
+            $('#autocompleteTable').hide();
+            $('#tableexit').show();
+
+            $('#btnsubmit').prop('disabled', null);
+
+            if (ratio.value == "2") {
+                $('#btnsubmit').prop('disabled', null);
+                $("#lblbillserialno").show();
+                $("#txtbillno").show();
+                $('#tableexit').show();
+
+                if ($('#txtbillinvoiceno')[0].value != "") {
+                    if ($('#txtbillinvoiceno')[0].value.length > 1) {
+
+                    }
+                }
+                $("#tblcheque").hide();
+                $("#table2").hide();
+                $("#tblcash").hide();
+                $("#tblecs").hide();
+                $('#autocompleteTable').hide();
+            }
+
+            $('#btnsubmit').prop('disabled', null);
+
+            $('#btnsubmit').prop('disabled', null);
+            if (ratio.value == "3") {
+                if ($('#txtbillinvoiceno')[0].value != "") {
+                    if ($('#txtbillinvoiceno')[0].value.length > 1) {
+                    }
+                }
+            }
+            $('#btnsubmit').prop('disabled', null);
+            if (ratio.value == "3") {
+                $('#rbtdelete').attr('checked', 'checked');
+                $('#rbtnew1').prop('checked', null);
+                $('#rbtexisting').prop('checked', null);
+                $('#btnsubmit')[0].value = "DELETE";
+                $('#btndisplayandprint').prop('disabled', 'disabled');
+            }
+            else if (ratio.value == "2") {
+                $('#btnsubmit')[0].value = "UPDATE";
+                $('#btnsubmit').prop('disabled', null);
+                $("#tblcheque").show();
+                $("#tblecs").hide();
+                $('#tableexit').show();
+                $('#Radio3').show();
+                $('#Radio5').show();
+                $("#table2").show();
+            }
+            else {
+                $('#btnsubmit')[0].value = "SUBMIT";
+                $('#rbtnew1').attr('checked', 'checked');
+                $('#rbtexisting').prop('checked', null);
+                $('#txtbillinvoiceno').attr('disabled', null);
+                $('#txtbillno').show();
+                $('#lblbillserialno').show();
+                $('#tableexit').show();
+                $('#Radio3').attr('checked', 'checked');
+                $('#autocompleteTable').hide();
+                $("#table2").hide();
+                $("#tblcheque").show();
+
+            }
+
+            $('#txtbillinvoiceno')[0].value = "";
+            $('#txtbilldate')[0].value = fngetDate();
+            $('#txtcompanyname')[0].value = "";
+            $('#txtparticulars')[0].value = "";
+            $('#txtbillamount')[0].value = "";
+            $('#txtbankname')[0].value = "";
+            $('#txtbranch')[0].value = "";
+            $('#txtchequeno')[0].value = "";
+            $('#txtchequeamount')[0].value = "";
+            $("#hiddenCompanyExpenseCode")[0].value = "";
+            $('#txtecsbankname')[0].value = "";
+            $('#txtecsaccountno')[0].value = "";
+            $('#txtecsamount')[0].value = "";;
+            $('#txtPreviousPaidAmount').text('');
+            $('#txtbillno').focus();
+            $('#tableexit').show();
+            $('#txtchequedate')[0].value = fngetDate();
+            $('#txtecsdate')[0].value = fngetDate();
+
+        }
+
+        function checkStartPrice() {
+            if (parseInt($('#txtchequeamount')[0].value) > parseInt($('#txtbillamount')[0].value) || parseInt($('#txtchequeamount')[0].value) <= "0") {
+
+                jAlert('Please enter proper cheque amount.', 'Warning Message', function (r) {
+                    $('#txtchequeamount').focus();
+                    $('#txtchequeamount')[0].value = "";
+                });
+
+            }
+        }
+
+        function DoCalculationBlurCheque(control) {
+            var b = "false";
+            if (control.value != "") {
+                if (control.selector == "#txtchequeamount") {
+                    if (parseInt($('#txtchequeamount')[0].value) > parseInt($('#txtbillamount')[0].value)) {
+                        jAlert('Please enter proper amount.', 'Warning Message', function (r) {
+                            $('#txtchequeamount').focus();
+                        });
+                        $('#btnsubmit').prop('disabled', 'disabled');
+                        OnRadioClick("1");
+                    }
+                    else
+                        b = "true";
+                }
+            }
+            return b;
+        }
+        function DoCalculationBlurEcs(control) {
+            var b = "false";
+            if (control.value != "") {
+                if (control.selector == "#txtecsamount") {
+                    if (parseInt($('#txtecsamount')[0].value) > parseInt($('#txtbillamount')[0].value)) {
+                        jAlert('Please enter proper amount.', 'Warning Message', function (r) {
+                            $('#txtecsamount').focus();
+                        });
+                        $('#btnsubmit').prop('disabled', 'disabled');
+                        OnRadioClick("1");
+                    }
+                    else
+                        b = "true";
+                }
+            }
+            return b;
+        }
+
+        function fninsertbillpaymententrydetails() {
+            debugger;
+            if ($('input[name=rdCashCheque]:checked').val() == "5") {
+                $('#txtchequeno')[0].value = $('#txttransactionid')[0].value;
+            }
+
+                
+            $('#btndisplayandprint').prop('disabled', null);
+            var ListDetails = [
+
+                $('#txtbillinvoiceno')[0].value,
+                $('#txtbilldate')[0].value,
+                $('#txtcompanyname')[0].value,
+                $('#txtparticulars')[0].value,
+                $('#txtbillamount')[0].value,
+                $('#txtbankname')[0].value,
+                $('#txtbranch')[0].value,
+                $('#txtchequedate')[0].value,
+                $('#txtchequeno')[0].value,
+                $('#txtchequeamount')[0].value,
+                $('#txtamttds')[0].value,          //10 rate
+                $('input[name=radiobutton]:checked').val(),
+                $("#hiddenCompanyExpenseCode")[0].value, //12
+                billEntry,   //13
+                $("#hiddenBillId")[0].value,
+                $("#hiddenBankId")[0].value, //15
+                $('input[name=rdCashCheque]:checked').val(),
+                $('#txtecsdate')[0].value,
+                $('#txtecsamount')[0].value,//18
+                $("#hiddenPaymentId")[0].value, //19
+                $('#txtbillno')[0].value,      //20
+                $("#ddlyear option:selected").val(), //21
+                $('#txtrateoftds')[0].value,   //22
+                $('#txttransactionid')[0].value,//23
+                $('#txtecsaccountno')[0].value,  //24
+                $('#hiddenBankBrach')[0].value//25
+            ];
+            var jsonText = JSON.stringify({ ilist: ListDetails });
+            $.ajax({
+                type: "POST",
+                data: jsonText,
+                url: "TDSPAYMENTENTRY.aspx/InsertupdateBillPaymenEntryDetails",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                    if (msg.d != "") {
+                        if (msg.d != "Error") {
+                            switch (msg.d) {
+                                case "150":
+                                    jAlert('Bill Payment Entry already exists.', 'Information Message', function (r) {
+                                    });
+                                    break;
+                                case "100":
+                                    jAlert('TDS Payment Entry inserted.', 'Information Message', function (r) {
+                                        $('#btnsubmit').prop('disabled', 'disabled');
+                                    });
+                                    break;
+                                case "50":
+                                    jAlert('TDS Payment Entry updated.', 'Information Message', function (r) {
+                                    });
+                                    break;
+                                case "30":
+                                    jAlert('TDS Payment Entry deleted.', 'Information Message', function (r) {
+                                    });
+                                    break;
+                                default:
+                                    jAlert('TDS Payment Entry not updated.', 'Information Message', function (r) {
+                                    });
+                                    break;
+                            }
+                        }
+                        else {
+                            jAlert('Error occured while inserting Bill Payment Entry details', 'Error Message', function (r) {
+                            });
+                            return;
+                        }
+                    }
+                    else {
+                        jAlert('Operation not executed, contact to administrator..', 'Error Message', function (r) {
+                        });
+                        return;
+                    }
+                },
+                error: function (msg) {
+                    jAlert('Error Description:' + msg.d, 'Error Message', function (r) {
+                    });
+                    return;
+                }
+            });
+            $('#btnsubmit').prop('disabled', 'disabled');
+        }
+
+        function Update(Bill_Id) {
+            $.ajax({
+                type: "POST",
+                url: "TDSPAYMENTENTRY.aspx/GetBill_Invoice_NoForUpdate",
+                data: "{Bill_No:'" + Bill_Id + "'}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                    if (msg.d.length > 0) {
+                        $('#table1').show();
+                        $('#autocompleteTable').hide();
+                        AssignvalueTextBoxes(msg.d[0]);
+                    }
+                    else
+                        jAlert('Record not found', 'Information Message', function (r) {
+                            $('#txtbillinvoiceno').focus();
+                        });
+                },
+                error: function () {
+                    jAlert('Loading Error', 'Error Message', function (r) { $('#txtname').focus(); });
+                }
+            });
+        }
+
+        function AssignvalueTextBoxes(item) {
+            if (item.isbounced == "3") {
+                $('#tblcheque').show();
+                $('#tblcash').hide();
+                $('#tblecs').hide();
+                $('#txtbankname')[0].value = item.BankName;
+                $('#txtbranch')[0].value = item.BranchName;
+                $('#txtchequedate')[0].value = item.ChequeDate;
+                $('#txtchequeno')[0].value = item.ChequeNo;
+                $('#txtchequeamount')[0].value = item.Amount;
+            }
+            else if (item.isbounced == "4") {
+                $('#tblcheque').hide();
+                $('#tblcash').show();
+                $('#tblecs').hide();
+                $('#txtvoucherno')[0].value = item.VoucherNo;
+                $('#txtname')[0].value = item.Name;
+                $('#txtidno')[0].value = item.ID;
+
+                $('#txtcashamount')[0].value = item.AmountToPay;
+            }
+            else {
+                $('#tblcheque').hide();
+                $('#tblcash').hide();
+                $('#tblecs').show();
+                $('#txtecsbankname')[0].value = item.BankName;
+                $('#txtecsaccountno')[0].value = item.MM;
+                $('#txtecsdate')[0].value = item.DueDate;
+                $('#txtecsamount')[0].value = item.DiscountFee;
+            }
+            $('#tableexit').show();
+            $('#btnsubmit')[0].value = "UPDATE";
+
+            $('#hiddenCompanyExpenseCode')[0].value = item.Company_Expense_Code;
+            $('#hiddenBillEntryNo')[0].value = item.Bill_No;
+            $('#hiddenBankId')[0].value = item.BatchCode;
+            $('#hiddenPaymentId')[0].value = item.Is_BillPaid_UnPaid1;
+            $('#hiddenExpenditureCode')[0].value = item.Expenditure_Code;
+        }
+
+
+        function addTableRow(jQtable, msg) {
+            var table = document.getElementById(jQtable.replace('#', ''));
+            jQtable = $(jQtable);
+
+            for (var z = 0; z < msg.d.length; z++) {
+                var count = table.rows.length;
+                jQtable.each(function () {
+                    var $table = $(this);
+                    var n = $('tr:last td', this).length + 1;
+                    var tds;
+                    if (((count) % 2) === 0)
+                        tds = "<tr class='odd'>";
+                    else
+                        tds = "<tr class='even'>";
+
+                    for (var i = 0; i < n; i++) {
+                        switch (i) {
+                            case 0:
+                                tds += "<td style='width:5%;font-weight:bold; color:Navy' align='center'>";
+                                tds += count;
+                                tds += "</td>";
+                                break;
+                            case 1:
+                                tds += "<td style='width:5%;font-weight:bold; color:Navy' align='center'>";
+                                tds += msg.d[z].Bill_Invoice_No;
+                                tds += "</td>";
+                                break;
+                            case 2:
+                                if (msg.d[z].isInOutPaid == "3") {
+                                    tds += "<td style='width:30%;font-weight:bold; color:Navy' align='center'>";
+                                    tds += msg.d[z].ChequeDate;
+                                    tds += "</td>";
+                                }
+                                else if (msg.d[z].isInOutPaid == "4") {
+                                    tds += "<td style='width:30%;font-weight:bold; color:Navy' align='center'>";
+                                    tds += msg.d[z].Datenew;
+                                    tds += "</td>";
+                                }
+                                else {
+                                    tds += "<td style='width:30%;font-weight:bold; color:Navy' align='center'>";
+                                    tds += msg.d[z].Date;
+                                    tds += "</td>";
+                                }
+                                break;
+                            case 3:
+                                tds += "<td style='width:20%;font-weight:bold; color:Navy' align='center'>";
+                                tds += msg.d[z].BankName;
+                                tds += "</td>";
+                                break;
+                            case 4:
+                                if (msg.d[z].isInOutPaid == "3") {
+                                    tds += "<td style='width:30%;font-weight:bold; color:Navy' align='center'>";
+                                    tds += msg.d[z].ChequeNo;
+                                    tds += "</td>";
+                                }
+                                else if (msg.d[z].isInOutPaid == "4") {
+                                    tds += "<td style='width:30%;font-weight:bold; color:Navy' align='center'>";
+                                    tds += msg.d[z].Colnum;
+                                    tds += "</td>";
+                                }
+                                else {
+                                    tds += "<td style='width:30%;font-weight:bold; color:Navy' align='center'>";
+                                    tds += msg.d[z].NO;
+                                    tds += "</td>";
+                                }
+                                break;
+                            case 5:
+                                if (msg.d[z].isInOutPaid == "3") {
+                                    tds += "<td style='width:30%;font-weight:bold; color:Navy' align='center'>";
+                                    tds += "Cheque";
+                                    tds += "</td>";
+                                }
+                                else if (msg.d[z].isInOutPaid == "4") {
+                                    tds += "<td style='width:30%;font-weight:bold; color:Navy' align='center'>";
+                                    tds += "Cash";
+                                    tds += "</td>";
+                                }
+                                else {
+                                    tds += "<td style='width:30%;font-weight:bold; color:Navy' align='center'>";
+                                    tds += "ECS";
+                                    tds += "</td>";
+                                }
+                                break;
+                            case 6:
+                                tds += "<td style='width:5%; 'align='center' >";
+                                var Access = '<%= Session["Access"] %>';
+                                tds += "<a href='#' onclick='Update(" + msg.d[z].Bill_No + ")' class='table-edit'></a>"
+                                tds += "</td>";
+                                break;
+                        }
+                    }
+                    tds += '</tr>';
+
+                    if ($('tbody', this).length > 0) {
+                        $('tbody', this).append(tds);
+                    }
+                    else {
+                        $(this).append(tds);
+                    }
+                });
+            }
+
+            // TOTAL DETAIL ROW
+            jQtable.each(function () {
+                var $table = $(this);
+                var n = $('tr:last td', this).length + 1;
+                var tds;
+                if (((count) % 2) === 0)
+                    tds = "<tr class='odd'>";
+                else
+                    tds = "<tr class='even'>";
+
+                for (var i = 0; i < n; i++) {
+                    switch (i) {
+                        case 2:
+                            tds += "<td colspan='4' align='right'>TOTAL";
+
+                            tds += "</td>";
+                            break;
+                        case 3:
+                            tds += "<td style='width:5%;'align='center' >";
+                            tds += msg.d[(z - 1)].TotalFee;
+                            tds += "</td>";
+                            break;
+                        case 9:
+                            tds += "<td style='width:5%;'align='center' >";
+                            tds += "</td>";
+                            break;
+
+                    }
+                }
+                tds += '</tr>';
+                //total
+                if ($('tbody', this).length > 0) {
+                    $('tbody', this).append(tds);
+                }
+                else {
+                    $(this).append(tds);
+                }
+            });
+        }
+
+        function deleteRow(tableID) {
+            try {
+                var table = document.getElementById(tableID);
+                var rowCount = table.rows.length;
+
+                for (var i = 1; i < rowCount; i++) {
+                    var row = table.rows[i];
+
+                    table.deleteRow(i);
+                    rowCount--;
+                    i--;
+                }
+            }
+            catch (e) {
+                alert(e);
+            }
+        }
+
+
+        function OnRadioClick_Add() {
+            document.getElementById("rbtnew1").checked = true;
+        }
+        function OnRadioClick12(ratio) {
+            if (ratio.value == "4") {
+                $("#tblcash").show();
+                $("#tblcheque").hide();
+                $("#tblecs").hide();
+                $('#txtchequedate')[0].value = fngetDate();
+
+                $('#txtecsdate')[0].value = fngetDate();
+            }
+            else if (ratio.value == "3") {
+                $("#tblcash").hide();
+                $("#tblecs").hide();
+                $("#tblcheque").show();
+                $('#txtchequedate')[0].value = fngetDate();
+
+                $('#txtecsdate')[0].value = fngetDate();
+                $('#txtecsbankname')[0].value = "";
+                $('#txtecsaccountno')[0].value = "";
+                $('#txttransactionid')[0].value = "";
+            }
+            else {
+                $("#tblcash").hide();
+                $("#tblecs").show();
+                $("#tblcheque").hide();
+                $('#txtchequedate')[0].value = fngetDate();
+
+                $('#txtecsdate')[0].value = fngetDate();
+                $('#txtbankname')[0].value = "";
+                $('#txtbranch')[0].value = "";
+                $('#txtchequeno')[0].value = "";
+                
+            }
+        }
+
+        function getExcelFile(FileId) {
+            debugger;
+            var frmWindow = getIFrameWindow();
+            var fileName = frmWindow.document.getElementById("fileId");
+
+            fileName.value = 0;
+
+            var frm = frmWindow.document.getElementById("frmFile");
+            frm.submit();
+        }
+        function getExcelFile(FileId, DocName) {
+            debugger;
+            var frmWindow = getIFrameWindow();
+            var fileName = frmWindow.document.getElementById("fileId");
+            var docName = frmWindow.document.getElementById("docName");
+            fileName.value = encodeURI(FileId);
+            docName.value = encodeURI(DocName);
+            var frm = frmWindow.document.getElementById("frmFile");
+            frm.submit();
+        }
+        function getIFrameWindow() {
+            var ifr = document.getElementById("fileFrame");
+            if (!ifr) {
+                createFrame();
+            }
+            var wnd = window.frames["fileFrame"];
+            return wnd;
+        }
+        function createFrame() {
+            var frame = document.createElement("iframe");
+            frame.name = "fileFrame";
+            frame.id = "fileFrame";
+
+            document.body.appendChild(frame);
+            generateIFrameContent();
+            frame.style.width = "0px";
+            frame.style.height = "0px";
+            frame.style.border = "0px";
+        }
+        function generateIFrameContent() {
+            debugger;
+            var frameWindow = window.frames["fileFrame"];
+            var content = "<form id='frmFile' method='post' enctype='application/data' action='DownloadFileHandler.ashx?FileName=Billpaymentreceipt.html'><input type='text' id='fileId' name='fileId' /><input type='text' id='docName' name='docName' /></form>";
+            frameWindow.document.open();
+            frameWindow.document.write(content);
+            frameWindow.document.close();
+        }
+
+        function BindAcadmicyear() {
+            debugger;
+            $.ajax({
+                type: "POST",
+                url: "BillEntry.aspx/GetAcadmicYear",
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                    if (msg != null) {
+                        if (msg.d != null) {
+                            if (msg.d.length > 0) {
+                                $('#ddlyear').get(0).options.length = 0;
+                                var selectedyear = "";
+                                $.each(msg.d, function (index, item) {
+                                    if (item.Isselected) {
+                                        selectedyear = item.ID;
+                                    }
+                                    $('#ddlyear').get(0).options[$('#ddlyear').get(0).options.length] = new Option(item.Acadmicyear, item.ID);
+
+                                });
+
+                                $("#ddlyear")[0].value = selectedyear;
+                            }
+
+                        }
+                    }
+                },
+                error: function (msg) {
+                    jAlert('Error Discription:' + msg.d, 'Error Message', function (r) {
+                        $('#ddlyear').focus();
+                    });
+                    return;
+                }
+            });
+        }
+
+
+        function fnCheckDate() {
+
+            if (parseFloat($("#txtchequeamount")[0].value) > parseFloat($("#txtamttds")[0].value)) {
+
+                jAlert("Please Check Amount", "Message", function () {
+                });
+            }
+
+            // ---- Payment Mode ----
+            if ($("#ddlTransactionMode").val() == "0") {
+                jAlert("Please select Payment Mode", "Information", function () {
+                    $("#ddlTransactionMode").focus();
+                });
+                return false;
+            }
+
+            // ---- Bank ----
+            if (!window.IsBankSelected || window.Bank_Code == "0") {
+                jAlert("Please select Bank Name from the list using ↓ and Enter", "Information", function () {
+                    $("#txtbankname").focus();
+                });
+                return false;
+            }
+
+            // ---- Account ----
+            if ($("#ddlAccount").val() == "0") {
+                jAlert("Please select Account Number", "Information", function () {
+                    $("#ddlAccount").focus();
+                });
+                return false;
+            }
+
+            var mode = $("input[name='rdCashCheque']:checked").val();
+
+            /* =========================
+               CHEQUE VALIDATION (3)
+            ========================= */
+            if (mode === "3") {
+
+                var chequeNo = $("#txtchequeno").val().trim();
+
+                if (chequeNo === "") {
+                    jAlert("Please enter Cheque Number", "Information", function () {
+                        $("#txtchequeno").focus();
+                    });
+                    return false;
+                }
+
+                // 🔒 EXACTLY 6 DIGITS
+                if (!/^\d{6}$/.test(chequeNo)) {
+                    jAlert("Cheque Number must be exactly 6 digits", "Information", function () {
+                        $("#txtchequeno").focus();
+                    });
+                    return false;
+                }
+
+                if ($("#txtchequedate").val().trim() === "") {
+                    jAlert("Please select Cheque Date", "Information", function () {
+                        $("#txtchequedate").focus();
+                    });
+                    return false;
+                }
+            }
+
+            /* =========================
+               ECS VALIDATION (5)
+            ========================= */
+            else if (mode === "5") {
+
+                var txnId = $("#txttransactionid").val().trim();
+
+                if (txnId === "") {
+                    jAlert("Please enter Transaction Reference Number", "Information", function () {
+                        $("#txttransactionid").focus();
+                    });
+                    return false;
+                }
+
+                // 🔒 12 TO 16 CHARACTERS
+                if (txnId.length < 12 || txnId.length > 16) {
+                    jAlert("Transaction ID must be between 12 and 16 characters", "Information", function () {
+                        $("#txttransactionid").focus();
+                    });
+                    return false;
+                }
+
+                if ($("#txtecsdate").val().trim() === "") {
+                    jAlert("Please select Transaction Date", "Information", function () {
+                        $("#txtecsdate").focus();
+                    });
+                    return false;
+                }
+            }
+
+
+
+            var date = "";
+
+            if ($("input[name=rdCashCheque]:checked").val() == "3") {
+                date = $("#txtbilldate")[0].value;
+            }
+            else {
+                date = $("#txtbilldate")[0].value;
+            }
+
+            $.ajax({
+                type: "POST",
+                url: "TDSPAYMENTENTRY.aspx/ValidateDate",
+                data: "{Date:'" + date + "',Year:'" + $("#ddlyear option:selected").val() + "'}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                    if (msg.d == "-100") {
+                        jAlert("Please Select Proper Financial Year", "Warning Message", function (r) {
+                            $("#txtdate").focus();
+                        });
+                    }
+                    else {
+                        fninsertbillpaymententrydetails();
+                    }
+                },
+                error: function (msg) {
+                }
+            });
+
+        }
+
+        //Neeraj
+        function GetRAte() {
+            debugger;
+            var Rate = $('#txtbillno')[0].value;
+            $.ajax({
+                type: "POST",
+                url: "TDSPAYMENTENTRY.aspx/getrate",
+                data: "{rate:'" + Rate + "' }",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                    debugger;
+                    if (msg.d == "") {
+                        jAlert("Please Enter Rate Of TDS Amount", "Warning Message", function (r) {
+                        });
+                    }
+                    else {
+                        debugger;
+
+                        //var ff = msg.d;
+                        //  var loc_array = ff[0].split(':');
+                        var totalgrade = 0;
+                        var loc_array = JSON.parse(msg.d)[0].ratetds.split(',')
+                        var rowCount = loc_array.length;
+                        for (var i = 1; i < rowCount; i++) {
+                            if (loc_array[i] != "") {
+                                totalgrade += parseFloat(loc_array[i]);
+                            }
+                        }
+                        ///  var jan = JSON.parse(msg.d)[0].ratetds;
+                        var jan = totalgrade.toFixed(2);
+                        jan = jan + "%";
+                        $("#txtrateoftds")[0].value = jan;
+                        var jan2 = JSON.parse(msg.d)[0].TDSAMT;
+                        $("#txtamttds")[0].value = jan2;
+                        $("#txtecsamount")[0].value = jan2;
+                        $("#txtchequeamount")[0].value = jan2;
+
+                    }
+                }
+            });
+        }
+
+        function Calculation() {
+            debugger;
+            var TDSAMT = parseFloat($("#txtamttds")[0].value);
+            var rate = parseFloat($("#txtrateoftds")[0].value);
+            var billamt = parseFloat($("#txtbillamount")[0].value);
+
+            $("#txtamttds")[0].value = (rate * billamt) / 100;
+        }
+
+    </script>
+
+    <%--==============================================HTML===========================================================--%>
+
+    <input type="hidden" id="hiddenCompanyExpenseCode" enableviewstate="true" />
+    <input type="hidden" id="hiddenExpenditureCode" enableviewstate="true" />
+    <input type="hidden" id="hiddenBillEntryNo" enableviewstate="true" />
+    <input type="hidden" id="hiddenBankId" enableviewstate="true" />
+    <input type="hidden" id="hiddenBankBrach" enableviewstate="true" />
+    <input type="hidden" id="hiddenBillId" enableviewstate="true" />
+    <input type="hidden" id="hiddenPaymentId" enableviewstate="true" />
+    <input type="hidden" value="Account" class="pageHead" />
+    <span style="color: maroon; font-family: Book Antiqua; font-size: medium;" id="SpanTitle">Purchase >> TDS PAYMENT ENTRY</span>
+    <div>
+        <table class="data-table" style="width: 100%; display: none;">
+            <tr>
+                <td style="color: black;" align="center" class="pageheader" valign="middle">
+                    <input type="radio" value="1" id="rbtnew1" checked="checked" class="inputRadio" name="radiobutton"
+                        onclick="OnRadioClick(this);" />&nbsp;&nbsp;<span style="font-family: Book Antiqua;">ADD</span>&nbsp&nbsp
+                        <input type="radio" value="2" id="rbtexisting" class="inputRadio" name="radiobutton" onclick="OnRadioClick(this);" />&nbsp;&nbsp;<span style="font-family: Book Antiqua;">UPDATE</span>&nbsp&nbsp
+                </td>
+            </tr>
+        </table>
+        <table class="data-table" id="table1" style="width: 100%; margin-bottom: 0px;">
+            <tr>
+                <td class="pagedivheader" colspan="4">TDS Payment Details
+                </td>
+            </tr>
+            <tr>
+                <td style="width: 18%; padding-left: 8%" id="Td1">Finacial Year&nbsp;&nbsp;
+                </td>
+                <td>
+                    <select class="form-control input-sm" id="ddlyear" style="width: 30%;">
+                        <option>Select</option>
+                    </select>
+                </td>
+                <td colspan="2"></td>
+            </tr>
+            <tr>
+                <td style="width: 18%; padding-left: 8%" id="lblbillserialno">Bill Serial No&nbsp;&nbsp;
+                </td>
+                <td style="width: 40%;">
+                    <input id="txtbillno" onfocus="DoFocus(this);" onblur="DoBlur(this);" onkeydown="fnNumericvalidation1(this);" class="form-control input-sm"
+                        style="width: 30%;" />
+                </td>
+                <td colspan="2"></td>
+            </tr>
+            <tr>
+                <td class="pagedivheader" colspan="4">Bill Details
+                </td>
+            </tr>
+            <tr>
+                <td style="width: 18%; padding-left: 8%">Bill/Invoice No&nbsp;<label id="lblstar" style="color: Red">
+                    *</label>&nbsp;
+                </td>
+                <td>
+                    <input id="txtbillinvoiceno" onfocus="DoFocus(this);" onblur="DoBlur(this);" class="form-control input-sm"
+                        style="width: 30%;" />
+                </td>
+
+                <td style="width: 18%; padding-left: 8%">Date&nbsp;&nbsp;
+                </td>
+                <td>
+                    <input id="txtbilldate" onfocus="DoFocus(this);" onblur="DoBlur(this);" placeholder="DD/MM/YYYY" class="form-control input-sm nalinee dateInput"
+                        style="width: 30%;" />
+                </td>
+            </tr>
+            <tr>
+                <td style="width: 18%; padding-left: 8%">Vendor Name&nbsp;&nbsp;
+                </td>
+                <td>
+                    <input id="txtcompanyname" onfocus="DoFocus(this);" onblur="DoBlur(this);" class="form-control input-sm"
+                        style="width: 90%;" />
+                </td>
+                <td colspan="2"></td>
+            </tr>
+            <tr>
+                <td style="width: 18%; padding-left: 8%">Particulars&nbsp;&nbsp;
+                </td>
+                <td>
+                    <input id="txtparticulars" onfocus="DoFocus(this);" onblur="DoBlur(this);" class="form-control input-sm"
+                        style="width: 90%; height: 100px; text-transform: uppercase" />
+                </td>
+                <td colspan="2"></td>
+            </tr>
+            <tr>
+                <td style="width: 18%; padding-left: 8%">Bill Amount&nbsp;&nbsp;
+                </td>
+                <td>
+                    <input id="txtbillamount" onfocus="DoFocus(this);" onblur="DoBlur(this);" class="form-control input-sm"
+                        style="width: 30%;" />
+                </td>
+            </tr>
+            <tr>
+                <td style="width: 18%; padding-left: 8%">Rate-TDS&nbsp;&nbsp;
+                </td>
+                <td>
+                    <input id="txtrateoftds" onfocus="DoFocus(this);" class="form-control input-sm" value="%" disabled="disabled"
+                        style="width: 30%;" />
+                </td>
+                <td colspan="2"></td>
+            </tr>
+            <tr>
+                <td style="width: 18%; padding-left: 8%">Amount-TDS&nbsp;&nbsp;
+                </td>
+                <td>
+                    <input id="txtamttds" onfocus="DoFocus(this);" onblur="DoBlur(this);" class="form-control input-sm" disabled="disabled"
+                        style="width: 30%;" />
+                </td>
+                <td colspan="2"></td>
+            </tr>
+            <td class="pagedivheader" colspan="4">Payment Details
+            </td>
+            </tr>
+            <table class="data-table" id="table2" style="width: 100%; margin: 0px">
+                <tr>
+                    <td align="center" class="pageheader" valign="middle">
+                        <input type="radio" value="3" id="Radio3" checked="checked" class="inputRadio" name="rdCashCheque"
+                            onclick="OnRadioClick12(this);" />&nbsp;&nbsp;CHEQUE&nbsp&nbsp<input
+                                type="radio" value="5" id="Radio5" class="inputRadio" name="rdCashCheque" onclick="OnRadioClick12(this);" />&nbsp;&nbsp;TRANSFER
+                    </td>
+                </tr>
+            </table>
+            <table style="width: 100%;" class="data-table" id="tblcheque">
+                <tr>
+                    <td class="pagedivheader" colspan="2">FOR CHEQUE
+                    </td>
+                </tr>
+                <tr>
+                    <td style="width: 18%; padding-left: 8%">Bank Name &nbsp;&nbsp;
+                    </td>
+                    <td style="width: 40%;">
+                        <input id="txtbankname" onfocus="DoFocus(this);" onblur="DoBlur(this);" class="form-control input-sm"
+                            style="width: 60%; text-transform: capitalize;" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off" />
+                    </td>
+                </tr>
+                <tr>
+                    <td style="width: 18%; padding-left: 8%">Account No. &nbsp;&nbsp;
+                    </td>
+                    <td>
+                        <input id="txtbranch" onfocus="DoFocus(this);" onblur="DoBlur(this);" class="form-control input-sm"
+                            style="width: 60%; text-transform: capitalize;" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off" />
+                    </td>
+                </tr>
+                <tr>
+                    <td style="width: 18%; padding-left: 8%">Date&nbsp;&nbsp;
+                    </td>
+                    <td>
+                        <input id="txtchequedate" style="width: 20%; text-transform: capitalize;" onfocus="DoFocus(this);" onblur="DoBlur(this);" class="form-control input-sm" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off" />
+                    </td>
+                </tr>
+                <tr>
+                    <td style="width: 18%; padding-left: 8%">Cheque No &nbsp;&nbsp;
+                    </td>
+                    <td>
+                        <input id="txtchequeno" onfocus="DoFocus(this);" style="width: 60%; text-transform: capitalize;" onblur="DoBlur(this);" class="form-control input-sm" maxlength="6" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off" onkeydown="fnNumericvalidation1(this);" />
+                    </td>
+                </tr>
+                <tr>
+                    <td style="width: 18%; padding-left: 8%">Cheque Amount Rs&nbsp;&nbsp;
+                    </td>
+                    <td>
+                        <input id="txtchequeamount" onfocus="DoFocus(this);" style="width: 60%; text-transform: capitalize;" class="form-control input-sm" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off" disabled="disabled"/>
+                    </td>
+                </tr>
+            </table>
+            <table style="width: 100%; display: none" class="data-table" id="tblecs">
+                <tr>
+                    <td class="pagedivheader" colspan="2">FOR TRANSFER
+                    </td>
+                </tr>
+                <tr>
+                    <td style="width: 18%; padding-left: 8%;">Bank Name &nbsp;&nbsp;
+                    </td>
+                    <td style="width: 40%;">
+                        <input id="txtecsbankname" onfocus="DoFocus(this);" onblur="DoBlur(this);" class="form-control input-sm"
+                            style="width: 60%; text-transform: capitalize;" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off" />
+                    </td>
+                </tr>
+                <tr>
+                    <td style="width: 18%; padding-left: 8%">Account No &nbsp;&nbsp;
+                    </td>
+                    <td>
+                        <input id="txtecsaccountno" onfocus="DoFocus(this);" onblur="DoBlur(this);" class="form-control input-sm"
+                            style="width: 60%; text-transform: capitalize;" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off" />
+                    </td>
+                </tr>
+                <tr>
+                    <td style="width: 18%; padding-left: 8%">Transaction ID&nbsp;&nbsp;
+                    </td>
+                    <td>
+                        <input id="txttransactionid" style="width: 60%; text-transform: capitalize;" onfocus="DoFocus(this);" class="form-control input-sm" maxlength="14" disabled="disabled" />
+                    </td>
+                </tr>
+                <tr>
+                    <td style="width: 18%; padding-left: 8%">Date&nbsp;&nbsp;
+                    </td>
+                    <td>
+                        <input id="txtecsdate" style="width: 20%; text-transform: capitalize;" onfocus="DoFocus(this);" onblur="DoBlur(this);" class="form-control input-sm" />
+                    </td>
+                </tr>
+                <tr>
+                    <td style="width: 18%; padding-left: 8%">Amount Rs&nbsp;&nbsp;
+                    </td>
+                    <td>
+                        <input id="txtecsamount" style="width: 60%; text-transform: capitalize;" onfocus="DoFocus(this);" class="form-control input-sm" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off" disabled="disabled"/>
+                    </td>
+                </tr>
+            </table>
+            <table class="data-table" id="tableexit" style="width: 100%;">
+                <tr>
+                    <td align="center">&nbsp&nbsp&nbsp
+                    <input class="btn btn-github" id="btnsubmit" value="SUBMIT" type="button" name="BtnSubmit" onclick="fnCheckDate();" />&nbsp&nbsp&nbsp&nbsp&nbsp
+                    <input class="btn btn-github" id="btnclear" value="CLEAR" type="button" onclick="window.location.reload();" />&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp
+                    <input class="btn btn-github" id="btnexit" value="EXIT" type="button" onclick="window.location='../Home/HomeDashboard'" />
+                    </td>
+                </tr>
+            </table>
+        </table>
+    </div>
+</asp:Content>
+

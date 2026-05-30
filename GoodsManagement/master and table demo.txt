@@ -1,0 +1,213 @@
+master 
+ <li id="550" style="" class="dropdown"><a  href="#" class="dropdown-toggle" data-toggle="dropdown" style="background-color: transparent" >
+ <b><span class="rahulCEO">•</span><font color="#ffffff"class="rahulTCEO">&nbsp;Goods Management</font></b> </a><ul class="dropdown-menu" style="">
+<li id="551"><a style="color:red;" href="../GoodsManagement/goodsmaster.aspx">Goods Master</a> </li>
+ <li id="552"><a style="color:red;" href="../GoodsManagement\BillMaster.aspx">Bill Master</a> </li>
+
+data & table 
+
+1)   
+CREATE Proc [dbo].[GetgoodsManagementMaster]        
+as        
+begin        
+   select goods_ID as ID, goods_Name from tblgoodsManagementMaster where STS=0 order by   ID       
+       
+end
+2)
+CREATE  PROCEDURE [dbo].[goods_EditgoodsManagementStatusData]         
+    @ID INT        
+AS          
+BEGIN          
+    SELECT   
+        UPPER(goods_ID) AS goods_ID,  
+        UPPER(goods_Name) AS goods_Name  
+          
+    FROM   
+        tblgoodsManagementMaster   
+    WHERE   
+        goods_ID = @ID;        
+END
+3)
+
+CREATE PROCEDURE [dbo].[goods_InsertUpdategoodsManagementStatus]        
+    @Name VARCHAR(MAX),        
+    @ID INT,        
+    @userid INT        
+AS        
+BEGIN        
+            
+    IF (@ID = 0)        
+    BEGIN        
+               
+        IF EXISTS (SELECT * FROM tblgoodsManagementMaster WHERE goods_Name = @Name)        
+        BEGIN        
+                   
+            UPDATE tblgoodsManagementMaster        
+            SET sts = 0,        
+                Modified_On = GETDATE(),        
+                Modified_By = @userid        
+            WHERE goods_Name = @Name;        
+                    
+                    
+            SELECT 'AlreadyExists' AS 'Msg';        
+        END        
+        ELSE        
+        BEGIN        
+                    
+            INSERT INTO tblgoodsManagementMaster (goods_Name, Created_On, Created_By, sts)        
+            VALUES (@Name, GETDATE(), @userid, 0);        
+                    
+                    
+            SELECT @@IDENTITY AS 'Msg';        
+        END        
+    END        
+    ELSE        
+    BEGIN        
+                
+        IF EXISTS (SELECT * FROM tblgoodsManagementMaster WHERE goods_ID = @ID)        
+        BEGIN        
+                    
+            UPDATE tblgoodsManagementMaster        
+            SET goods_Name = @Name,        
+                Modified_On = GETDATE(),        
+                Modified_By = @userid,        
+                sts = 0         
+            WHERE goods_ID = @ID;        
+            SELECT @ID AS 'Msg';        
+        END        
+        ELSE        
+        BEGIN        
+            SELECT 'NotFound' AS 'Msg';        
+        END        
+    END        
+END 
+
+bill master 
+
+1) CREATE  Proc [dbo].[showBilldata]         
+as                    
+begin                    
+ select id,shopname,BillNO,CONVERT(varchar,startdate,103)startdate, Acadamic_Year from Bill_master where STS=0 order by id desc                    
+end
+
+--- bill_master table name
+2) CREATE  Proc [dbo].[selectshopname]               
+as              
+begin              
+  select CompanyExpense_Code as id ,CompanyExpense_Name as name from tblCompanyExpenseMaster where Is_Cancel_Company=0          
+             
+end 
+
+3)CREATE   Proc [dbo].[EditEntryPageData]                   
+@ID int                  
+as                    
+begin                    
+  select convert(varchar,startdate,103)startdate ,id,BillNO,shopname,Acadamic_Year,shopId          
+from bill_master where id=@ID                  
+end    
+
+4)CREATE PROCEDURE [dbo].[sp_updateinsertBillmaster]    
+    @startdate VARCHAR(10),            
+    @BillNO NVARCHAR(MAX),          
+    @shopname NVARCHAR(MAX),          
+    @Created_by INT,          
+    @Acadamic_Year INT,          
+    @ID INT,          
+    @shopId INT          
+AS    
+BEGIN    
+    IF @ID = 0    
+    BEGIN    
+        IF NOT EXISTS (    
+            SELECT *    
+            FROM bill_master    
+            WHERE LTRIM(RTRIM(shopname)) = LTRIM(RTRIM(@shopname))    
+              AND BillNO = @BillNO    
+        )    
+        BEGIN    
+            INSERT INTO bill_master (BillNO, startdate, shopname, shopId, Created_by, Created_On, Acadamic_Year, sts)    
+            VALUES (    
+                @BillNO,    
+                CONVERT(DATETIME, @startdate, 101),    
+                @shopname,    
+                @shopId,    
+                @Created_by,    
+                GETDATE(),    
+                @Acadamic_Year,    
+                0    
+            )    
+            SELECT 'Record inserted' AS Msg;    
+        END    
+        ELSE    
+        BEGIN    
+            UPDATE bill_master    
+            SET sts = 0,    
+                Modified_On = GETDATE(),    
+                Modified_By = @Created_by    
+            WHERE LTRIM(RTRIM(shopname)) = LTRIM(RTRIM(@shopname))    
+              AND BillNO = @BillNO;    
+            SELECT 'AlreadyExistsAndUpdated' AS Msg;    
+        END    
+    END    
+    ELSE    
+    BEGIN    
+        IF EXISTS (    
+            SELECT *    
+            FROM bill_master    
+            WHERE id = @ID    
+        )    
+        BEGIN    
+            UPDATE bill_master    
+            SET       
+                BillNO = @BillNO,    
+                startdate = CONVERT(DATETIME, @startdate, 101),    
+                shopname = @shopname,    
+                shopId = @shopId,    
+                Modified_On = GETDATE(),    
+                Modified_By = @Created_by    
+            WHERE id = @ID;    
+    
+            SELECT 'Record updated successfully' AS Msg;    
+        END    
+        ELSE    
+        BEGIN    
+            SELECT 'RecordNotFound' AS Msg;    
+        END    
+    END    
+END 
+
+
+
+
+table 
+
+GO
+CREATE TABLE [dbo].[tblgoodsManagementMaster](
+	[goods_ID] [int] IDENTITY(1,1) NOT NULL,
+	[goods_Name] [varchar](150) NOT NULL,
+	[STS] [bit] NULL,
+	[Created_On] [datetime] NOT NULL,
+	[Created_By] [int] NOT NULL,
+	[Modified_On] [datetime] NULL,
+	[Modified_By] [int] NULL
+) ON [PRIMARY]
+GO
+CREATE TABLE [dbo].[bill_master](
+	[id] [int] IDENTITY(1,1) NOT NULL,
+	[BillNO] [nvarchar](max) NULL,
+	[shopname] [nvarchar](max) NULL,
+	[startdate] [datetime] NULL,
+	[Acadamic_Year] [int] NULL,
+	[Created_On] [datetime] NULL,
+	[Created_by] [int] NULL,
+	[Modified_On] [date] NULL,
+	[Modified_By] [int] NULL,
+	[shopId] [int] NULL,
+	[STS] [bit] NOT NULL
+) ON [PRIMARY]
+GO
+ALTER TABLE [dbo].[bill_master] ADD  DEFAULT ((0)) FOR [STS]
+ALTER TABLE [dbo].[tblgoodsManagementMaster] ADD  DEFAULT ((0)) FOR [STS]
+GO
+
+                    

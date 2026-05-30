@@ -1,0 +1,33 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<xs:schema id="BonafiedRequestForm" targetNamespace="http://tempuri.org/BonafiedRequestForm.xsd" xmlns:mstns="http://tempuri.org/BonafiedRequestForm.xsd" xmlns="http://tempuri.org/BonafiedRequestForm.xsd" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata" xmlns:msprop="urn:schemas-microsoft-com:xml-msprop" attributeFormDefault="qualified" elementFormDefault="qualified">
+  <xs:annotation>
+    <xs:appinfo source="urn:schemas-microsoft-com:xml-msdatasource">
+      <DataSource DefaultConnectionIndex="0" FunctionsComponentName="QueriesTableAdapter" Modifier="AutoLayout, AnsiClass, Class, Public" SchemaSerializationMode="IncludeSchema" xmlns="urn:schemas-microsoft-com:xml-msdatasource">
+        <Connections />
+        <Tables />
+        <Sources />
+      </DataSource>
+    </xs:appinfo>
+  </xs:annotation>
+  <xs:element name="BonafiedRequestForm" msdata:IsDataSet="true" msdata:UseCurrentLocale="true" msprop:Generator_DataSetName="BonafiedRequestForm" msprop:Generator_UserDSName="BonafiedRequestForm">
+    <xs:complexType>
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:element name="BonafiedRequest" msprop:Generator_UserTableName="BonafiedRequest" msprop:Generator_RowEvArgName="BonafiedRequestRowChangeEvent" msprop:Generator_TableVarName="tableBonafiedRequest" msprop:Generator_TablePropName="BonafiedRequest" msprop:Generator_RowDeletingName="BonafiedRequestRowDeleting" msprop:Generator_RowChangingName="BonafiedRequestRowChanging" msprop:Generator_RowDeletedName="BonafiedRequestRowDeleted" msprop:Generator_RowEvHandlerName="BonafiedRequestRowChangeEventHandler" msprop:Generator_TableClassName="BonafiedRequestDataTable" msprop:Generator_RowChangedName="BonafiedRequestRowChanged" msprop:Generator_RowClassName="BonafiedRequestRow">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Name" msprop:Generator_ColumnVarNameInTable="columnName" msprop:Generator_ColumnPropNameInRow="Name" msprop:Generator_ColumnPropNameInTable="NameColumn" msprop:Generator_UserColumnName="Name" type="xs:string" minOccurs="0" />
+              <xs:element name="Acadamic_Year" msprop:Generator_ColumnVarNameInTable="columnAcadamic_Year" msprop:Generator_ColumnPropNameInRow="Acadamic_Year" msprop:Generator_ColumnPropNameInTable="Acadamic_YearColumn" msprop:Generator_UserColumnName="Acadamic_Year" type="xs:string" minOccurs="0" />
+              <xs:element name="MrMrs" msprop:Generator_ColumnVarNameInTable="columnMrMrs" msprop:Generator_ColumnPropNameInRow="MrMrs" msprop:Generator_ColumnPropNameInTable="MrMrsColumn" msprop:Generator_UserColumnName="MrMrs" type="xs:string" minOccurs="0" />
+              <xs:element name="Std" msprop:Generator_ColumnVarNameInTable="columnStd" msprop:Generator_ColumnPropNameInRow="Std" msprop:Generator_ColumnPropNameInTable="StdColumn" msprop:Generator_UserColumnName="Std" type="xs:string" minOccurs="0" />
+              <xs:element name="Div" msprop:Generator_ColumnVarNameInTable="columnDiv" msprop:Generator_ColumnPropNameInRow="Div" msprop:Generator_ColumnPropNameInTable="DivColumn" msprop:Generator_UserColumnName="Div" type="xs:string" minOccurs="0" />
+              <xs:element name="RollNo" msprop:Generator_ColumnVarNameInTable="columnRollNo" msprop:Generator_ColumnPropNameInRow="RollNo" msprop:Generator_ColumnPropNameInTable="RollNoColumn" msprop:Generator_UserColumnName="RollNo" type="xs:string" minOccurs="0" />
+              <xs:element name="SrNo" msprop:Generator_ColumnVarNameInTable="columnSrNo" msprop:Generator_ColumnPropNameInRow="SrNo" msprop:Generator_ColumnPropNameInTable="SrNoColumn" msprop:Generator_UserColumnName="SrNo" type="xs:string" minOccurs="0" />
+              <xs:element name="Gr_No" msprop:Generator_ColumnVarNameInTable="columnGr_No" msprop:Generator_ColumnPropNameInRow="Gr_No" msprop:Generator_ColumnPropNameInTable="Gr_NoColumn" msprop:Generator_UserColumnName="Gr_No" type="xs:string" minOccurs="0" />
+              <xs:element name="PendingFee" msprop:Generator_ColumnVarNameInTable="columnPendingFee" msprop:Generator_ColumnPropNameInRow="PendingFee" msprop:Generator_ColumnPropNameInTable="PendingFeeColumn" msprop:Generator_UserColumnName="PendingFee" type="xs:string" minOccurs="0" />
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

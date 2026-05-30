@@ -1,0 +1,29 @@
+select * from tblDesignationMaster
+select * from tbl_departmentmaster--Not Delete
+select * from tbl_HRInterviewMasternew
+select * from tbl_HRStaffnew
+select * from tbl_HROfferLatter
+select * from tblcompanymaster--Not Delete
+select * from tblregistration
+select * from tblUserDetail--Not Delete admin&superadmin
+select * from tblusermaster--Not Delete  admin&superadmin
+select * from menu_master--Not Delete
+select * from tblWorkGroupMaster--Not Delete 
+select * from Access_Details
+select * from tblAccessControl
+select * from tblUserAccess
+select * from tblTeacherMaster
+select * from tblclassmaster--Not Delete 
+select * from tbl_staffRFIDentry
+select * from tblattendance
+select * from tblstaffattendence
+select * from tbl_HRAttendance
+select * from tbl_HRStaffSalaryReceipt
+select * from tbl_HRStaffSalary
+select * from tbl_HRInterviewMaster
+select * from tbl_HRAppliedLeave
+select * from tbl_HRLeave
+select * from tbl_HRStaffConfirmation
+select * from tbl_HRStaffIncrement
+select * from tbl_HRStaffnew
+select * from tbl_HRCancelRequest

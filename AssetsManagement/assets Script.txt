@@ -1,0 +1,206 @@
+
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[tblAssetsManagementEntryPage](
+	[ID] [int] IDENTITY(1,1) NOT NULL,
+	[Asset_Name] [varchar](max) NULL,
+	[Staff_ID] [int] NULL,
+	[Staff_Name] [varchar](550) NULL,
+	[Asset_No] [varchar](max) NULL,
+	[Quantity_No] [varchar](max) NULL,
+	[Asset_TypeID] [int] NULL,
+	[Asset_TypeName] [varchar](520) NULL,
+	[Amount] [numeric](18, 2) NULL,
+	[Asset_SerialNo] [varchar](max) NULL,
+	[Purchase_Date] [datetime] NULL,
+	[Warranty_Date] [datetime] NULL,
+	[Location_ID] [int] NULL,
+	[Location_Name] [nvarchar](max) NULL,
+	[Category_ID] [int] NULL,
+	[Category_Name] [nvarchar](max) NULL,
+	[Specification_Name] [nvarchar](max) NULL,
+	[STS] [bit] NOT NULL,
+	[Created_On] [datetime] NOT NULL,
+	[Created_By] [int] NOT NULL,
+	[Modified_On] [datetime] NULL,
+	[Modified_By] [int] NULL
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+GO
+ALTER TABLE [dbo].[tblAssetsManagementEntryPage] ADD  DEFAULT ((0)) FOR [STS]
+Go
+
+
+CREATE Proc [dbo].[Arvind_GetAssetsManagementEntrysData]   
+as              
+begin              
+   select ID as TID,Asset_Name,Asset_No,Quantity_No ,Location_Name,Category_Name,[dbo].[Arvind_InitCap] (Staff_Name)Custodian ,Asset_TypeName,    
+   convert(varchar,Purchase_Date,103)Purchase_Date, convert(varchar,Warranty_Date,103)Warranty_Date             
+   from tblAssetsManagementEntryPage where STS=0   
+ order by   TID desc               
+end  
+
+go
+
+CREATE Proc [dbo].[Arvind_GetAssetsManagementEntrysData]   
+as              
+begin              
+   select ID as TID,Asset_Name,Asset_No,Quantity_No ,Location_Name,Category_Name,[dbo].[Arvind_InitCap] (Staff_Name)Custodian ,Asset_TypeName,    
+   convert(varchar,Purchase_Date,103)Purchase_Date, convert(varchar,Warranty_Date,103)Warranty_Date             
+   from tblAssetsManagementEntryPage where STS=0   
+ order by   TID desc               
+end  
+  
+  
+
+go
+
+
+Create Proc [dbo].[Arvind_GetAssetsManagementEntryReportData]   
+@Location_ID int,  
+@Category_ID int,  
+@Asset_TypeID int  
+as              
+begin              
+   select ID as TID,Asset_Name,Asset_No,Quantity_No ,Location_Name,Category_Name,[dbo].[Arvind_InitCap] (Staff_Name)Custodian ,Asset_TypeName,    
+   convert(varchar,Purchase_Date,103)Purchase_Date, convert(varchar,Warranty_Date,103)Warranty_Date             
+   from tblAssetsManagementEntryPage where STS=0   
+    and Location_ID=iif(@Location_ID=0,Location_ID,@Location_ID)  
+ and Category_ID=iif(@Category_ID=0,Category_ID,@Category_ID)  
+ and Asset_TypeID=iif(@Asset_TypeID=0,Asset_TypeID,@Asset_TypeID)  
+ order by   TID desc               
+end  
+  
+  
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[tblAssetsManagementLocationMaster](
+	[Location_ID] [int] IDENTITY(1,1) NOT NULL,
+	[Location_Name] [varchar](150) NOT NULL,
+	[STS] [bit] NOT NULL,
+	[Created_On] [datetime] NOT NULL,
+	[Created_By] [int] NOT NULL,
+	[Modified_On] [datetime] NULL,
+	[Modified_By] [int] NULL
+) ON [PRIMARY]
+GO
+ALTER TABLE [dbo].[tblAssetsManagementLocationMaster] ADD  DEFAULT ((0)) FOR [STS]
+Go
+CREATE Proc [dbo].[Arvind_GetAssetsManagementLocationMasterData]              
+as                  
+begin                   
+   select Location_ID as TID ,[dbo].[Arvind_InitCap] (Location_Name)Name from tblAssetsManagementLocationMaster where STS=0           
+  order by  Created_on desc                   
+end        
+
+Go
+
+CREATE Proc [dbo].[Arvind_InsertUpdateAssetsManagementLocationMasterEntry]      --exec   [Arvind_InsertUpdateAssetsManagementLocationMasterEntry] 'gOA',6,1   
+@Name varchar(max),        
+@ID int,        
+@userid int        
+as        
+begin   
+if(@ID=0)  
+  begin  
+     if  exists(select Location_Name from tblAssetsManagementLocationMaster where Location_Name= LTRIM(RTRIM(@Name)))   
+   begin  
+    select 'AlreadyExists' as 'Msg'  
+   end  
+ else        
+         begin        
+    insert into tblAssetsManagementLocationMaster(Location_Name,Created_On,Created_By) values([dbo].[Arvind_InitCap] (@Name),getdate(),@userid)        
+    select @@IDENTITY as 'Msg'        
+         end   
+   end  
+else  
+     begin  
+                if exists(select Location_ID from tblAssetsManagementLocationMaster where Location_ID=@ID)        
+                   begin        
+                      update tblAssetsManagementLocationMaster set Location_Name=[dbo].[Arvind_InitCap] (@Name) ,Modified_On=getdate(),Modified_By=@userid where Location_ID=@ID  
+       update tblAssetsManagementEntryPage set Location_Name=[dbo].[Arvind_InitCap] (@Name) where Location_ID=@ID   
+                      select @ID as 'Msg'        
+       end        
+         
+     end  
+end
+
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[tblAssetsManagementCategoryMaster](
+	[Category_ID] [int] IDENTITY(1,1) NOT NULL,
+	[Category_Name] [varchar](150) NOT NULL,
+	[STS] [bit] NOT NULL,
+	[Created_On] [datetime] NOT NULL,
+	[Created_By] [int] NOT NULL,
+	[Modified_On] [datetime] NULL,
+	[Modified_By] [int] NULL
+) ON [PRIMARY]
+GO
+ALTER TABLE [dbo].[tblAssetsManagementCategoryMaster] ADD  DEFAULT ((0)) FOR [STS]
+Go
+
+CREATE Proc [dbo].[Arvind_GetAssetsManagementCategoryMasterData]                  
+as                      
+begin                       
+   select Category_ID as TID ,[dbo].[Arvind_InitCap] (Category_Name)Name from tblAssetsManagementCategoryMaster where STS=0               
+  order by  Category_ID                       
+end 
+
+
+
+go
+
+
+CREATE Proc [dbo].[Arvind_InsertUpdateAssetsManagementCategoryMasterEntry]     --exec    [Arvind_InsertUpdateAssetsManagementCategoryMasterEntry] 'st',0,1  
+@Name varchar(max),          
+@ID int,          
+@userid int          
+as            
+begin   
+     if(@ID=0)  
+          begin  
+               if  exists(select Category_Name from tblAssetsManagementCategoryMaster where Category_Name= LTRIM(RTRIM(@Name)))   
+    begin  
+     select 'AlreadyExists' as 'Msg'  
+    end  
+     else        
+                 begin        
+                     insert into tblAssetsManagementCategoryMaster(Category_Name,Created_On,Created_By) values([dbo].[Arvind_InitCap] (@Name),getdate(),@userid)        
+                     select @@IDENTITY as 'Msg'        
+    end   
+    end  
+ else  
+    begin  
+              if exists(select Category_ID from tblAssetsManagementCategoryMaster where Category_ID=@ID)        
+                  begin        
+                     update tblAssetsManagementCategoryMaster set Category_Name=[dbo].[Arvind_InitCap] (@Name) ,Modified_On=getdate(),Modified_By=@userid where Category_ID=@ID    
+      update tblAssetsManagementEntryPage set Category_Name=[dbo].[Arvind_InitCap] (@Name) where Category_ID=@ID   
+                     select @ID as 'Msg'        
+                  end                       
+      end  
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

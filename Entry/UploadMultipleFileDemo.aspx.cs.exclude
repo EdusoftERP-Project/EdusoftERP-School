@@ -1,0 +1,35 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Web;
+using System.Web.UI;
+using System.Web.UI.WebControls;
+using System;
+using System.Web;
+using System.IO;  
+
+public partial class Entry_UploadMultipleFileDemo : System.Web.UI.Page
+{
+    protected void Page_Load(object sender, EventArgs e)
+    {
+
+    }
+
+
+
+ 
+    public partial class UploadMultipleFileDemo: System.Web.UI.Page   
+    {  
+        protected void Page_Load(object sender, EventArgs e) {}  
+        protected void btnSaveFile_Click(object sender, EventArgs e) {  
+            HttpFileCollection _HttpFileCollection = Request.Files;  
+            for (int i = 0; i < _HttpFileCollection.Count; i++) {  
+                HttpPostedFile _HttpPostedFile = _HttpFileCollection[i];  
+                if (_HttpPostedFile.ContentLength > 0) _HttpPostedFile.SaveAs(Server.MapPath("~/a4d/ComposeEmail/" + Path.GetFileName(_HttpPostedFile.FileName)));  
+            }  
+        }  
+    }  
+
+
+
+}

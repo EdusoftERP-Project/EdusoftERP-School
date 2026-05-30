@@ -1,0 +1,2160 @@
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Configuration;
+using System.Data;
+using System.Linq;
+using System.Web;
+using System.Web.Security;
+using System.Web.Services;
+using System.Web.UI;
+using System.Web.UI.HtmlControls;
+using System.Web.UI.WebControls;
+using System.Web.UI.WebControls.WebParts;
+using System.Xml.Linq;
+using System.Globalization;
+using System.Net;
+using System.IO;
+using PdfToImage;
+using System.Diagnostics;
+using System.Xml;
+using System.Text.RegularExpressions;
+using System;
+using System.Data;
+using System.Data.Common;
+using System.Data.SqlClient;
+using System.Web;
+using System.Net.Mail;
+using System.Configuration;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Web.UI;
+using System.Web.UI.WebControls;
+using System.IO;
+using System.Globalization;
+using System.Text;
+using System.Reflection;
+
+public partial class FirstAid : System.Web.UI.Page
+{
+    protected void Page_Load(object sender, EventArgs e)
+    {
+        //if (Session["UserName"] == null)
+        //{
+
+        //    Response.Redirect("~/frmlogin.aspx", false);
+        //    return;
+        //}
+        //if (Session["Acadmicyear"] == null)
+        //{
+        //    Response.Redirect("~/Master/CompanyMaster.aspx", false);
+        //    return;
+        //}
+        //HttpContext.Current.Session["UserName"] = Session["UserName"];
+
+        HttpCookie myCookie = Request.Cookies["myCookie"];
+
+        if (myCookie == null)
+        {
+            Response.Redirect("~/frmlogin.aspx", false);
+        }
+        else
+        {
+            string UName = myCookie["UName"].ToString();
+            string AC = myCookie["AC"].ToString();
+
+            string UI = myCookie["UI"].ToString();
+            string Name = myCookie["Name"].ToString();
+            string GroupID = myCookie["GroupID"].ToString();
+            string GroupName = myCookie["GroupName"].ToString();
+            string Year = myCookie["Year"].ToString();
+            string Sname = myCookie["Sname"].ToString();
+            string trust = myCookie["trust"].ToString();
+            string Access = myCookie["Access"].ToString();
+
+
+            //Yes userId is found. Mission accomplished.
+            HttpContext.Current.Session["UserName"] = UName;
+            HttpContext.Current.Session["acadmicyear"] = AC;
+
+            HttpContext.Current.Session["UserID"] = UI;
+            HttpContext.Current.Session["Name"] = Name;
+            HttpContext.Current.Session["GroupID"] = GroupID;
+            HttpContext.Current.Session["GroupName"] = GroupName;
+            HttpContext.Current.Session["Year"] = Year;
+            HttpContext.Current.Session["Sname"] = Sname;
+            HttpContext.Current.Session["trust"] = trust;
+            HttpContext.Current.Session["Access"] = Access;
+        }
+    }
+
+
+
+    [WebMethod]
+    public static string GetStaff(string value)
+    {
+        OperationClass opration = new OperationClass();
+        value = value.Replace("xx", "'");
+        string strResult = "<option value='0'>Select </option>";
+        try
+        {
+            string selectstatment = string.Format(@" Select Id,Name from tbl_HRInterviewMasternew ");
+            DataTable dt = opration.GetTable4Command(selectstatment);
+            if (dt.Rows.Count > 0)
+            {
+                foreach (DataRow rows in dt.Rows)
+                {
+                    if(Convert.ToString(rows["Id"])== value || Convert.ToString(rows["Name"])== value)
+                    {
+                        strResult += "<option value='" + Convert.ToString(rows["Id"]) + " ' selected>" + Convert.ToString(rows["Name"]) + "</option>";
+                    }
+                    else
+                    {
+                        strResult += "<option value='" + Convert.ToString(rows["Id"]) + "'>" + Convert.ToString(rows["Name"]) + "</option>";
+                    }
+                   
+                }
+                //  strResult += string.Format(@"</select>");
+
+            }
+        }
+        catch (Exception ex)
+        {
+        }
+        return strResult;
+    }
+
+    [WebMethod]
+    public static string GetInjured(string value)
+    {
+        OperationClass opration = new OperationClass();
+        string strResult = "<option value='0'>Select</option>";
+        value = value.Replace("xx", "'");
+        try
+        {
+            string selectstatment = string.Format(@" Select Id,InjuredArea from tblInjuryMaster where sts=0");
+            DataTable dt = opration.GetTable4Command(selectstatment);
+            if (dt.Rows.Count > 0)
+            {
+                foreach (DataRow rows in dt.Rows)
+                {
+                    if(value== Convert.ToString(rows["Id"])|| Convert.ToString(rows["InjuredArea"]) == value)
+                    {
+                        strResult += "<option value='" + Convert.ToString(rows["Id"]) + "' selected>" + Convert.ToString(rows["InjuredArea"]) + "</option>";
+                    }
+                    else
+                    {
+                        strResult += "<option value='" + Convert.ToString(rows["Id"]) + "'>" + Convert.ToString(rows["InjuredArea"]) + "</option>";
+                    }
+                  
+                }
+                //  strResult += string.Format(@"</select>");
+
+            }
+        }
+        catch (Exception ex)
+        {
+        }
+        return strResult;
+    }
+
+
+    
+    [WebMethod]
+    public static string InsertupdateAdmissionForm(List<string> ilist)
+    {
+        string strResult = "";
+        DateTime date = new DateTime();
+
+        if (ilist[1] != "null" && ilist[1] != "" && ilist[1] != "dd/mm/yyyy" && ilist[1] != null)
+        {
+            date = DateTime.ParseExact(ilist[1], "dd/mm/yyyy", DateTimeFormatInfo.InvariantInfo, DateTimeStyles.None);
+            ilist[1] = date.ToString("yyyy/MM/dd");
+        }
+        else
+        {
+            ilist[13] = null;
+        }
+
+        try
+        { 
+        OperationClass operation = new OperationClass();
+
+            string query = string.Format(@"
+    if exists (Select * from tblStudentInfirmaryEntry where student_code='{0}' and isnull(sts,0)=0)
+    begin
+       
+        update tblStudentInfirmaryEntry
+        set 
+            academic_year = {1},firstaiddate = '{2}',occurredplace = '{3}',incidenttime = '{4}', classroom_id = '{5}', injuredarea_id = '{6}',
+            otherspecify = '{7}', wasitbleeding_id = '{8}', firstaidgivenby = '{9}',firstaidgiventime = '{10}',informedparentby = '{11}',
+            informedparentbytime = '{12}',takentohospital = '{13}',medicine = '{14}',quantity = '{15}',description = '{16}',parentcommunication_id = '{17}',
+            other = '{18}',attendedbydr = '{19}',accompaniedby = '{20}',reportedtoprincipalat = '{21}',parentcameat = '{22}',reportedtomanagementat = '{23}',
+            treatmentgiven = '{24}',parenttookfamilydoctor = '{25}'   where student_code = '{0}'
+        select 101
+    end
+    else
+    begin
+       
+        insert into tblStudentInfirmaryEntry
+        (
+
+            student_code, academic_year, firstaiddate, occurredplace, incidenttime, classroom_id, injuredarea_id, otherspecify,
+            wasitbleeding_id, firstaidgivenby, firstaidgiventime, informedparentby, informedparentbytime, takentohospital, medicine, 
+            quantity, description, parentcommunication_id, other, attendedbydr, accompaniedby, reportedtoprincipalat, parentcameat,
+            reportedtomanagementat, treatmentgiven, parenttookfamilydoctor, Created_on
+        ) 
+        values 
+        (
+            '{0}', {1}, '{2}', '{3}', '{4}', '{5}', '{6}', '{7}', '{8}', '{9}',
+            '{10}', '{11}', '{12}', '{13}', '{14}', '{15}', '{16}', '{17}', '{18}', '{19}',
+            '{20}', '{21}', '{22}', '{23}', '{24}', '{25}',GETDATE()
+        )
+        select 100
+    end",
+        ilist[0], Convert.ToInt32(HttpContext.Current.Session["Year"]), ilist[1].Replace("'", "''").Trim(), ilist[2].Replace("'", "''").Trim().ToUpper(), ilist[3].Replace("'", "''").Trim().ToUpper(), ilist[4].Replace("'", "''").Trim().ToUpper(), ilist[5].Replace("'", "''").Trim().ToUpper(), ilist[6].Replace("'", "''").Trim().ToUpper(), ilist[7].Replace("'", "''").Trim().ToUpper(), ilist[8].Replace("'", "''").Trim().ToUpper(),
+        ilist[9].Replace("'", "''").Trim().ToUpper(), ilist[10].Replace("'", "''").Trim().ToUpper(), ilist[11].Replace("'", "''").Trim().ToUpper(), ilist[12].Replace("'", "''").Trim().ToUpper(), ilist[13].Replace("'", "''").Trim().ToUpper(), ilist[14].Replace("'", "''").Trim().ToUpper(), ilist[15].Replace("'", "''").Trim().ToUpper(), ilist[16].Replace("'", "''").Trim().ToUpper(), ilist[17].Replace("'", "''").Trim().ToUpper(), ilist[18].Replace("'", "''").Trim().ToUpper(), ilist[19].Replace("'", "''").Trim().ToUpper(), ilist[20].Replace("'", "''").Trim().ToUpper(), ilist[21].Replace("'", "''").Trim().ToUpper(),
+        ilist[22].Replace("'", "''").Trim().ToUpper(), ilist[23].Replace("'", "''").Trim().ToUpper(), ilist[24].Replace("'", "''").Trim().ToUpper());
+
+
+            strResult = operation.ExecuteScalar4Command(query);
+
+
+        }
+        catch (Exception ex)
+        {
+            strResult = "An error occurred: " + ex.Message;
+        }
+
+        return strResult;
+    }
+        
+
+
+    [WebMethod]
+    public static string GetClassroom(string value)
+    {
+        OperationClass opration = new OperationClass();
+        string strResult = "<option value='0'>Select </option>";
+        value = value.Replace("xx", "'");
+        try
+        {
+            string selectstatment = string.Format(@" Select Id,Class_Name from tblclassroommaster where sts=0");
+            DataTable dt = opration.GetTable4Command(selectstatment);
+            if (dt.Rows.Count > 0)
+            {
+                foreach (DataRow rows in dt.Rows)
+                {
+                    if (Convert.ToString(rows["Id"]) == value || Convert.ToString(rows["Class_Name"]) == value)
+                    {
+                        strResult += "<option value='" + Convert.ToString(rows["Id"]) + "' selected>" + Convert.ToString(rows["Class_Name"]) + "</option>";
+                    }
+                      
+               
+                      else
+                        {
+                               
+                                strResult += "<option value='" + Convert.ToString(rows["Id"]) + "'>" + Convert.ToString(rows["Class_Name"]) + "</option>";
+                        }
+                            //  strResult += string.Format(@"</select>");
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+        }
+        return strResult;
+    }
+
+    [WebMethod]
+    public static List<BusinessEntities> GetStudentdata(Int32 id)
+    {
+        List<BusinessEntities> ilist = new List<BusinessEntities>();
+        OperationClass opration = new OperationClass();
+        try
+        {
+ 
+            string[] paramName = { "@id" };
+            object[] paramVal = { id };
+            DataTable dt  = opration.Arvind_Returndt("GetInjuryEntrysData", paramName, paramVal);
+            if(dt.Rows.Count>0)
+            {
+                foreach (DataRow row  in dt.Rows)
+                {
+                    BusinessEntities bs = new BusinessEntities();
+                    bs.StudentCode = Convert.ToString(row["student_code"]);
+                    bs.Occupation = Convert.ToString(row["Name"]);
+                    bs.ClassFor = Convert.ToString(row["Class_Name"]);
+                    bs.FatherName = Convert.ToString(row["Father_Name"]);
+                    bs.FormNumber = Convert.ToString(row["Form_Number"]);
+                    bs.ContactNo = Convert.ToString(row["Contact_no"]);
+                    bs.BirthDate = Convert.ToString(row["Birth_date"]);
+                    bs.FirstUnitMin = Convert.ToString(row["firstaiddate"]) == "0" ? "" : Convert.ToString(row["firstaiddate"]);
+                    bs.option_A = Convert.ToString(row["occurredplace"]) == "0" ? "" : Convert.ToString(row["occurredplace"]);
+                    bs.Pincode = Convert.ToString(row["incidenttime"]) == "0" ? "" : Convert.ToString(row["incidenttime"]);
+                    bs.ClassGroup = Convert.ToString(row["classroom_id"]);
+                    bs.InternalMax = Convert.ToString(row["injuredarea_id"]);
+
+
+                    bs.Other_G_Name = Convert.ToString(row["otherspecify"]) == "0" ? "" : Convert.ToString(row["otherspecify"]);
+                    bs.Blood_Gr = Convert.ToString(row["wasitbleeding_id"]);
+                    bs.option_B = Convert.ToString(row["firstaidgivenby"]) == "0" ? "" : Convert.ToString(row["firstaidgivenby"]);
+                    bs.option_c = Convert.ToString(row["firstaidgiventime"]) == "0" ? "" : Convert.ToString(row["firstaidgiventime"]);
+                    bs.ParentName = Convert.ToString(row["informedparentby"]);
+                    bs.ServiceTax = Convert.ToString(row["informedparentbytime"]) == "0" ? "" : Convert.ToString(row["informedparentbytime"]);
+                    bs.HandicapId = Convert.ToString(row["takentohospital"]) == "0" ? "" : Convert.ToString(row["takentohospital"]);
+                    bs.Medium = Convert.ToString(row["medicine"]) == "0" ? "" : Convert.ToString(row["medicine"]);
+                    bs.Quantity = Convert.ToString(row["quantity"]) == "0" ? "" : Convert.ToString(row["quantity"]);
+                    bs.option_D = Convert.ToString(row["description"]) == "0" ? "" : Convert.ToString(row["description"]); 
+                    bs.ORAL= Convert.ToString(row["parentcommunication_id"]);
+                    bs.Mother_Email_Address = Convert.ToString(row["other"]) == "0" ? "" : Convert.ToString(row["other"]);
+
+                    bs.DanceType = Convert.ToString(row["attendedbydr"]) == "0" ? "" : Convert.ToString(row["attendedbydr"]);
+                    bs.PRACT = Convert.ToString(row["accompaniedby"]) ;
+                    bs.RailLocal = Convert.ToString(row["reportedtoprincipalat"]) == "0" ? "" : Convert.ToString(row["reportedtoprincipalat"]);
+                    bs.RailNative = Convert.ToString(row["parentcameat"]) == "0" ? "" : Convert.ToString(row["parentcameat"]);
+                    bs.Access = Convert.ToString(row["reportedtomanagementat"]) == "0" ? "" : Convert.ToString(row["reportedtomanagementat"]);
+                    bs.AdditionalFeeTypeStr = Convert.ToString(row["treatmentgiven"]) == "0" ? "" : Convert.ToString(row["treatmentgiven"]);
+                    bs.FatherOccupation = Convert.ToString(row["parenttookfamilydoctor"]) == "0" ? "" : Convert.ToString(row["parenttookfamilydoctor"]);
+                    ilist.Add(bs);
+                }
+            }
+
+        }
+        catch (Exception ex)
+        {
+        }
+        return ilist;
+    }
+
+
+    [WebMethod]
+    public static string Getparent(string value)
+    {
+        OperationClass opration = new OperationClass();
+        string strResult = "<option value='0'>Select </option>";
+        value = value.Replace("xx", "'");
+        try
+        {
+            string selectstatment = string.Format(@" Select Id,parentcommunication_type from tblparentcommunication where sts= 0 ");
+            DataTable dt = opration.GetTable4Command(selectstatment);
+            if (dt.Rows.Count > 0)
+            {
+                foreach (DataRow rows in dt.Rows)
+                {
+                    if(Convert.ToString(rows["Id"])==value|| Convert.ToString(rows["parentcommunication_type"]) == value)
+                    {
+                        strResult += "<option value='" + Convert.ToString(rows["Id"]) + "' selected>" + Convert.ToString(rows["parentcommunication_type"]) + "</option>";
+                    }
+                    else
+                    {
+                        strResult += "<option value='" + Convert.ToString(rows["Id"]) + "'>" + Convert.ToString(rows["parentcommunication_type"]) + "</option>";
+                    }
+                   
+                }
+                //  strResult += string.Format(@"</select>");
+
+            }
+        }
+        catch (Exception ex)
+        {
+        }
+        return strResult;
+    }
+
+
+
+    [WebMethod]
+    public static void ViewFile(string ReceiptNo, string currentmonth, string val, string radio)
+    {
+        try
+        {
+            OperationClass operationclass = new OperationClass();
+            //Create Text File 
+            string Month = "";
+             Int32 intMonth = Convert.ToInt32(currentmonth == "" ? "0" : currentmonth);
+            Month = operationclass.GetMonth(6);
+            for (int i = 0; i < intMonth; i++)
+            {
+                if (i == intMonth - 1)
+                    if (intMonth <= 6)
+                        Month = Month + "-" + operationclass.GetMonth(i + 6);
+                    else
+                        Month = Month + "-" + operationclass.GetMonth(i - 6);
+            }
+            //            DataTable dt = operationclass.GetTable4Command(string.Format(@"select Receipt_no Receiptno,Roll_Number RollNumber,upper(SurName+' '+Name+' '+Father_Name) as 'Name',case when isnull(Gr_Number,0)=0 then 'N.A' else Gr_Number end 'GRNumber',Rtrim(ltrim(upper(Form_Number))) 'FormNumber',upper(Applicant_type) 'code', Net_Fee 'TotalFee',Fee_Paid 'PaidFee',Balance_fee 'Balance',convert(varchar,a.Admission_Date,103) date,Roman_Keyword 'Class',a.Addmission_Fee ,a.Tuition_Fees,a.Term_Fee_I,a.Term_Fee_II,a.ITLabfee,a.Other_Fee,isnull(upper(Division),'') division,No_Month_Fees,a.batch_Id,isnull(uniform_type,0) uniform_type,isnull(uniform_fee,0) uniform_fee,isnull(noofuniformset,0) noofuniformset,isnull(Book_type,0) Book_type,isnull(Book_fee,0) Book_fee,isnull(noofbookset,0) noofbookset,case when ltrim(rtrim(Cheque_DD_No))='null' then 0 else isnull(Cheque_DD_No,0) end cno,convert(varchar(12),Cheque_date,103) cdate,isnull(Bank_Name,'') bank,isnull(Branch,'') Branch from tbladmissionfeemaster a,tblbatchmaster b,tblclassmaster c where a.batch_id=b.batch_Id and a.Class_ID=c.Class_ID and receipt_no={0} and a.acadmic_year={1}", ReceiptNo, Convert.ToInt32(HttpContext.Current.Session["Year"])));
+            DataTable dt = operationclass.GetTable4Command(string.Format(@"select distinct upper(companyname) SchoolName,Receipt_no Receiptno,Roll_Number RollNumber,card,
+upper(SurName+' '+Name+' '+Father_Name) as 'Name',case when isnull(Gr_Number,0)=0 then 'N.A' else Gr_Number end 'GRNumber',SecurityDeposite,
+Rtrim(ltrim(upper(Form_Number))) 'FormNumber',upper(Applicant_type) 'code', Net_Fee 'TotalFee',Fee_Paid 'PaidFee',Balance_fee 'Balance',a.uniform_type,
+convert(varchar,a.Admission_Date,103) date,a.class_name  'Class',a.Addmission_Fee ,a.Tuition_Fees,a.Term_Fee_I,isnull(a.ITLabfee1,0),a.Currency,a.latefees,
+a.Term_Fee_II,a.ITLabfee,a.Month_Fee,a.materialcharge,a.IDCard,g.address,Discount_fee,isnull(a.SchoolActivities,0) SchoolActivities,isnull(a.Sportsfee,0) Sportsfee,isnull(a.Bookfee,0) Bookfee,
+a.Other_Fee,isnull(upper(c.Division),'') division,No_Month_Fees,a.batch_code,a.size,ISNULL(Isdiscount,0) Isdiscount,isnull(b.noofcomputermonth,0) computerduration,
+isnull(uniform_fee,0) uniform_fee,isnull(noofuniformset,0) noofuniformset,isnull(Book_type,0) Book_type,isnull(Book_fee,0) Book_fee,
+isnull(noofbookset,0) noofbookset,case when ltrim(rtrim(Cheque_DD_No))='null' then '0' else isnull(Cheque_DD_No,0) end cno,convert(varchar(12),Cheque_date,103) cdate,isnull(Bank_Name,'') bank,isnull(Branch,'') Branch , isnull(a.formfee,0) formfee,isnull(a.noofcomputermonth,0) noofcomputermonth,
+isnull(a.total_fee,0) 'batchtotal',isnull(a.Schoolfund,0) 'Schoolfund',isnull(exam,0) Exam,concession_reason,
+(select distinct isnull(f.Booktype,'') from tblBookTypeMaster f where acadmic_year={1} and f.Category_ID=a.Book_type) Book ,phonenumber,paymentmode,card
+from tbladmissionfeemaster a,tblbatchmaster b,tblclassmaster c,tblcompanymaster g
+where convert(varchar,a.batch_code)=convert(varchar,c.batchcode) and a.Class_name=b.Batch_for and ltrim(rtrim(a.division))=ltrim(rtrim(c.division))
+and a.acadmic_year=g.companycode and a.acadmic_year=b.acadmic_year and 
+ltrim(rtrim(a.Class_Name))=ltrim(rtrim(c.Class_Name))  and receipt_no={0} and a.acadmic_year={1}",
+                      ReceiptNo, Convert.ToInt32(HttpContext.Current.Session["Year"])));
+            if (val == "1")
+            {
+                FirstAid rsdsds = new FirstAid();
+                HttpContext.Current.Session["FileName"] = rsdsds.createTextFileNewRenew_inHtml(dt, "admissionreceipt", "Student Admission", Month, 0, radio);
+            }
+            else if (val == "3")
+            {
+                HttpContext.Current.Session["FileName"] = operationclass.createTextFilecharity_inHtml(dt, "Charitablereceipt", "Charitable Fee Receipt", Month, 0);
+            }
+            else if (val == "2")
+            {
+                HttpContext.Current.Session["FileName"] = operationclass.createUniformTextFile_inHtml(dt, "UniformandBookreceipt", "Uniform and Book Receipt", Month, 0,val);
+            }
+            //else if (val == "2")
+            //{
+            //    HttpContext.Current.Session["FileName"] = operationclass.createUniformTextFile_inHtml(dt, "Uniformreceipt", "Uniform Receipt", Month, 0);
+            //}
+            else if (val == "4")
+            {
+                HttpContext.Current.Session["FileName"] = operationclass.createUniformTextFile_inHtml(dt, "Bookreceipt", "Book Receipt", Month, 0,val);
+            }
+            HttpContext.Current.Session["moti"] = dt;
+        }
+        catch (Exception)
+        {
+            throw;
+        }
+    }
+
+    public object createTextFileNewRenew_inHtml(DataTable dt, string FileName, string HeaderName, string Month, Int32 IsDuplicate, string radio)
+    {
+        try
+        {
+            if (!Directory.Exists(HttpContext.Current.Server.MapPath("../reportfiles/" + Convert.ToString(HttpContext.Current.Session["UserName"]))))
+                Directory.CreateDirectory(HttpContext.Current.Server.MapPath("../reportfiles/" + Convert.ToString(HttpContext.Current.Session["Username"])));
+            decimal discount = 0; string sem = "", strResult = "";
+            FileInfo ff = new FileInfo(HttpContext.Current.Server.MapPath("../reportfiles") + Convert.ToString(HttpContext.Current.Session["Username"]) + "/" + FileName + ".html");
+            if (ff.Exists)
+                ff.Delete();
+           
+            StringBuilder sb = new StringBuilder();
+
+      
+
+            sb.Append("<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0 Transitional//EN\">");
+            //sb.Append("<BR>");
+            if (dt.Rows.Count < 65536)
+            {
+                OperationClass operation = new OperationClass();
+                DataTable orgdt = operation.GetTable4Command("Select * from tblOrgMaster");
+                string address = Convert.ToString(dt.Rows[0]["address"]);
+                var str = address.Split(','); string a = "", b = "";
+             
+                for (int ie = 0; ie < str.Length; ie++)
+                {
+                    if (ie > 2)
+                    {
+                        if (ie == 3)
+                        {
+                            b = b + " " + str[ie];
+                        }
+                        else
+                        {
+                            b = b + "," + str[ie];
+                        }
+                    }
+                    else if (ie < 3)
+                    {
+                        if (ie != 0)
+                        {
+                            a = a + "" + str[ie].Trim() + "," + " ";
+                        }
+                        else
+                        {
+                            a = a + "" + str[ie] + "," + " ";
+                        }
+                    }
+                }
+                sb.Append("<header valign='top'>");
+                sb.Append("<Table border='0' cellspacing='0' cellpadding='0' style='font-size:10.5pt; font-family:Book Antiqua; width:100%;background:white;'>");
+                sb.Append("<Tr><Td align='right' rowspan='4' style='margin:0px;'>");
+                sb.Append("<img style='width:85px; margin:0px; height:80px;' src=\"" + operation.MakeImageSrcData(HttpContext.Current.Server.MapPath("../Images/Picture3.png")) + "\"/></td>");
+                //sb.Append(@"<Td style='text-align:left;margin:0px; '><font style='font-size:algerian; marin:0px;'>&emsp;" + HttpContext.Current.Session["trust"].ToString() + @"</font><br/>
+
+
+
+
+               sb.Append("<Td align='left' style='padding-left: 20px;'>");
+               // sb.Append("<span style='font-size:13px;'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;SHREE SANATAN DHARAM EDUCATION SOCIETY (REGD.)</span><br/>");
+                sb.Append("<span style='font-size:18px; font-family:Book Antiqua;color:#03789c;'><b>" + Convert.ToString(orgdt.Rows[0]["orgname"]) + " </b></span></td>");
+               // sb.Append("<tr><Td style='word-wrap: break-word; margin-top:0px; color:#03789c;  padding-left: 50px;'>" + System.Threading.Thread.CurrentThread.CurrentCulture.TextInfo.ToTitleCase(Convert.ToString(a)) + "</Td></Tr>");
+                sb.Append("<tr><Td style='word-wrap: break-word; margin-top:0px; color:#03789c;  padding-left: 20px;'>" + Convert.ToString(orgdt.Rows[0]["address"]) + "</Td></Tr>");
+
+                sb.Append("<tr><Td style='word-wrap: break-word; margin-top:0px; color:#03789c; padding-left: 20px;'>Tel: " + Convert.ToString(orgdt.Rows[0]["telephoneno"]) + "  " + Convert.ToString(orgdt.Rows[0]["alternateno"]) + "</Td></Tr>");
+                sb.Append("</td></tr></Table>");
+
+                sb.Append("</header>");
+
+                //sb.Append("<Table align='center'><tr><td align='center'><font style='color:red;font-size:23px; font-family:calibri;'> <b>FEE-RECEIPT</b></font></td></tr><tr><td>&emsp;<b>" + Convert.ToString(dt.Rows[0]["batch_code"]) + " ENGLISH MEDIUM</b></td></tr></Table>");
+
+                if (Convert.ToString(dt.Rows[0]["batch_code"]) == "JR.COLLEGE")
+                {
+                    sb.Append("<Table align='center' style='margin-top:10px;'><tr><td align='center'><font style='font-size:20px; font-family:Book Antiqua;'> <b>ADMISSION - RECEIPT</b></font></td></tr><tr><td align='center'><b>JUNIOR COLLEGE</b></td></tr></Table>");
+                }
+                else
+                {
+                    sb.Append("<Table align='center' style='margin-top:10px;'><tr><td align='center'><font style='font-size:20px; font-family:Book Antiqua;'> <b>ADMISSION - RECEIPT</b></font></td></tr><tr><td align='center'><b>" + Convert.ToString(dt.Rows[0]["batch_code"]) + "</b></td></tr></Table>");
+                }
+
+                //sb.Append("<Table align='center'><tr><td align='center'><font style='color:red;font-size:23px; font-family:calibri;'> <b>ADMISSION-RECEIPT</b></font></td></tr><tr><td>&emsp;" + Convert.ToString(dt.Rows[0]["batch_code"]) + "(SECTION)</td></tr>");
+                //sb.Append("<tr><td>Phone No: " + Convert.ToString(orgdt.Rows[0]["telephoneno"]) + " / " + Convert.ToString(orgdt.Rows[0]["alternateno"]) + "</td></tr></table>");
+
+
+                sb.Append("<table align='center' cellSpacing='0' cellPadding='0'>");
+
+                if (Convert.ToString(dt.Rows[0]["batch_code"]) == "JR.COLLEGE")
+                {
+                    sb.AppendFormat(@"<tr><td colspan='4' style='border-top:solid 1px black'>
+  <table style='width:100%;font-size:14.0pt; font-family:Book Antiqua;' align='center' cellspacing='0' cellpadding='0'>
+    <tbody>
+      <tr>
+      <td style='width:25%;'>Academic Year </td>
+      <td style='width:25%;'>:&nbsp;{0} </td>
+      <td style='width:25%;'>Date</td>
+      <td style='width:25%;'>:&nbsp;{1} </td>
+    </tr>
+      <tr>
+      <td style='width:25%;'>Student Code</td>
+      <td style='width:25%;'>:&nbsp;{3} </td>
+      <td style='width:25%;'>Receipt No</td>
+      <td style='width:25%;'>:&nbsp;{2} </td>
+    </tr>
+       
+      <tr>
+      <td style='width:25%;'>Student's Name </td>
+      <td  colspan='3'>:&nbsp;{4} </td>
+    </tr>
+       <tr>
+      <td style='width:25%;'>Standard </td>
+      <td  colspan='3'>:&nbsp;{5} </td>
+    </tr>
+      <tr>
+      <td style='width:25%;'>Form No </td>
+      <td  colspan='3'>:&nbsp;{6} </td>
+    </tr>
+  </tbody></table>
+  </td>
+</tr>", Convert.ToString(HttpContext.Current.Session["acadmicyear"]), Convert.ToString(dt.Rows[0]["date"]), Convert.ToString(dt.Rows[0]["ReceiptNo"]), Convert.ToString(dt.Rows[0]["code"]), Convert.ToString(dt.Rows[0]["Name"]), Convert.ToString(dt.Rows[0]["class"]), Convert.ToString(dt.Rows[0]["FormNumber"]));
+                }
+                else
+                {
+
+                    sb.AppendFormat(@"<tr><td colspan='4' style='border-top:solid 1px black'>
+  <table style='width:100%;font-size:14.0pt; font-family:Book Antiqua;' align='center' cellspacing='0' cellpadding='0'>
+    <tbody>
+      <tr>
+      <td style='width:25%;'>Academic Year </td>
+      <td style='width:25%;'>:&nbsp;{0} </td>
+      <td style='width:25%;'>Date</td>
+      <td style='width:25%;'>:&nbsp;{1} </td>
+    </tr>
+      <tr>
+      <td style='width:15%;'>Student Code</td>
+      <td style='width:20%;'>:&nbsp;{3} </td>
+      <td style='width:20%;'>Receipt No</td>
+      <td style='width:32%;'>:&nbsp;{2} </td>
+    </tr>
+       
+      <tr>
+      <td style='width:15%;'>Student's Name </td>
+      <td style='width:30%;' colspan='3'>:&nbsp;{4} </td>
+    </tr>
+       <tr>
+      <td style='width:11%;'>Standard </td>
+      <td style='width:20%;'>:&nbsp;{5} </td>
+      <td style='width:18%;'>Form No </td>
+      <td style='width:32%;'>:&nbsp;{6} </td>
+    </tr>
+  </tbody></table>
+  </td>
+</tr>", Convert.ToString(HttpContext.Current.Session["acadmicyear"]), Convert.ToString(dt.Rows[0]["date"]), Convert.ToString(dt.Rows[0]["ReceiptNo"]), Convert.ToString(dt.Rows[0]["code"]), Convert.ToString(dt.Rows[0]["Name"]), Convert.ToString(dt.Rows[0]["class"]), Convert.ToString(dt.Rows[0]["FormNumber"]));
+                }
+
+                //sb.Append("<tr><td><font style='font-size:11.0pt; font-family:Times New Roman'>Academic Year&nbsp;:" + "&nbsp;&nbsp;" + Convert.ToString(HttpContext.Current.Session["acadmicyear"]) + "</font></td>");
+                //sb.Append("<td style='width:30%'><font style='font-size:11.0pt; font-family:Times New Roman;' align='left'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Date&nbsp;&nbsp&nbsp;&nbsp;&nbsp;&nbsp;:" + "&nbsp;&nbsp;" + Convert.ToString(dt.Rows[0]["date"]) + "</font></td></tr>");
+
+                //sb.Append("<td width='30%'><font style='font-size:11.0pt; font-family:Times New Roman';>Receipt No&nbsp;&nbsp&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:" + "&nbsp;&nbsp;" + Convert.ToString(dt.Rows[0]["ReceiptNo"]) + "</font></td><td style='width:30%'><font style='font-size:11.0pt; font-family:Times New Roman' align='left'>&emsp;&emsp;&emsp;&emsp;Student Code&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;" + Convert.ToString(dt.Rows[0]["code"]) + "</font></td>");
+                //sb.Append("<tr><td colspan='3'><font style='font-size:11.0pt; font-family:Times New Roman';>Student's Name&nbsp;&nbsp;&nbsp;:" + "&nbsp;&nbsp;" + Convert.ToString(dt.Rows[0]["Name"]) + "</font></td></tr>");
+
+                //sb.Append("<tr><td style='width:30%'><font style='font-size:11.0pt; font-family:Times New Roman'>Class&emsp;&emsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:" + "&nbsp;&nbsp;" + Convert.ToString(dt.Rows[0]["class"]) + "</font></td>");
+                //sb.Append("<td style='width:30%'><font style='font-size:11.0pt' font-family:Times New Roman' align='left'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Division &nbsp;&nbsp;:&nbsp;" + Convert.ToString(dt.Rows[0]["division"]) + "</font></td></tr>");
+
+
+
+                //sb.Append("<tr><td colspan='3'>_________________________________________________________________</td></tr>");
+                sb.AppendFormat(@"<td colspan='4' style='border-top:solid 1px black; border-bottom:solid 1px black'>
+  <table style='width:100%;font-size:14.0pt; font-family:Book Antiqua;' align='center' cellspacing='0' cellpadding='0'>
+    <tbody><tr>
+      <td style='width:10%;'>Sr No.</td>
+      <td style='width:40%;'>Description's</td>
+      <td style='width:35%; padding-right:20px;' align='right'>Amount(Rs.)</td>
+    </tr>
+    </tbody></table>
+  </td>");
+                //sb.Append("<tr><td><font style='font-size:11.0pt; font-family:Times New Roman;'>Sr No.&nbsp;&nbsp;</font>");
+                //sb.Append("<span style='width:15px;'></span>");
+                //sb.Append("<span style='width:15px;'></span>");
+                //sb.Append("<span style='width:15px;'></span>");
+                //sb.Append("<font style='font-size:11.0pt; font-family:Times New Roman;'>Particulars </font>");
+                //sb.Append("</td><td style='width:30%'>");
+                //sb.Append("<font style='font-size:11.0pt; font-family:Times New Roman;'>&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Amount(Rs.)</font></td></tr>");
+
+                //sb.Append("<tr><td colspan='3'>_________________________________________________________________</td></tr>");
+                sb.Append(@"<tr><td colspan='4'>
+  <table style='width:100%;font-size:14.0pt; font-family:Book Antiqua;' align='center' cellspacing='0' cellpadding='0' border='0'>");
+                Int32 i = 1, Computerdur = 0;
+                if (Convert.ToInt32(dt.Rows[0]["computerduration"]) == 1)
+                    Computerdur = 1;
+                else if (Convert.ToInt32(dt.Rows[0]["computerduration"]) == 2)
+                    Computerdur = 3;
+                else if (Convert.ToInt32(dt.Rows[0]["computerduration"]) == 3)
+                    Computerdur = 6;
+                else if (Convert.ToInt32(dt.Rows[0]["computerduration"]) == 4)
+                    Computerdur = 12;
+
+                Int32 intCMonth = Convert.ToInt32(Convert.ToString(dt.Rows[0]["noofcomputermonth"]) == "" ? "0" : Convert.ToString(dt.Rows[0]["noofcomputermonth"])) * Convert.ToInt32(Computerdur);
+                string MonthCst = operation.GetMonth(6);
+                for (int ipr = 0; ipr < intCMonth; ipr++)
+                {
+                    if (ipr == intCMonth - 1)
+                        if (intCMonth < 6)
+                        {
+                            if ((ipr + 6) != 6)
+                                MonthCst = MonthCst + "-" + operation.GetMonth(ipr + 6);
+                        }
+                        else
+                            MonthCst = MonthCst + "-" + operation.GetMonth(ipr - 6);
+                }
+
+                Int32 intMonth = Convert.ToInt32(Convert.ToString(dt.Rows[0]["No_Month_Fees"]) == "" ? "0" : Convert.ToString(dt.Rows[0]["No_Month_Fees"]));
+                string Monthst = operation.GetMonth(6);
+                for (int ip = 0; ip < intMonth; ip++)
+                {
+                    if (ip == intMonth - 1)
+                    {
+                        if (intMonth <= 6)
+                        {
+                            if ((ip + 6) != 6)
+                                Monthst = Monthst + "-" + operation.GetMonth(ip + 6);
+                        }
+                        else
+                        {
+                            if (intMonth > 6 && intMonth < 8)
+                            {
+                                Monthst = Monthst + "-" + operation.GetMonth(ip + 6);
+                            }
+                            else
+                            {
+                                Monthst = Monthst + "-" + operation.GetMonth(ip - 6);
+                            }
+                        }
+
+                    }
+                }
+                string acti = Convert.ToString(Convert.ToString(dt.Rows[0]["Exam"]));
+                string[] id = acti.Split(',');
+                string amount = "0"; decimal amt = 0;
+                for (int j = 0; j < id.Length; j++)
+                {
+                    if (id[j] == "1")
+                        strResult = "Sem-I";
+                    else if (id[j] == "2")
+                        strResult = "Sem-II";
+                    if (sem != "")
+                        sem = sem + "&" + strResult;
+                    else
+                        sem = strResult;
+                }
+                string charity = operation.ExecuteScalar4Command(string.Format(@"select ISNULL(Total,0) from tblCharitableEntry where form_no='{1}' and Receiptno={2} and acadmicyear={0}",
+                    Convert.ToInt32(HttpContext.Current.Session["year"]), Convert.ToString(dt.Rows[0]["FormNumber"]), Convert.ToInt32(dt.Rows[0]["Receiptno"])));
+
+                 amount = operation.ExecuteScalar4Command(string.Format(@"select isnull(fee_paid,0) - ((ISNULL(Book_fee,0)*ISNULL(noofbookset,0))+
+(isnull(uniform_fee,0))) from tbladmissionfeemaster a where Receipt_No={0} and roll_number= {1} and a.acadmic_year={2} ",
+                   Convert.ToString(dt.Rows[0]["Receiptno"]), Convert.ToInt32(dt.Rows[0]["Rollnumber"]), Convert.ToInt32(HttpContext.Current.Session["year"])));
+
+                if (Convert.ToDecimal(amount) > 0)
+                    amt = Convert.ToDecimal(amount);
+                //- Convert.ToDecimal(charity == "" ? "0" : charity == null ? "0" : charity);
+                decimal totalAmount = 0;
+                if (Convert.ToString(dt.Rows[0]["Addmission_Fee"]) != "" && Convert.ToString(dt.Rows[0]["Addmission_Fee"]) != "" && Convert.ToString(dt.Rows[0]["Addmission_Fee"]) != "0" && Convert.ToString(dt.Rows[0]["Addmission_Fee"]) != "0.00")
+                {
+                    sb.AppendFormat(@"<tr>
+                                          <td style='width:12%;'>{0}.</td><td style='width:40%;'>Admission Fee</td>
+	                                      <td style='width:32%;'></td><td style='width:33%;padding-right:40px;text-align:right;'>{1}</td>
+                                     </tr>", i, Convert.ToString(dt.Rows[0]["Addmission_Fee"]).PadRight(10, ' '));
+
+                    totalAmount += Convert.ToDecimal(dt.Rows[0]["Addmission_Fee"]);
+                    i++;
+                }
+                if (Convert.ToString(dt.Rows[0]["formfee"]) != "" && Convert.ToString(dt.Rows[0]["formfee"]) != "" && Convert.ToString(dt.Rows[0]["formfee"]) != "0" && Convert.ToString(dt.Rows[0]["formfee"]) != "0.00")
+                {
+                    sb.AppendFormat(@"<tr>
+                                          <td style='width:12%;'>{0}.</td><td style='width:40%;'>Registration Fee</td>
+	                                      <td style='width:32%;'></td><td style='width:33%;padding-right:40px;text-align:right;'>{1}</td>
+                                     </tr>", i, Convert.ToString(dt.Rows[0]["formfee"]).PadRight(10, ' '));
+
+                    totalAmount += Convert.ToDecimal(dt.Rows[0]["formfee"]);
+                    i++;
+                }
+                if (Convert.ToString(dt.Rows[0]["Month_Fee"]) != "" && Convert.ToString(dt.Rows[0]["Month_Fee"]) != "" && Convert.ToString(dt.Rows[0]["Month_Fee"]) != "0" && Convert.ToString(dt.Rows[0]["Month_Fee"]) != "0.00")
+                {
+                    sb.AppendFormat(@"<tr>
+                                          <td style='width:12%;'>{0}.</td><td style='width:27%;'>Tuition Fee</td>
+	                                      <td style='width:32%;'>{2}</td><td style='width:33%;padding-right:40px;text-align:right;'>{1}</td>
+                                     </tr>", i, Convert.ToDecimal(Convert.ToDecimal(dt.Rows[0]["Month_Fee"])), Monthst);
+
+                    totalAmount += Convert.ToDecimal(Convert.ToDecimal(dt.Rows[0]["Month_Fee"]));
+                    i++;
+                }
+                if (Convert.ToString(dt.Rows[0]["Term_Fee_I"]) != "" && Convert.ToString(dt.Rows[0]["Term_Fee_I"]) != "" && Convert.ToString(dt.Rows[0]["Term_Fee_I"]) != "0" && Convert.ToString(dt.Rows[0]["Term_Fee_I"]) != "0.00")
+                {
+                    sb.AppendFormat(@"<tr>
+                                          <td style='width:12%;'>{0}.</td><td style='width:40%;'>Term I Fee</td>
+	                                      <td style='width:32%;'></td><td style='width:33%;padding-right:40px;text-align:right;'>{1}</td>
+                                     </tr>", i, Convert.ToString(dt.Rows[0]["Term_Fee_I"]).PadLeft(10, ' '));
+
+                    totalAmount += Convert.ToDecimal(dt.Rows[0]["Term_Fee_I"]);
+                    i++;
+                }
+                if (Convert.ToString(dt.Rows[0]["Term_Fee_II"]) != "" && Convert.ToString(dt.Rows[0]["Term_Fee_II"]) != "" && Convert.ToString(dt.Rows[0]["Term_Fee_II"]) != "0" && Convert.ToString(dt.Rows[0]["Term_Fee_II"]) != "0.00")
+                {
+                    sb.AppendFormat(@"<tr>
+                                          <td style='width:12%;'>{0}.</td><td style='width:40%;'>Term II Fee</td>
+	                                      <td style='width:32%;'></td><td style='width:33%;padding-right:40px;text-align:right;'>{1}</td>
+                                     </tr>", i, Convert.ToString(dt.Rows[0]["Term_Fee_II"]).PadLeft(10, ' '));
+
+                    totalAmount += Convert.ToDecimal(dt.Rows[0]["Term_Fee_II"]);
+                    i++;
+                }
+                if (Convert.ToString(dt.Rows[0]["Tuition_Fees"]) != "" && Convert.ToString(dt.Rows[0]["Tuition_Fees"]) != "" && Convert.ToString(dt.Rows[0]["Tuition_Fees"]) != "0" && Convert.ToString(dt.Rows[0]["Tuition_Fees"]) != "0.00")
+                {
+                    sb.AppendFormat(@"<tr>
+                                          <td style='width:12%;'>{0}.</td><td style='width:40%;'>Monthly Fee</td>
+	                                      <td style='width:32%;'></td><td style='width:33%;padding-right:40px;text-align:right;'>{1}</td>
+                                     </tr>", i, Convert.ToString(dt.Rows[0]["Tuition_Fees"]).PadLeft(10, ' '));
+
+                    totalAmount += Convert.ToDecimal(dt.Rows[0]["Tuition_Fees"]);
+                    i++;
+                }
+                if (Convert.ToString(dt.Rows[0]["ITLabfee"]) != "" && Convert.ToString(dt.Rows[0]["ITLabfee"]) != "" && Convert.ToString(dt.Rows[0]["ITLabfee"]) != "0" && Convert.ToString(dt.Rows[0]["ITLabfee"]) != "0.00")
+                {
+                    sb.AppendFormat(@"<tr>
+                                          <td style='width:12%;'>{0}.</td><td style='width:40%;'>I.T </td>
+	                                      <td style='width:32%;'>{2}</td><td style='width:33%;padding-right:40px;text-align:right;'>{1}</td>
+                                     </tr>", i, Convert.ToDecimal(Convert.ToDecimal(dt.Rows[0]["ITLabfee"])), MonthCst);
+
+                    totalAmount += Convert.ToDecimal(Convert.ToDecimal(dt.Rows[0]["ITLabfee"]) * Convert.ToInt32(dt.Rows[0]["noofcomputermonth"]));
+                    i++;
+                }
+                if (Convert.ToString(dt.Rows[0]["other_fee"]) != "" && Convert.ToString(dt.Rows[0]["other_fee"]) != "" && Convert.ToString(dt.Rows[0]["other_fee"]) != "0" && Convert.ToString(dt.Rows[0]["other_fee"]) != "0.00")
+                {
+                    sb.AppendFormat(@"<tr>
+                                          <td style='width:12%;'>{0}.</td><td style='width:40%;'>I.T Fee</td>
+	                                      <td style='width:32%;'></td><td style='width:33%;padding-right:40px;text-align:right;'>&nbsp;&nbsp;{1}</td>
+                                     </tr>", i, Convert.ToDecimal(Convert.ToDecimal(dt.Rows[0]["other_fee"])), Monthst);
+
+                    totalAmount += Convert.ToDecimal(dt.Rows[0]["other_fee"]);
+                    i++;
+                }
+                if (Convert.ToString(dt.Rows[0]["MaterialCharge"]) != "" && Convert.ToString(dt.Rows[0]["MaterialCharge"]) != "" && Convert.ToString(dt.Rows[0]["MaterialCharge"]) != "0" && Convert.ToString(dt.Rows[0]["MaterialCharge"]) != "0.00")
+                {
+                    sb.AppendFormat(@"<tr>
+                                          <td style='width:12%;'>{0}.</td><td style='width:40%;'>Lab Fee</td>
+	                                      <td style='width:32%;'></td><td style='width:33%;padding-right:40px;text-align:right;'>&nbsp;&nbsp;{1}</td>
+                                     </tr>", i, Convert.ToDecimal(Convert.ToDecimal(dt.Rows[0]["MaterialCharge"])), Monthst);
+
+                    totalAmount += Convert.ToDecimal(dt.Rows[0]["MaterialCharge"]);
+                    i++;
+                }
+                if (Convert.ToString(dt.Rows[0]["IDCard"]) != "" && Convert.ToString(dt.Rows[0]["IDCard"]) != "" && Convert.ToString(dt.Rows[0]["IDCard"]) != "0" && Convert.ToString(dt.Rows[0]["IDCard"]) != "0.00")
+                {
+                    sb.AppendFormat(@"<tr>
+                                          <td style='width:12%;'>{0}.</td><td style='width:40%;'>I-Card & Class Photo </td>
+	                                      <td style='width:32%;'></td><td style='width:33%;padding-right:40px;text-align:right;'>&nbsp;&nbsp;{1}</td>
+                                     </tr>", i, Convert.ToDecimal(Convert.ToDecimal(dt.Rows[0]["IDCard"])), Monthst);
+
+                    totalAmount += Convert.ToDecimal(dt.Rows[0]["IDCard"]);
+                    i++;
+                }
+                if (Convert.ToString(dt.Rows[0]["SchoolActivities"]) != "" && Convert.ToString(dt.Rows[0]["SchoolActivities"]) != "" && Convert.ToString(dt.Rows[0]["SchoolActivities"]) != "0" && Convert.ToString(dt.Rows[0]["SchoolActivities"]) != "0.00")
+                {
+                    sb.AppendFormat(@"<tr>
+                                          <td style='width:12%;'>{0}.</td><td style='width:40%;'>Activity Fee</td>
+	                                      <td style='width:32%;'></td><td style='width:33%;padding-right:40px;text-align:right;'>&nbsp;&nbsp;{1}</td>
+                                     </tr>", i, Convert.ToDecimal(Convert.ToDecimal(dt.Rows[0]["SchoolActivities"])), Monthst);
+
+                    totalAmount += Convert.ToDecimal(dt.Rows[0]["SchoolActivities"]);
+                    i++;
+                }
+                if (Convert.ToString(dt.Rows[0]["Sportsfee"]) != "" && Convert.ToString(dt.Rows[0]["Sportsfee"]) != "" && Convert.ToString(dt.Rows[0]["Sportsfee"]) != "0" && Convert.ToString(dt.Rows[0]["Sportsfee"]) != "0.00")
+                {
+                    sb.AppendFormat(@"<tr>
+                                          <td style='width:12%;'>{0}.</td><td style='width:40%;'>Smart Class Fee</td>
+	                                      <td style='width:32%;'></td><td style='width:33%;padding-right:40px;text-align:right;'>&nbsp;&nbsp;{1}</td>
+                                     </tr>", i, Convert.ToDecimal(Convert.ToDecimal(dt.Rows[0]["Sportsfee"])), Monthst);
+
+                    totalAmount += Convert.ToDecimal(dt.Rows[0]["Sportsfee"]);
+                    i++;
+                }
+                if (Convert.ToString(dt.Rows[0]["Bookfee"]) != "" && Convert.ToString(dt.Rows[0]["Bookfee"]) != "" && Convert.ToString(dt.Rows[0]["Bookfee"]) != "0" && Convert.ToString(dt.Rows[0]["Bookfee"]) != "0.00")
+                {
+                    sb.AppendFormat(@"<tr>
+                                          <td style='width:12%;'>{0}.</td><td style='width:40%;'>Exam Fee</td>
+	                                      <td style='width:32%;'>[ {2} ]</td><td style='width:33%;padding-right:40px;text-align:right;'>&nbsp;&nbsp;{1}</td>
+                                     </tr>", i, Convert.ToDecimal(Convert.ToDecimal(dt.Rows[0]["Bookfee"])), sem);
+
+                    totalAmount += Convert.ToDecimal(dt.Rows[0]["Bookfee"]);
+                    i++;
+                }
+                if (Convert.ToString(dt.Rows[0]["Schoolfund"]) != "" && Convert.ToString(dt.Rows[0]["Schoolfund"]) != "" && Convert.ToString(dt.Rows[0]["Schoolfund"]) != "0" && Convert.ToString(dt.Rows[0]["Schoolfund"]) != "0.00")
+                {
+                    sb.AppendFormat(@"<tr>
+                                          <td style='width:12%;'>{0}.</td><td style='width:40%;'>Student Welfare Fund</td>
+	                                      <td style='width:32%;'></td><td style='width:33%;padding-right:40px;text-align:right;'>{1}</td>
+                                     </tr>", i, Convert.ToDecimal(Convert.ToDecimal(dt.Rows[0]["Schoolfund"])));
+
+                    totalAmount += Convert.ToDecimal(dt.Rows[0]["Schoolfund"]);
+                    i++;
+                }
+                if (Convert.ToInt32(dt.Rows[0]["Isdiscount"]) == 1 && Convert.ToString(dt.Rows[0]["Isdiscount"]) != "" && Convert.ToInt32(dt.Rows[0]["Isdiscount"]) != 0 && Convert.ToString(dt.Rows[0]["Isdiscount"]) != "null")
+                {
+                    sb.AppendFormat(@"<tr><td colspan='4'>RTE STUDENT</td></tr>");
+                }
+                sb.Append("</table></td></tr>");
+
+                string netfee = operation.ExecuteScalar4Command(string.Format(@"select ISNULL(Net_Fee,0)-((ISNULL(Book_fee,0)*ISNULL(noofbookset,0))+
+(isnull(uniform_fee,0))) from tbladmissionfeemaster where Receipt_No='{0}' and Acadmic_Year={1}",
+                       Convert.ToString(dt.Rows[0]["Receiptno"]), Convert.ToInt32(HttpContext.Current.Session["year"])));
+                //sb.Append("<tr><td colspan='2'>_________________________________________________________________</td></tr>");
+
+                //sb.Append("<tr><td style='width:30%'><font style='font-size:11.0pt; font-family:Times New Roman'>TOTAL FEE:</font></td>");
+                //sb.Append("<td  style='width:30%; text-align:right;'><font style='font-size:11.0pt; font-family:Times New Roman; margin-right:120; '>" + Convert.ToDecimal(dt.Rows[0]["batchtotal"]) + "</font></td></tr>");
+                //sb.Append("<tr><td style='width:30%'><font style='font-size:11.0pt; font-family:Times New Roman'>NET FEE:</font></td>");
+                //sb.Append("<td  style='width:30%; text-align:right;'><font style='font-size:11.0pt; font-family:Times New Roman; margin-right:120; '>" + Convert.ToDecimal(netfee) + "</font></td></tr>");
+                sb.AppendFormat(@"<tr>
+                                  <td colspan='4' style='border-top:solid 1px black'>
+                                  <table border='0' style='width:100%;font-size:11.0pt; font-family:Book Antiqua;' align='center' cellspacing='0' cellpadding='0'>
+                                    <tr>
+                                          <td style='width:25%;font-size:14.0pt;'><b>Total Amount</b></td>
+                                          <td style='width:15%;font-size:14.0pt;'><b> {0}</b></td>
+                                          <td style='width:35%;font-size:14.0pt;'><b>Selected Amount</b></td>
+                                          <td style='width:15%;font-size:14.0pt; padding-right:40px;' align='right'><b> {1}</b></td>
+                                            
+                                    </tr>
+                                ", Convert.ToDecimal(dt.Rows[0]["batchtotal"]), Convert.ToDecimal(netfee));
+
+                if (radio == "1")
+                {
+                    if (Convert.ToDecimal(dt.Rows[0]["Discount_fee"]) > 0)
+                    {
+                        sb.Append("<tr><td colspan='4'>__________________________________________________________________________</td></tr>");
+                        sb.AppendFormat(@"<tr>
+                                              <td style='width:25%;font-size:14.0pt;'><b>Concession</b></td>
+                                               <td style='width:25%;font-size:14.0pt;'><b>{0}</b></td>
+                                                <td style='width:15%;font-size:14.0pt;'><b>Received Amount</b></td>
+                                              <td style='width:31%;font-size:14.0pt; padding-right:40px;' align='right'><b>{1}</b></td>
+                                                                  </tr>", decimal.Round(Convert.ToDecimal(dt.Rows[0]["Discount_fee"]), 2, MidpointRounding.AwayFromZero), decimal.Round(Convert.ToDecimal(amt), 2, MidpointRounding.AwayFromZero));
+                    }
+
+                    else
+                    {
+                        sb.AppendFormat(@"<tr>
+                      <td style='width:25%;'></td>
+                      <td style='width:20%;'></td>
+                      <td style='width:30%;font-size:14.0pt;'><b>Received Amount</b></td>
+                      <td style='width:25%;font-size:14.0pt; padding-right:40px;' align='right'><b>{0}</b></td>
+                    </tr>", decimal.Round(Convert.ToDecimal(amt), 2, MidpointRounding.AwayFromZero));
+                    }
+                    discount = Convert.ToDecimal(dt.Rows[0]["Discount_fee"]);
+                }
+                else if (radio == "2")
+                {
+                    if (Convert.ToDecimal(dt.Rows[0]["Discount_fee"]) > 0)
+                    {
+                        sb.AppendFormat(@"<tr>
+      <td style='width:20%;font-size:14.0pt;'><b>Concession</b></td>
+      <td style='width:15%;font-size:14.0pt;'><b>{0}</b></td>
+      <td style='width:25%;font-size:14.0pt;'><b>Received Amount</b></td>
+      <td style='width:40%;font-size:14.0pt; padding-right:40px;' align='right'>  <b>{1} %</b></td>
+    </tr>", Convert.ToInt32(dt.Rows[0]["Discount_fee"]), decimal.Round(Convert.ToDecimal(amt), 2, MidpointRounding.AwayFromZero));
+                    }
+                    else
+                    {
+                        sb.AppendFormat(@"<tr>
+                      <td style='width:25%;'></td>
+                      <td style='width:20%;'></td>
+                      <td style='width:30%;font-size:14.0pt;'><b>Received Amount</b></td>
+                      <td style='width:25%;font-size:14.0pt; padding-right:40px;' align='right'><b>{0}</b></td>
+                    </tr>", decimal.Round(Convert.ToDecimal(amt), 2, MidpointRounding.AwayFromZero));
+                    }
+                    discount = ((Convert.ToDecimal(dt.Rows[0]["Discount_fee"]) / 100) * Convert.ToDecimal(dt.Rows[0]["batchtotal"]));
+                   
+                }
+               
+
+
+                sb.Append("<tr><td colspan='4'>__________________________________________________________________________</td></tr>");
+                //sb.Append("<tr><td colspan='4' style='border-top:solid 1px black'></td></tr>");
+                if (Convert.ToInt32(dt.Rows[0]["Isdiscount"]) != 1)
+                {
+                    //                    sb.AppendFormat(@"<tr>
+                    //		  <td style='width:32%;font-size:14.0pt;'><b>Balance Amount</b></td>
+                    //		  <td style='width:15%;font-size:14.0pt;'> {0}</td>
+                    //          <td style='width:35%;font-size:14.0pt;'><b>Net Balance</b> </td>
+                    //          <td style='width:15%;font-size:14.0pt; padding-right:40px;' align='right'> {1}</td>
+                    //      </tr>
+                    //      </tr>",
+                    //          decimal.Round(Convert.ToDecimal(Convert.ToDecimal(dt.Rows[0]["batchtotal"]) - Convert.ToDecimal(discount) - Convert.ToDecimal(amt)), 2, MidpointRounding.AwayFromZero), decimal.Round(Convert.ToDecimal(Convert.ToDecimal(netfee) - Convert.ToDecimal(discount) - Convert.ToDecimal(amt)), 2, MidpointRounding.AwayFromZero),
+                    //           decimal.Round((Convert.ToDecimal(netfee))-(Convert.ToDecimal(amt))));
+
+                    sb.AppendFormat(@"<tr>
+		  <td style='width:32%;font-size:14.0pt;'><b></b></td>
+		  <td style='width:15%;font-size:14.0pt;'> </td>
+          <td style='width:35%;font-size:14.0pt;'><b>Balance Amount</b> </td>
+          <td style='width:15%;font-size:14.0pt; padding-right:40px;' align='right'><b> {0}</b></td>
+      </tr>
+      </tr>",
+          decimal.Round(Convert.ToDecimal(Convert.ToDecimal(dt.Rows[0]["batchtotal"]) - Convert.ToDecimal(discount) - Convert.ToDecimal(amt)), 2, MidpointRounding.AwayFromZero), decimal.Round(Convert.ToDecimal(Convert.ToDecimal(netfee) - Convert.ToDecimal(discount) - Convert.ToDecimal(amt)), 2, MidpointRounding.AwayFromZero),
+           decimal.Round((Convert.ToDecimal(netfee)) - (Convert.ToDecimal(amt))));
+
+                }
+
+                if (Convert.ToString(dt.Rows[0]["Currency"]).Length > 0)
+                {
+                    //sb.Append("<tr><td colspan='4'>__________________________________________________________________________</td></tr>");
+                    sb.AppendFormat(@"<tr>
+		  <td style='width:35%;font-size:14.0pt;'><b>Currency</b></td>
+		  <td style='font-size:14.0pt;' colspan='3'> {0}</td>
+		
+	</tr>", Convert.ToString(dt.Rows[0]["Currency"]).ToUpper().PadLeft(10, ' '));
+                }
+
+
+//                if (Convert.ToString(dt.Rows[0]["Latefees"]).Length > 0)
+//                                {
+//                                    //sb.Append("<tr><td colspan='4'>__________________________________________________________________________</td></tr>");
+//                                    sb.AppendFormat(@"<tr>
+//                		  <td style='width:35%;font-size:14.0pt;'>LateFee: </td>
+//                		  <td style='font-size:14.0pt;' colspan='3'> {0}</td>
+//                		
+//                	</tr>", Convert.ToString(dt.Rows[0]["latefees"]).ToUpper().PadLeft(10, ' '));
+//                }
+                //                }
+                else if (Convert.ToInt32(dt.Rows[0]["Isdiscount"]) == 1)
+                {
+                    //                    sb.AppendFormat(@"<tr>
+                    //		  <td style='width:32%;font-size:14.0pt;'><b>Balance Amount</b></td>
+                    //		  <td style='width:15%;font-size:14.0pt;'> 0.00</td>
+                    //		 <td style='width:35%;font-size:14.0pt;'><b>Net Balance</b> </td>
+                    //          <td style='width:15%;font-size:14.0pt; padding-right:40px;' align='right'> {1}</td>
+                    //	</tr>", decimal.Round((Convert.ToDecimal(netfee))-(Convert.ToDecimal(amt))));
+
+                    sb.AppendFormat(@"<tr>
+		  <td style='width:32%;font-size:14.0pt;'><b> </b></td>
+		  <td style='width:15%;font-size:14.0pt;'> </td>
+		 <td style='width:35%;font-size:14.0pt;'><b>Balance Amount</b> </td>
+          <td style='width:15%;font-size:14.0pt; padding-right:40px;' align='right'><b> 0.00</b></td>
+	</tr>", decimal.Round((Convert.ToDecimal(netfee)) - (Convert.ToDecimal(amt))));
+
+                }
+                //                if (Convert.ToInt32(dt.Rows[0]["SecurityDeposite"] == DBNull.Value ? "0" : dt.Rows[0]["SecurityDeposite"]) != 0)
+                //                {
+                //                    sb.Append("<tr><td colspan='4'>__________________________________________________________________________</td></tr>");
+                //                    sb.AppendFormat(@"<tr>
+                //		  <td style='width:35%;font-size:14.0pt;'>Security Deposit</td>
+                //		  <td style='font-size:14.0pt;'> {0}.00</td>
+                //		
+                //	</tr>", Convert.ToInt32(dt.Rows[0]["SecurityDeposite"] == DBNull.Value ? "0" : dt.Rows[0]["SecurityDeposite"]));
+                //                }
+
+
+                sb.Append(@"</table></td></tr>");
+
+              //  sb.Append("<tr><td colspan='3'>_____________________________________________________________________</td></tr>");
+                sb.Append("<tr><td colspan='3' style='height:30px;'></td></tr>");
+
+
+                if (Convert.ToString(dt.Rows[0]["paymentmode"]) == "1")
+                {
+                    if (Convert.ToString(dt.Rows[0]["Isdiscount"]).ToLower() == "true" || dt.Rows[0]["Isdiscount"] == "1")
+                    {
+                        sb.Append("<tr><td style='width:30%; text-align: center;'><font style='font-size:14.0pt; font-family:Book Antiqua; color: red; font-weight: bold;'>THIS STUDENT IS RTE STUDENT</font></td></tr>");
+                    }
+                    else
+                        sb.Append("<tr><td style='width:30%'><font style='font-size:14.0pt; font-family:Book Antiqua'>Payment Mode:&nbsp;&nbsp;&nbsp; CASH</font></td></tr>");
+                        
+                }                
+                else if (Convert.ToString(dt.Rows[0]["paymentmode"]) == "2")
+                {
+                    sb.Append("<tr><td style='width:30%'><font style='font-size:14.0pt; font-family:Book Antiqua'>Payment Mode:&nbsp;&nbsp;&nbsp;CHEQUE</font></td></tr>");
+                    // sb.Append("<tr><td colspan='3' style='width:30%;border-top:solid 1px black;'><font style='font-size:14.0pt; font-family:Book Antiqua'>Cheque No&nbsp; :" + Convert.ToString(dt.Rows[0]["cno"]).PadLeft(10, ' ') + "</font></td></tr>");
+                    sb.Append("<tr><td colspan='3'>_____________________________________________________________________</td></tr>");
+                    sb.Append("<tr><td colspan='3'><table>");
+                    // card
+                    sb.Append("<tr><td  colspan='2'><font style='font-size:14.0pt; font-family:Book Antiqua'>Cheque No. &nbsp; </td><td colspan='2'><font style='font-size:14.0pt; font-family:Book Antiqua'>:&nbsp;" + Convert.ToString(dt.Rows[0]["cno"]) + "</font></td></tr>");
+                    //if (Convert.ToString(dt.Rows[0]["bank"]).Length < 10)
+                    //{
+                    //    sb.Append("<tr><td  colspan='2'><font style='font-size:14.0pt; font-family:Book Antiqua'>Bank Name </td><td  colspan='2'><font style='font-size:14.0pt; font-family:Book Antiqua'>:&nbsp;" + Convert.ToString(dt.Rows[0]["bank"]).ToUpper().PadLeft(10, ' ') + "</font></td>");
+                    //}
+                    //else
+                    //{
+                    //    sb.Append("<tr><td  colspan='2'><font style='font-size:14.0pt; font-family:Book Antiqua'>Bank Name </td><td colspan='2'><font style='font-size:14.0pt; font-family:Book Antiqua'>:&nbsp;" + Convert.ToString(dt.Rows[0]["bank"]).ToUpper().Substring(0, 10).PadLeft(10, ' ') + "</font></td>");
+                    //}
+                    //if (Convert.ToString(dt.Rows[0]["Branch"]).Length < 10)
+                    //{
+                    //    sb.Append("<tr><td  colspan='2'><font style='font-size:14.0pt; font-family:Book Antiqua'>Branch </td><td  colspan='2'><font style='font-size:14.0pt; font-family:Book Antiqua'>:&nbsp;" + Convert.ToString(dt.Rows[0]["Branch"]).ToUpper().PadLeft(10, ' ') + "</font></td>");
+                    //}
+                    //else
+                    //{
+                    //    sb.Append("<tr><td  colspan='2'><font style='font-size:14.0pt; font-family:Book Antiqua'>Branch </td><td colspan='2'><font style='font-size:14.0pt; font-family:Book Antiqua'>:&nbsp;" + Convert.ToString(dt.Rows[0]["Branch"]).ToUpper().Substring(0, 10).PadLeft(10, ' ') + "</font></td>");
+                    //}
+                    sb.Append("<tr><td  colspan='2'><font style='font-size:14.0pt; font-family:Book Antiqua'>Bank Name </td><td colspan='2'><font style='font-size:14.0pt; font-family:Book Antiqua'>:&nbsp;" + Convert.ToString(dt.Rows[0]["bank"]).ToUpper() + "</font></td>");
+                    sb.Append("<tr><td  colspan='2'><font style='font-size:14.0pt; font-family:Book Antiqua'>Branch </td><td colspan='2'><font style='font-size:14.0pt; font-family:Book Antiqua'>:&nbsp;" + Convert.ToString(dt.Rows[0]["Branch"]).ToUpper() + "</font></td>");
+
+                    sb.Append("</table></td></tr>");
+                    //  sb.Append("<tr><td style='font-size:14.0pt;' colspan='3'>Branch&emsp;&emsp;&emsp;:&emsp;" + Convert.ToString(dt.Rows[0]["Branch"]).PadLeft(10, ' ').ToUpper() + "</td></tr>");
+                }
+                else if (Convert.ToString(dt.Rows[0]["paymentmode"]) == "4")
+                {
+                    sb.Append("<tr><td style='width:30%'><font style='font-size:14.0pt; font-family:Book Antiqua'>Payment Mode:&nbsp;&nbsp;&nbsp;DD</font></td></tr>");
+                    //  sb.Append("<tr><td colspan='3' style='width:30%;border-top:solid 1px black;'><font style='font-size:14.0pt; font-family:Book Antiqua'>PAYORDER&nbsp; :" + Convert.ToString(dt.Rows[0]["cno"]).PadLeft(10, ' ') + "</font></td></tr>");
+
+                    sb.Append("<tr><td colspan='3'>_____________________________________________________________________</td></tr>");
+                    sb.Append("<tr><td colspan='3'><table>");
+                    // card
+                    sb.Append("<tr><td  colspan='2'><font style='font-size:14.0pt; font-family:Book Antiqua'>DD No &nbsp; </td><td colspan='2'><font style='font-size:14.0pt; font-family:Book Antiqua'>:&nbsp;" + Convert.ToString(dt.Rows[0]["cno"]) + "</font></td></tr>");
+                    sb.Append("<tr><td  colspan='2'><font style='font-size:14.0pt; font-family:Book Antiqua'>Bank Name </td><td colspan='2'><font style='font-size:14.0pt; font-family:Book Antiqua'>:&nbsp;" + Convert.ToString(dt.Rows[0]["bank"]).ToUpper() + "</font></td>");
+                    sb.Append("<tr><td  colspan='2'><font style='font-size:14.0pt; font-family:Book Antiqua'>Branch </td><td colspan='2'><font style='font-size:14.0pt; font-family:Book Antiqua'>:&nbsp;" + Convert.ToString(dt.Rows[0]["Branch"]).ToUpper() + "</font></td>");
+
+                    sb.Append("</table></td></tr>");
+                }
+                else if (Convert.ToString(dt.Rows[0]["paymentmode"]) == "3")
+                {
+                    sb.Append("<tr><td colspan='3' style='width:30%'><font style='font-size:14.0pt; font-family:Book Antiqua'>Payment Mode:&nbsp;&nbsp;&nbsp;ONLINE</font></td></tr>");
+
+                    // card
+                    sb.Append("<tr><td style='width:30%;border-top:solid 1px black;' colspan='3'><font style='font-size:14.0pt; font-family:Book Antiqua'>Reference No. &nbsp; :" + Convert.ToString(dt.Rows[0]["cno"]) + "</font></td></tr>");
+
+                    sb.Append("<tr><td  colspan='2'><font style='font-size:14.0pt; font-family:Book Antiqua'>Bank Name </td><td colspan='2'><font style='font-size:14.0pt; font-family:Book Antiqua'>:&nbsp;" + Convert.ToString(dt.Rows[0]["bank"]).ToUpper() + "</font></td>");
+
+                }
+
+                else if (Convert.ToString(dt.Rows[0]["paymentmode"]) == "5")
+                {
+                    sb.Append("<tr><td style='width:30%'><font style='font-size:14.0pt; font-family:Book Antiqua'>Payment Mode : UPI</font></td></tr>");
+                    sb.Append("<tr><td colspan='3'>_____________________________________________________________________</td></tr>");
+                    sb.Append("<tr><td colspan='3'><table>");
+                    // card
+                    sb.Append("<tr><td  colspan='2'><font style='font-size:14.0pt; font-family:Book Antiqua'>Reference No. &nbsp; </td><td colspan='1'><font style='font-size:14.0pt; font-family:Book Antiqua'>:&nbsp;" + Convert.ToString(dt.Rows[0]["cno"]) + "</font></td></tr>");
+                    sb.Append("<tr><td  colspan='2'><font style='font-size:14.0pt; font-family:Book Antiqua'>Bank Name </td><td colspan='2'><font style='font-size:14.0pt; font-family:Book Antiqua'>:&nbsp;" + Convert.ToString(dt.Rows[0]["bank"]).ToUpper() + "</font></td>");
+                    sb.Append("</table></td></tr>");
+                }
+                if (Convert.ToString(discount) != "" && Convert.ToString(dt.Rows[0]["concession_reason"]) != "")
+                {
+                    sb.Append("<tr><td style='width:30%;><font style='font-size:14.0pt; font-family:Book Antiqua'>Concession Reason : &nbsp;" + Convert.ToString(dt.Rows[0]["concession_reason"]) + "</font></td></tr>");
+                }
+                if (Convert.ToString(dt.Rows[0]["paymentmode"]) == "2")
+                {
+                    sb.Append("<tr><td colspan='3' style='width:30%'><font style='font-size:14.0pt; font-family:Book Antiqua; color: #d20de8e8;'>Note:If Cheque Bounced,Penalty will be Rs.500/-</font></td></tr>");
+                }
+            
+
+                sb.Append("<tr><td style='width:30%; height:90px;'></td></tr>");
+                sb.Append("<tr><td style='width:55%'>");
+                sb.Append("<font style='font-size:14.0pt; font-family:Times New Roman;'>Generated By:" + Convert.ToString(HttpContext.Current.Session["UserName"]) + "</font>");
+                sb.Append("</td><td>");
+                sb.Append("<font style='font-size:14.0pt; font-family:Times New Roman;margin-right:0;'>Receiver's Signature </font>");
+
+                sb.Append("</td></tr></table>");
+
+                sb.Append("<Table border='0' cellSpacing='0' cellPadding='0' style=' font-size:10.0pt; font-family:Calibri; width:100%; background:white;'>");
+                sb.Append("<tr><td height='20px'></td></tr>");
+                sb.Append("<td>");
+                //sb.Append("<tr style='color:red' ><td colspan='3' <font style='font-size:10.5pt;   font-family:Times New Roman; '>NOTE:" + Convert.ToString(dt.Rows[0]["Note"]) + "</font>");
+                sb.Append("<font style='font-size:14.0pt; font-family:Times New Roman; color:red;'>Note: After admission, total fees/ part of fees, once paid will not be refunded or transferable or adjustable for cancellation of admission under any circumstances.</font>");
+                sb.Append("</td></tr>");
+                sb.Append("</table>");
+
+                using (StreamWriter sw = new StreamWriter(HttpContext.Current.Server.MapPath("../reportfiles/") + Convert.ToString(HttpContext.Current.Session["UserName"]) + "/" + FileName + ".html", false))
+                {
+                    sw.WriteLine(sb);
+                    sw.Close();
+                    sb = null;
+                }
+            }
+
+        }
+        catch (Exception d)
+        {
+
+        }
+
+        return FileName + ".html";
+    }
+
+    [WebMethod]
+    public static string CheckDuplicateFormNumber(string FormNumber)
+    {
+        string strMessage = "false";
+        try
+        {
+            OperationClass opration = new OperationClass();
+            strMessage = opration.ExecuteScalar4Command(string.Format(@"select count(*) from 
+tbladmissionfeemaster where ltrim(rtrim(lower(form_number)))=ltrim(rtrim(lower('{0}'))) and acadmic_year={1}
+and isnull(iscancelled,0)=0", FormNumber, HttpContext.Current.Session["Year"]));
+            if (strMessage != "0" && strMessage != "")
+                strMessage = "true";
+
+        }
+        catch (Exception ex)
+        {
+            return ex.Message.ToString();
+        }
+        return strMessage;
+    }
+
+    [WebMethod]
+    public static string CheckDuplicateFormNumberOnUpdation(string FormNumber, string Applicant)
+    {
+        string strMessage = "false";
+        try
+        {
+            OperationClass opration = new OperationClass();
+            strMessage = opration.ExecuteScalar4Command(string.Format(@"if exists 
+(select * from tbladmissionfeemaster where form_number='{0}' and acadmic_year={1})
+begin
+select count(*) from tbladmissionfeemaster where form_number='{0}' and acadmic_year={1}
+end
+else
+begin
+select -2
+end 
+", FormNumber, HttpContext.Current.Session["Year"]));
+            if (Convert.ToInt32(strMessage) > 1)
+                strMessage = "true";
+            else
+                strMessage = "false";
+        }
+        catch (Exception ex)
+        {
+            return ex.Message.ToString();
+        }
+        return strMessage;
+    }
+
+    [WebMethod]
+    public static string CheckDuplicateStudentCode(string StudentCode)
+    {
+        string strMessage = "True";
+        string m = "0";
+        try
+        {
+            if (StudentCode.ToString().ToUpper() != "NEW" && StudentCode.ToString().ToUpper() != "")
+            {
+                OperationClass opration = new OperationClass();
+
+                //                string slqDuplicate = string.Format(@"select distinct iscancelled from 
+                //tbladmissionfeemaster where ltrim(rtrim(lower(applicant_Type)))=ltrim(rtrim(lower('{0}'))) and 
+                //acadmic_year={1} and isnull(iscancelled,0)=0 or isnull(iscancelled,0)=1 ", StudentCode, HttpContext.Current.Session["Year"]);
+
+                //                strMessage = opration.ExecuteScalar4Command(string.Format(@"select distinct iscancelled from 
+                //tbladmissionfeemaster where ltrim(rtrim(lower(applicant_Type)))=ltrim(rtrim(lower('{0}'))) and 
+                //acadmic_year={1} and isnull(iscancelled,0)=0 or isnull(iscancelled,0)=1 ", StudentCode, HttpContext.Current.Session["Year"]));
+
+                //                string slqDuplicate = string.Format(@"select distinct iscancelled from 
+                //tbladmissionfeemaster where ltrim(rtrim(lower(applicant_Type)))=ltrim(rtrim(lower('{0}'))) and 
+                //acadmic_year={1} and isnull(iscancelled,0)=0 or isnull(iscancelled,0)=1 ", StudentCode, HttpContext.Current.Session["Year"]);
+
+
+                strMessage = opration.ExecuteScalar4Command(string.Format(@"if exists( select distinct iscancelled from 
+tbladmissionfeemaster where ltrim(rtrim(lower(applicant_Type)))=ltrim(rtrim(lower('{0}'))) and 
+acadmic_year={1} and (isnull(iscancelled,0)=0 or isnull(iscancelled,0)=1))begin Select 1 end else begin select 0 end", StudentCode, HttpContext.Current.Session["Year"]));
+
+
+                DataTable dt = opration.GetTable4Command(strMessage);
+
+                if (strMessage == "True")
+                {
+                    m = "1";
+                }
+                else { m = "0"; }
+
+                //DataTable dt = opration.GetTable4Command(slqDuplicate);
+                //strMessage = opration.ExecuteScalar4Command(slqDuplicate);
+                //if (strMessage == "1")
+                //{
+                //    strMessage = "true";
+                //}
+                //else
+                //{
+                //    strMessage = "false";
+                //}
+                //else if (StudentCode.ToString().ToUpper() == "")
+                //{
+                //    strMessage = "true";
+                //}
+                //else
+                //    strMessage = "false";
+            }
+        }
+        catch (Exception ex)
+        {
+            return ex.Message.ToString();
+        }
+        return m;
+    }
+
+
+    [WebMethod]
+    public static string CheckDuplicateStudentCode1(string StudentCode)
+    {
+        string strMessage = "false";
+        try
+        {
+            if (StudentCode.ToString().ToUpper() != "NEW" && StudentCode.ToString().ToUpper() != "")
+            {
+                OperationClass opration = new OperationClass();
+                string slqDuplicate = string.Format(@"select count(*) from 
+tbladmissionfeemaster where ltrim(rtrim(lower(applicant_Type)))=ltrim(rtrim(lower('{0}'))) and 
+acadmic_year={1} and isnull(iscancelled,0)=1", StudentCode, HttpContext.Current.Session["Year"]);
+                strMessage = opration.ExecuteScalar4Command(slqDuplicate);
+                if (strMessage != "0" && strMessage != "")
+                    strMessage = "true";
+            }
+            else if (StudentCode.ToString().ToUpper() == "")
+            {
+                strMessage = "true";
+            }
+            else
+                strMessage = "false";
+        }
+        catch (Exception ex)
+        {
+            return ex.Message.ToString();
+        }
+        return strMessage;
+    }
+
+    [WebMethod]
+    public static string GetRollNumber(string BatchID, string ClassID, string Division)
+    {
+        string strMessage = "1";
+        try
+        {
+            OperationClass opration = new OperationClass();
+
+            string sql_getroll = string.Format(@"select isnull(max(roll_number),0)+1 from 
+tbladmissionfeemaster where Batch_code='{0}' and class_name ='{1}' and upper(Division)='{3}' and acadmic_year={2}",
+ BatchID, ClassID, HttpContext.Current.Session["Year"], Division.ToUpper());
+            strMessage = opration.ExecuteScalar4Command(sql_getroll);
+        }
+        catch (Exception ex)
+        {
+            return ex.Message.ToString();
+        }
+        return strMessage;
+    }
+
+    [WebMethod]
+    public static string CheckDuplicateRollNumber(string RollNumber, string batchid, string classid, string Division)
+    {
+        string strMessage = "false";
+        try
+        {
+            OperationClass opration = new OperationClass();
+            strMessage = opration.ExecuteScalar4Command(string.Format(@"select count(*) from tbladmissionfeemaster where 
+ltrim(rtrim(lower(roll_number)))=ltrim(rtrim(lower('{0}'))) and acadmic_year={1} and isnull(iscancelled,0)=0  and batch_id={2} and class_id={3}",
+ RollNumber, HttpContext.Current.Session["Year"], batchid, classid));
+            if (strMessage != "0" && strMessage != "")
+                strMessage = "true";
+
+        }
+        catch (Exception ex)
+        {
+            return ex.Message.ToString();
+        }
+        return strMessage;
+    }
+
+
+    [WebMethod]
+    public static List<string> GetStudentCode_Newwithstudencode1(Int32 isCondition, string surname)
+    {
+        List<string> ilist = new List<string>();
+        OperationClass opration = new OperationClass();
+        try
+        {
+            string selectstatment = ""; string condition = "";
+            if (surname.Trim() != "")
+            {
+                if (isCondition == 0)
+                {
+                    if (surname.ToLower() != "new")
+                    {
+                        condition = condition + " and student_code =" + surname.ToLower().Trim();
+                    }
+
+                    //selectstatment = string.Format(@"select Student_Code,SurName,Name,Father_Name,Gr_Number,Form_Number from tblstudentmaster a where (rtrim(ltrim(lower(a.surname))) like '%{0}%' or rtrim(ltrim(a.student_code)) like '%{0}%' or  rtrim(ltrim(a.name)) like '%{0}%') and student_code in(select convert(int,applicant_type) from tbladmissionfeemaster where lower(applicant_type)!='new') order by a.surname", surname, Convert.ToInt32(HttpContext.Current.Session["Year"]));
+                    selectstatment = string.Format(@"SELECT DISTINCT a.Student_Code,a.SurName,a.Name,a.Father_Name,b.Gr_Number,b.Form_Number,b.Contact_no,b.Batch_Code,Class_name,CONVERT(VARCHAR, a.Birth_date, 103) AS Birth_date,Division,imagepath 
+FROM tblstudentmaster a JOIN tbladmissionfeemaster b ON CONVERT(VARCHAR, a.Student_Code) = b.Applicant_type 
+where b.Applicant_type=convert(varchar,student_code) and convert(varchar,b.Batch_Code)=convert(varchar,b.Batch_Code)
+and   a.Acadmic_year=b.Acadmic_Year and b.Acadmic_Year={1} {0}", condition, Convert.ToInt32(HttpContext.Current.Session["Year"]));
+                }
+
+
+                DataTable dt = opration.GetTable4Command(selectstatment);
+                if (dt.Rows.Count > 0)
+                {
+                    foreach (DataRow rows in dt.Rows)
+                    {
+                        if (isCondition == 0)
+                            ilist.Add(Convert.ToString(rows["Student_Code"]).ToUpper() + "|" + Convert.ToString(rows["Name"]).ToUpper() + "|" + Convert.ToString(rows["Father_Name"]).ToUpper() + "|" +
+                                Convert.ToString(rows["Form_Number"]).ToUpper() + "|" + Convert.ToString(rows["Contact_no"]).ToUpper() + "|" +
+                                Convert.ToString(rows["Class_name"]).ToUpper() + "|" + Convert.ToString(rows["Birth_date"]).ToUpper() + "|" + Convert.ToString(rows["imagepath"]).ToUpper());
+
+
+                    }
+                }
+            }
+        }
+
+        catch (Exception EX)
+        {
+            throw;
+        }
+        return ilist;
+    }
+
+    [WebMethod]
+    public static List<string> GetStudentCode_Newwithstudencode(Int32 isCondition, string surname)
+    {
+        List<string> ilist = new List<string>();
+        OperationClass opration = new OperationClass();
+        try
+        {
+            string selectstatment = "";
+            if (isCondition == 0)
+            {
+                //selectstatment = string.Format(@"select Student_Code,SurName,Name,Father_Name,Gr_Number,Form_Number from tblstudentmaster a where (rtrim(ltrim(lower(a.surname))) like '%{0}%' or rtrim(ltrim(a.student_code)) like '%{0}%' or  rtrim(ltrim(a.name)) like '%{0}%') and student_code in(select convert(int,applicant_type) from tbladmissionfeemaster where lower(applicant_type)!='new') order by a.surname", surname, Convert.ToInt32(HttpContext.Current.Session["Year"]));
+                selectstatment = string.Format(@"select distinct Student_Code,a.SurName,a.Name,a.Father_Name,b.Gr_Number,b.Form_Number,b.Contact_no,Batch_Code,
+Class_name,convert(varchar,Birth_date,103)Birth_date,Division,imagepath from tblstudentmaster a, tbladmissionfeemaster b where (rtrim(ltrim(lower(a.surname))) like '%{0}%' 
+or rtrim(ltrim(a.student_code)) like '%{0}%' or  rtrim(ltrim(a.name)) like '%{0}%')  and convert(varchar,a.Student_Code)=b.Applicant_type 
+and   a.Acadmic_year=b.Acadmic_Year and b.Acadmic_Year={1} and
+convert(varchar,student_code) in(select applicant_type from tbladmissionfeemaster where lower(applicant_type)!='new') order by a.surname", surname, Convert.ToInt32(HttpContext.Current.Session["Year"]));
+            }
+            
+
+            DataTable dt = opration.GetTable4Command(selectstatment);
+            if (dt.Rows.Count > 0)
+            {
+                foreach (DataRow rows in dt.Rows)
+                {
+                    if (isCondition == 0)
+                        ilist.Add(Convert.ToString(rows["Student_Code"]).ToUpper() + "|" + Convert.ToString(rows["Name"]).ToUpper() + "|" + Convert.ToString(rows["Father_Name"]).ToUpper() + "|" +
+                            Convert.ToString(rows["Form_Number"]).ToUpper() + "|" + Convert.ToString(rows["Contact_no"]).ToUpper() + "|" +
+                            Convert.ToString(rows["Class_name"]).ToUpper() + "|" + Convert.ToString(rows["Birth_date"]).ToUpper() +     "|" + Convert.ToString(rows["imagepath"]).ToUpper());
+                     
+                    
+                }
+            }
+        }
+
+        catch (Exception EX)
+        {
+        }
+        return ilist;
+    }
+
+    [WebMethod]
+    public static decimal GetUniformFees(string Uniformtype, string size, string admissiontype)
+    {
+        decimal amount = 0;
+        try
+        {
+            OperationClass operationclass = new OperationClass();
+            string sql = "";
+            if (admissiontype.ToUpper().Trim() == "NEW")
+                sql = string.Format(@"select isnull(newamount,'0.00') from tbluniformfeemasternew where lower(uniform_type)=lower('{0}') and
+lower(size)=lower('{1}') and acadmic_year={2}", Uniformtype, size, Convert.ToInt32(HttpContext.Current.Session["year"]));
+
+            else
+                sql = string.Format(@"select isnull(newamount,'0.00') from tbluniformfeemasternew where lower(uniform_type)=lower('{0}') and 
+lower(size)=lower('{1}') and acadmic_year={2}", Uniformtype, size, Convert.ToInt32(HttpContext.Current.Session["year"]));
+            string stramt = operationclass.ExecuteScalar4Command(sql);
+            amount = Convert.ToDecimal(stramt == "" ? "0.00" : stramt);
+        }
+        catch (Exception)
+        {
+
+            return amount;
+        }
+        return amount;
+    }
+
+    [WebMethod]
+    public static decimal GetBookFees(string Booktype, string class_id, string admissiontype)
+    {
+        decimal amount = 0;
+        try
+        {
+            OperationClass operationclass = new OperationClass();
+
+            string sql = "";
+
+            sql = string.Format(@"select isnull(newamount,'0.00') from tblbooktypefeemaster where BookTypeID={0} and 
+                class_name=ltrim(rtrim('{1}'))  and acadmic_year={2}", Booktype, class_id, Convert.ToInt32(HttpContext.Current.Session["year"]));
+            string stramt = operationclass.ExecuteScalar4Command(sql);
+            amount = Convert.ToDecimal(stramt == "" ? "0.00" : stramt);
+        }
+        catch (Exception)
+        {
+            return amount;
+        }
+        return amount;
+    }
+
+    [WebMethod]
+    public static Int32 DeleteNewAdmssion(string Applicant, string ReceiptNo, string BatchID, string Classid, string Roll_Number, string Division, string admissiontype, string form_number)
+    {
+        OperationClass oc = new OperationClass();
+        Int32 val = 0;
+        string a = "1";
+        string sql_renew_Admission = "", sqlstudent_master = "", sqlfee_master = "", result = "";
+        try
+        {
+            result = oc.SendMailAfterDeletion(Applicant, BatchID, Classid, a, ReceiptNo, Roll_Number);
+            if (result == "true")
+            {
+                sql_renew_Admission = string.Format(@"delete from tbladmissionfeemaster where applicant_Type='{0}' and Receipt_No={1}
+and acadmic_year={2} and batch_id={3} and class_id={4} and roll_number={5} and division='{6}'
+and form_number='{7}'", Applicant, ReceiptNo, HttpContext.Current.Session["Year"], BatchID, Classid, Roll_Number, Division, form_number);
+                val = oc.Insert4Command(sql_renew_Admission);
+                if (Applicant.ToString().ToUpper() != "NEW")
+                {
+                    sqlstudent_master = oc.ExecuteScalar4Command(string.Format(@"delete from tblstudentmaster where student_code={0} 
+                    and acadmic_year={1}", Applicant, HttpContext.Current.Session["Year"]));
+                    val += Convert.ToInt32(oc.Insert4Command(sqlstudent_master));
+                    sqlfee_master = oc.ExecuteScalar4Command(string.Format(@"delete from tblfeemaster where applicant_no={0} and 
+                    acadmic_year={1}", Applicant, HttpContext.Current.Session["Year"]));
+                    val += Convert.ToInt32(oc.Insert4Command(sqlstudent_master));
+                }
+            }
+            else
+            {
+                val = 0;
+            }
+        }
+        catch (Exception)
+        {
+            val = 0;
+        }
+        return val;
+    }
+
+    [WebMethod]
+    public static List<BusinessEntities> GetBookTypeWithClass(string batchcode, string classname)
+    {
+        List<BusinessEntities> ilist = new List<BusinessEntities>();
+        OperationClass opration = new OperationClass();
+        try
+        {
+
+            string selectstatment = string.Format(@"select booktype,category_id from tblBookTypeMaster where category_id in (select booktypeid from 
+tblbooktypefeeMaster where batchcode='{0}' and class_name=ltrim(rtrim('{1}')) and acadmic_year={2})", batchcode, classname, Convert.ToInt32(HttpContext.Current.Session["Year"]));
+            DataTable dt = opration.GetTable4Command(selectstatment);
+            if (dt.Rows.Count > 0)
+            {
+                foreach (DataRow rows in dt.Rows)
+                {
+                    BusinessEntities business = new BusinessEntities();
+                    business.BookType = Convert.ToString(rows["BookType"]).ToUpper();
+                    business.ID = Convert.ToInt32(rows["ID"]);
+                    ilist.Add(business);
+                }
+            }
+        }
+        catch (Exception)
+        {
+        }
+        return ilist;
+    }
+
+    [WebMethod]
+    public static List<BusinessEntities> GetUniformTypeWithClass(string batchcode, string classid)
+    {
+        List<BusinessEntities> ilist = new List<BusinessEntities>();
+        OperationClass opration = new OperationClass();
+        try
+        {
+            string sqlgetbatchid = string.Format(@"select batch_id from tblbatchmaster where
+            batchcode='{0}' and acadmic_year={1}", batchcode, HttpContext.Current.Session["Year"]);
+            string batchcodeid = opration.ExecuteScalar4Command(sqlgetbatchid);
+            string selectstatment = string.Format(@"select booktype from tblBookTypeMaster where id in (select booktypeid from 
+tblbooktypefeeMaster where batchcode='{0}' and class_name={1} and acadmic_year={2})", batchcodeid, classid, Convert.ToInt32(HttpContext.Current.Session["Year"]));
+            DataTable dt = opration.GetTable4Command(selectstatment);
+            if (dt.Rows.Count > 0)
+            {
+                foreach (DataRow rows in dt.Rows)
+                {
+                    BusinessEntities business = new BusinessEntities();
+                    business.UniformType = Convert.ToString(rows["Type"]).ToUpper();
+                    business.ID = Convert.ToInt32(rows["ID"]);
+                    ilist.Add(business);
+                }
+            }
+
+
+
+        }
+        catch (Exception)
+        {
+        }
+        return ilist;
+    }
+
+    [WebMethod]
+    public static List<BusinessEntities> GetUniformType()
+    {
+        List<BusinessEntities> ilist = new List<BusinessEntities>();
+        OperationClass opration = new OperationClass();
+        try
+        {
+            string selectstatment = string.Format(@"select type,id from tblUniformTypeMaster where id in
+(select uniform_type from tblUniformFeeMasterNew where acadmic_year={0})
+", Convert.ToInt32(HttpContext.Current.Session["Year"]));
+
+            DataTable dt = opration.GetTable4Command(selectstatment);
+            if (dt.Rows.Count > 0)
+            {
+                foreach (DataRow rows in dt.Rows)
+                {
+                    BusinessEntities business = new BusinessEntities();
+                    business.UniformType = Convert.ToString(rows["Type"]).ToUpper();
+                    business.ID = Convert.ToInt32(rows["ID"]);
+
+                    ilist.Add(business);
+                }
+            }
+        }
+        catch (Exception)
+        {
+        }
+        return ilist;
+    }
+
+    [WebMethod]
+    public static string divstudent(string Batchcode, int rollnumber)
+    {
+        string strresult = "0", maxstudupdate = "0";
+        try
+        {
+            OperationClass operation = new OperationClass();
+            strresult = operation.ExecuteScalar4Command(
+                string.Format(@"if not exists(select b.hiddenmaxstudent,a.division from tbladmissionfeemaster a, tblclassmaster b where b.hiddenmaxstudent={0} and a.acadmic_year={1} and a.batchcode=b.batchcode and a.class_name=b.class_name)
+begin insert into tblclassmaster (MaxStudentPerClas) values ('{2}') end", Convert.ToInt32(HttpContext.Current.Session["UserID"]), rollnumber));
+
+            maxstudupdate = string.Format(@"update tblclassmaster set hiddenmaxstudent={1}-{2} where Batchcode='{0}'and classname='{3}'", Batchcode, rollnumber);
+            operation.ExecuteScalar4Command(maxstudupdate);
+        }
+        catch (Exception ex)
+        {
+            return null;
+        }
+        return Batchcode;
+
+    }
+
+
+
+    [WebMethod]
+    public static string getlimitofstudent(string Batch, string standard, string division)
+    {
+        OperationClass operation = new OperationClass();
+        string strresult = "0", maxstudupdate = "0";
+        string right = "0";
+        try
+        {
+            // string strresult = "0", maxstudupdate = "0";
+            //strresult = opration.ExecuteScalar4Command(
+            //    string.Format(@"select Current_Strength from tblbatchmaster where Batchcode='{0}' and Batch_for='{1}'",Batch,Standard,division, Convert.ToInt32(HttpContext.Current.Session["UserID"])));
+
+            strresult = operation.ExecuteScalar4Command(
+               string.Format(@"select sum(hiddenmaxstudent) from tblclassmaster where Batchcode='{0}' and Class_Name='{1}' and division='{2}' and Acadmic_year={3}", Batch, standard, division, Convert.ToInt32(HttpContext.Current.Session["year"])));
+
+
+            maxstudupdate = operation.ExecuteScalar4Command(
+             string.Format(@"select count(Acadmic_Year) Admissiontaken from tbladmissionfeemaster where Batch_code='{0}' and Class_Name='{1}'
+and division='{2}' and Acadmic_year={3}", Batch, standard, division, Convert.ToInt32(HttpContext.Current.Session["year"])));
+
+            //       maxstudupdate = string.Format(@"update tblclassmaster set hiddenmaxstudent={1}-{2} where Batchcode='{0}'and classname='{3}'", Batchcode, rollnumber);
+            //operation.ExecuteScalar4Command(maxstudupdate);
+
+            if (Convert.ToInt32(maxstudupdate) <= Convert.ToInt32(strresult))
+            {
+                right = "1";
+            }
+            else
+            {
+                right = "2";
+            }
+
+
+
+        }
+        catch (Exception ex)
+        {
+            return null;
+        }
+        return right;
+
+    }
+
+
+
+    [WebMethod]
+    public static List<BusinessEntities> GetClassDetails(string Batchcode, string Class, string Code)
+    {
+        List<BusinessEntities> ilist = new List<BusinessEntities>();
+        OperationClass opration = new OperationClass();
+        try
+        {
+            string selectstatment = string.Format(@"select b.batchcode,Class_Name,isnull(Roman_keyword,0) Roman_Keyword,MaxStudentPerClas,
+Admission_Fee,Tution_Fee,Term_FeeI,Term_FeeII,ITLabfee,other_fee,total_fee,month_fee,Bookfee,SchoolActivities,Sportsfee,formfee,noofcomputermonth,
+MaterialCharge,idcard,isnull(Schoolfund,0) 'Schoolfund',SecurityDeposit
+from tblbatchmaster b,tblclassmaster c
+where b.batchcode  =c.batchcode  and convert(varchar,batch_for)  
+=convert(varchar,class_name)  and b.batchcode='{0}' and class_Name='{1}' and batch_for='{1}' and b.acadmic_year={2} 
+", Batchcode, Class, Convert.ToInt32(HttpContext.Current.Session["year"]));
+
+            DataTable dt = opration.GetTable4Command(selectstatment);
+            if (dt.Rows.Count > 0)
+            {
+                foreach (DataRow rows in dt.Rows)
+                {
+                    BusinessEntities business = new BusinessEntities();
+                    business.BatchCode = Convert.ToString(rows["batchcode"]);
+                    business.ClassFor = Convert.ToString(rows["Class_Name"]);
+                    business.Remark1 = Convert.ToString(rows["Roman_keyword"]);
+                    business.MaxstudentClass = Convert.ToInt16(rows["MaxStudentPerClas"] == DBNull.Value ? 0 : rows["MaxStudentPerClas"]);
+                    if (Code.ToUpper() == "NEW")
+                    {
+                        business.PaidFeeNEW = Convert.ToDecimal(rows["formfee"] == DBNull.Value ? 0 : rows["formfee"]);
+                    }
+                    ////else if (Convert.ToString(rows["Roman_Keyword"]).ToUpper() == "NR")
+                    ////{
+                    ////    business.PaidFeeNEW = Convert.ToDecimal(rows["formfee"] == DBNull.Value ? 0 : rows["formfee"]);
+                    ////}
+                    else if (Convert.ToString(rows["Roman_Keyword"]).ToUpper() == "I")
+                    {
+                        business.PaidFeeNEW = Convert.ToDecimal(rows["formfee"] == DBNull.Value ? 0 : rows["formfee"]);
+                    }
+                    else if (Convert.ToString(rows["Roman_Keyword"]).ToUpper() == "V")
+                    {
+                        business.PaidFeeNEW = Convert.ToDecimal(rows["formfee"] == DBNull.Value ? 0 : rows["formfee"]);
+
+                    }
+                    else if (Convert.ToString(rows["Roman_Keyword"]).ToUpper() == "XI-COMMERCE")
+                    {
+                        business.PaidFeeNEW = Convert.ToDecimal(rows["formfee"] == DBNull.Value ? 0 : rows["formfee"]);
+                    }
+                    if (Code.ToUpper() == "NEW")
+                    {
+                        business.AccountId = Convert.ToInt16(rows["SecurityDeposit"] == DBNull.Value ? 0 : rows["SecurityDeposit"]);
+                        business.GrandBalance = Convert.ToDecimal(rows["Schoolfund"]);
+                    }
+                    else
+                    {
+                        int sd = 0;
+                        decimal sf = 0;
+                        business.AccountId = sd;
+                        business.GrandBalance = sf;
+
+                    }
+
+                    if (Code.ToUpper() == "NEW")
+                    //if (Code.ToUpper() == "NEW" )
+                    {
+                        business.AdmissionFee = Convert.ToDecimal(rows["Admission_Fee"]);
+
+                    }
+                    else if (Convert.ToString(rows["Roman_Keyword"]).ToUpper() == "I" || Convert.ToString(rows["Roman_Keyword"]).ToUpper() == "IX" )
+                    {
+                        business.AdmissionFee = Convert.ToDecimal(rows["Admission_Fee"]);
+                    }
+                    
+                    //Commented NK
+                    else if (Convert.ToString(rows["Roman_Keyword"]).ToUpper() == "XII-COMMERCE" || Convert.ToString(rows["Roman_Keyword"]).ToUpper() == "XI-COMMERCE" || Convert.ToString(rows["Roman_Keyword"]).ToUpper() == "XI-SCIENCE" || Convert.ToString(rows["Roman_Keyword"]).ToUpper() == "XII-SCIENCE" || Convert.ToString(rows["Roman_Keyword"]).ToUpper() == "XII-ARTS" || Batchcode == "JR.COLLEGE")
+                    {
+                        business.AdmissionFee = Convert.ToDecimal(rows["Admission_Fee"]);
+                    }
+
+
+                    else
+                    {
+                        decimal amount, fund;
+                        amount = 0; fund = 0;
+                        business.AdmissionFee = amount;
+                        business.GrandBalance = fund;
+
+
+                    }
+                    //business.TutionFee=Convert.ToDecimal(rows["Tution_Fee"]);
+                    business.TermFee = Convert.ToDecimal(rows["Term_FeeI"] == DBNull.Value ? 0 : rows["Term_FeeI"] == null ? 0 : rows["Term_FeeI"]);
+                    business.TermFee2 = Convert.ToDecimal(rows["Term_FeeII"] == DBNull.Value ? 0 : rows["Term_FeeII"] == null ? 0 : rows["Term_FeeII"]);
+                    business.calenderfee = Convert.ToDecimal(rows["MaterialCharge"] == DBNull.Value ? 0 : rows["MaterialCharge"] == null ? 0 : rows["MaterialCharge"]);
+                    business.IDCardFee = Convert.ToDecimal(rows["IDCard"] == DBNull.Value ? 0 : rows["IDCard"] == null ? 0 : rows["IDCard"]);
+                    business.ComputerFee = Convert.ToDecimal(rows["ITLabfee"] == DBNull.Value ? 0 : rows["ITLabfee"] == null ? 0 : rows["ITLabfee"]);
+                    business.TutionFee = Convert.ToDecimal(rows["Tution_Fee"] == DBNull.Value ? 0 : rows["Tution_Fee"] == null ? 0 : rows["Tution_Fee"]);
+                    business.OtherFee = Convert.ToDecimal(rows["other_Fee"] == DBNull.Value ? 0 : rows["other_Fee"] == null ? 0 : rows["other_Fee"]);
+                    //if (Code.ToUpper() != "NEW" )
+                    if (Code.ToUpper() != "NEW" && Convert.ToString(rows["Roman_Keyword"]).ToUpper() == "NR")
+                    {
+                        business.TotalFee = (Convert.ToDecimal(rows["total_Fee"] == DBNull.Value ? 0 : rows["total_Fee"] == null ? 0 : rows["total_Fee"])) - (Convert.ToDecimal(rows["Admission_Fee"]) + Convert.ToDecimal(rows["Schoolfund"] == DBNull.Value ? 0 : rows["Schoolfund"] == null ? 0 : rows["Schoolfund"]) + Convert.ToDecimal(rows["formfee"] == DBNull.Value ? 0 : rows["formfee"] == null ? 0 : rows["formfee"]) + Convert.ToDecimal(rows["SecurityDeposit"] == DBNull.Value ? 0 : rows["SecurityDeposit"] == null ? 0 : rows["SecurityDeposit"]));
+                    }
+                    else if (Code.ToUpper() != "NEW" && Convert.ToString(rows["Roman_Keyword"]).ToUpper() == "JR")
+                    {
+                        business.TotalFee = (Convert.ToDecimal(rows["total_Fee"] == DBNull.Value ? 0 : rows["total_Fee"] == null ? 0 : rows["total_Fee"])) - (Convert.ToDecimal(rows["Admission_Fee"]) + Convert.ToDecimal(rows["Schoolfund"] == DBNull.Value ? 0 : rows["Schoolfund"] == null ? 0 : rows["Schoolfund"]) + Convert.ToDecimal(rows["formfee"] == DBNull.Value ? 0 : rows["formfee"] == null ? 0 : rows["formfee"]) + Convert.ToDecimal(rows["SecurityDeposit"] == DBNull.Value ? 0 : rows["SecurityDeposit"] == null ? 0 : rows["SecurityDeposit"]));
+                    }
+                    else if (Code.ToUpper() != "NEW" && Convert.ToString(rows["Roman_Keyword"]).ToUpper() == "SR")
+                    {
+                        business.TotalFee = (Convert.ToDecimal(rows["total_Fee"] == DBNull.Value ? 0 : rows["total_Fee"] == null ? 0 : rows["total_Fee"])) - (Convert.ToDecimal(rows["Admission_Fee"]) + Convert.ToDecimal(rows["Schoolfund"] == DBNull.Value ? 0 : rows["Schoolfund"] == null ? 0 : rows["Schoolfund"]) + Convert.ToDecimal(rows["formfee"] == DBNull.Value ? 0 : rows["formfee"] == null ? 0 : rows["formfee"]) + Convert.ToDecimal(rows["SecurityDeposit"] == DBNull.Value ? 0 : rows["SecurityDeposit"] == null ? 0 : rows["SecurityDeposit"]));
+                    }
+
+
+                    else if (Code.ToUpper() != "NEW" && Convert.ToString(rows["Roman_Keyword"]).ToUpper() == "II")
+                    {
+                        business.TotalFee = (Convert.ToDecimal(rows["total_Fee"] == DBNull.Value ? 0 : rows["total_Fee"] == null ? 0 : rows["total_Fee"])) - (Convert.ToDecimal(rows["Admission_Fee"]) + Convert.ToDecimal(rows["Schoolfund"] == DBNull.Value ? 0 : rows["Schoolfund"] == null ? 0 : rows["Schoolfund"]) + Convert.ToDecimal(rows["formfee"] == DBNull.Value ? 0 : rows["formfee"] == null ? 0 : rows["formfee"]) + Convert.ToDecimal(rows["SecurityDeposit"] == DBNull.Value ? 0 : rows["SecurityDeposit"] == null ? 0 : rows["SecurityDeposit"]));
+                    }
+                    else if (Code.ToUpper() != "NEW" && Convert.ToString(rows["Roman_Keyword"]).ToUpper() == "III")
+                    {
+                        business.TotalFee = (Convert.ToDecimal(rows["total_Fee"] == DBNull.Value ? 0 : rows["total_Fee"] == null ? 0 : rows["total_Fee"])) - (Convert.ToDecimal(rows["Admission_Fee"]) + Convert.ToDecimal(rows["Schoolfund"] == DBNull.Value ? 0 : rows["Schoolfund"] == null ? 0 : rows["Schoolfund"]) + Convert.ToDecimal(rows["formfee"] == DBNull.Value ? 0 : rows["formfee"] == null ? 0 : rows["formfee"]) + Convert.ToDecimal(rows["SecurityDeposit"] == DBNull.Value ? 0 : rows["SecurityDeposit"] == null ? 0 : rows["SecurityDeposit"]));
+                    }
+                    else if (Code.ToUpper() != "NEW" && Convert.ToString(rows["Roman_Keyword"]).ToUpper() == "IV")
+                    {
+                        business.TotalFee = (Convert.ToDecimal(rows["total_Fee"] == DBNull.Value ? 0 : rows["total_Fee"] == null ? 0 : rows["total_Fee"])) - (Convert.ToDecimal(rows["Admission_Fee"]) + Convert.ToDecimal(rows["Schoolfund"] == DBNull.Value ? 0 : rows["Schoolfund"] == null ? 0 : rows["Schoolfund"]) + Convert.ToDecimal(rows["formfee"] == DBNull.Value ? 0 : rows["formfee"] == null ? 0 : rows["formfee"]) + Convert.ToDecimal(rows["SecurityDeposit"] == DBNull.Value ? 0 : rows["SecurityDeposit"] == null ? 0 : rows["SecurityDeposit"]));
+                    }
+                    else if (Code.ToUpper() != "NEW" && Convert.ToString(rows["Roman_Keyword"]).ToUpper() == "VI")
+                    {
+                        business.TotalFee = (Convert.ToDecimal(rows["total_Fee"] == DBNull.Value ? 0 : rows["total_Fee"] == null ? 0 : rows["total_Fee"])) - (Convert.ToDecimal(rows["Admission_Fee"]) + Convert.ToDecimal(rows["Schoolfund"] == DBNull.Value ? 0 : rows["Schoolfund"] == null ? 0 : rows["Schoolfund"]) + Convert.ToDecimal(rows["formfee"] == DBNull.Value ? 0 : rows["formfee"] == null ? 0 : rows["formfee"]) + Convert.ToDecimal(rows["SecurityDeposit"] == DBNull.Value ? 0 : rows["SecurityDeposit"] == null ? 0 : rows["SecurityDeposit"]));
+                    }
+
+                    else if (Code.ToUpper() != "NEW" && Convert.ToString(rows["Roman_Keyword"]).ToUpper() == "VII")
+                    {
+                        business.TotalFee = (Convert.ToDecimal(rows["total_Fee"] == DBNull.Value ? 0 : rows["total_Fee"] == null ? 0 : rows["total_Fee"])) - (Convert.ToDecimal(rows["Admission_Fee"]) + Convert.ToDecimal(rows["Schoolfund"] == DBNull.Value ? 0 : rows["Schoolfund"] == null ? 0 : rows["Schoolfund"]) + Convert.ToDecimal(rows["formfee"] == DBNull.Value ? 0 : rows["formfee"] == null ? 0 : rows["formfee"]) + Convert.ToDecimal(rows["SecurityDeposit"] == DBNull.Value ? 0 : rows["SecurityDeposit"] == null ? 0 : rows["SecurityDeposit"]));
+                    }
+
+                    else if (Code.ToUpper() != "NEW" && Convert.ToString(rows["Roman_Keyword"]).ToUpper() == "VIII")
+                    {
+                        business.TotalFee = (Convert.ToDecimal(rows["total_Fee"] == DBNull.Value ? 0 : rows["total_Fee"] == null ? 0 : rows["total_Fee"])) - (Convert.ToDecimal(rows["Admission_Fee"]) + Convert.ToDecimal(rows["Schoolfund"] == DBNull.Value ? 0 : rows["Schoolfund"] == null ? 0 : rows["Schoolfund"]) + Convert.ToDecimal(rows["formfee"] == DBNull.Value ? 0 : rows["formfee"] == null ? 0 : rows["formfee"]) + Convert.ToDecimal(rows["SecurityDeposit"] == DBNull.Value ? 0 : rows["SecurityDeposit"] == null ? 0 : rows["SecurityDeposit"]));
+                    }
+
+                    //else if (Code.ToUpper() != "NEW" && Convert.ToString(rows["Roman_Keyword"]).ToUpper() == "IX")
+                    //{
+                    //    business.TotalFee = (Convert.ToDecimal(rows["total_Fee"] == DBNull.Value ? 0 : rows["total_Fee"] == null ? 0 : rows["total_Fee"])) - (Convert.ToDecimal(rows["Admission_Fee"]) + Convert.ToDecimal(rows["Schoolfund"] == DBNull.Value ? 0 : rows["Schoolfund"] == null ? 0 : rows["Schoolfund"]) + Convert.ToDecimal(rows["formfee"] == DBNull.Value ? 0 : rows["formfee"] == null ? 0 : rows["formfee"]) + Convert.ToDecimal(rows["SecurityDeposit"] == DBNull.Value ? 0 : rows["SecurityDeposit"] == null ? 0 : rows["SecurityDeposit"]));
+                    //}
+                 
+                    else if (Code.ToUpper() != "NEW" && Convert.ToString(rows["Roman_Keyword"]).ToUpper() == "IX")
+                    {
+                        business.TotalFee = (Convert.ToDecimal(rows["total_Fee"] == DBNull.Value ? 0 : rows["total_Fee"] == null ? 0 : rows["total_Fee"])) - (Convert.ToDecimal(rows["Schoolfund"] == DBNull.Value ? 0 : rows["Schoolfund"] == null ? 0 : rows["Schoolfund"]) + Convert.ToDecimal(rows["formfee"] == DBNull.Value ? 0 : rows["formfee"] == null ? 0 : rows["formfee"]) + Convert.ToDecimal(rows["SecurityDeposit"] == DBNull.Value ? 0 : rows["SecurityDeposit"] == null ? 0 : rows["SecurityDeposit"]));
+                    }
+
+
+
+
+                    else if (Code.ToUpper() != "NEW" && Convert.ToString(rows["Roman_Keyword"]).ToUpper() == "X")
+                    {
+                        business.TotalFee = (Convert.ToDecimal(rows["total_Fee"] == DBNull.Value ? 0 : rows["total_Fee"] == null ? 0 : rows["total_Fee"])) - (Convert.ToDecimal(rows["Admission_Fee"]) + Convert.ToDecimal(rows["Schoolfund"] == DBNull.Value ? 0 : rows["Schoolfund"] == null ? 0 : rows["Schoolfund"]) + Convert.ToDecimal(rows["formfee"] == DBNull.Value ? 0 : rows["formfee"] == null ? 0 : rows["formfee"]) + Convert.ToDecimal(rows["SecurityDeposit"] == DBNull.Value ? 0 : rows["SecurityDeposit"] == null ? 0 : rows["SecurityDeposit"]));
+                    }
+                    else if (Code.ToUpper() != "NEW" && Convert.ToString(rows["Roman_Keyword"]).ToUpper() == "PG")
+                    {
+                        //  business.TotalFee = (Convert.ToDecimal(rows["total_Fee"] == DBNull.Value ? 0 : rows["total_Fee"] == null ? 0 : rows["total_Fee"])) - (Convert.ToDecimal(rows["Schoolfund"] == DBNull.Value ? 0 : rows["Schoolfund"] == null ? 0 : rows["Schoolfund"]));
+                        business.TotalFee = (Convert.ToDecimal(rows["total_Fee"] == DBNull.Value ? 0 : rows["total_Fee"] == null ? 0 : rows["total_Fee"])) - (Convert.ToDecimal(rows["Schoolfund"] == DBNull.Value ? 0 : rows["Schoolfund"] == null ? 0 : rows["Schoolfund"]) + Convert.ToDecimal(rows["SecurityDeposit"] == DBNull.Value ? 0 : rows["SecurityDeposit"] == null ? 0 : rows["SecurityDeposit"]));
+
+                    }
+                    else if (Code.ToUpper() != "NEW" && Convert.ToString(rows["Roman_Keyword"]).ToUpper() == "I")
+                    {
+                        business.TotalFee = (Convert.ToDecimal(rows["total_Fee"] == DBNull.Value ? 0 : rows["total_Fee"] == null ? 0 : rows["total_Fee"])) - (Convert.ToDecimal(rows["Schoolfund"] == DBNull.Value ? 0 : rows["Schoolfund"] == null ? 0 : rows["Schoolfund"]) + Convert.ToDecimal(rows["SecurityDeposit"] == DBNull.Value ? 0 : rows["SecurityDeposit"] == null ? 0 : rows["SecurityDeposit"]));
+                    }
+                    else if (Code.ToUpper() != "NEW" && Convert.ToString(rows["Roman_Keyword"]).ToUpper() == "V")
+                    {
+                        business.TotalFee = (Convert.ToDecimal(rows["total_Fee"] == DBNull.Value ? 0 : rows["total_Fee"] == null ? 0 : rows["total_Fee"])) - Convert.ToDecimal(rows["SecurityDeposit"] == DBNull.Value ? 0 : rows["SecurityDeposit"] == null ? 0 : rows["SecurityDeposit"]);
+                    }
+                    else if (Code.ToUpper() != "NEW" && Convert.ToString(rows["Roman_Keyword"]).ToUpper() == "XI-COMMERCE")
+                    {
+                        business.TotalFee = (Convert.ToDecimal(rows["total_Fee"] == DBNull.Value ? 0 : rows["total_Fee"] == null ? 0 : rows["total_Fee"])) - (Convert.ToDecimal(rows["Schoolfund"] == DBNull.Value ? 0 : rows["Schoolfund"] == null ? 0 : rows["Schoolfund"]) + Convert.ToDecimal(rows["SecurityDeposit"] == DBNull.Value ? 0 : rows["SecurityDeposit"] == null ? 0 : rows["SecurityDeposit"]));
+                    }
+                    else if (Code.ToUpper() != "NEW" && Convert.ToString(rows["Roman_Keyword"]).ToUpper() == "XI-SCIENCE")
+                    {
+                        business.TotalFee = (Convert.ToDecimal(rows["total_Fee"] == DBNull.Value ? 0 : rows["total_Fee"] == null ? 0 : rows["total_Fee"])) - (  Convert.ToDecimal(rows["Schoolfund"] == DBNull.Value ? 0 : rows["Schoolfund"] == null ? 0 : rows["Schoolfund"]) + Convert.ToDecimal(rows["SecurityDeposit"] == DBNull.Value ? 0 : rows["SecurityDeposit"] == null ? 0 : rows["SecurityDeposit"]));
+                    }
+                    else if (Code.ToUpper() != "NEW" && Convert.ToString(rows["Roman_Keyword"]).ToUpper() == "XI-ARTS")
+                    {
+                        business.TotalFee = (Convert.ToDecimal(rows["total_Fee"] == DBNull.Value ? 0 : rows["total_Fee"] == null ? 0 : rows["total_Fee"])) - (  Convert.ToDecimal(rows["Schoolfund"] == DBNull.Value ? 0 : rows["Schoolfund"] == null ? 0 : rows["Schoolfund"]) + Convert.ToDecimal(rows["SecurityDeposit"] == DBNull.Value ? 0 : rows["SecurityDeposit"] == null ? 0 : rows["SecurityDeposit"]));
+                    }
+                    else if (Code.ToUpper() != "NEW" && Convert.ToString(rows["Roman_Keyword"]).ToUpper() == "XII-COMMERCE")
+                    {
+                        business.TotalFee = (Convert.ToDecimal(rows["total_Fee"] == DBNull.Value ? 0 : rows["total_Fee"] == null ? 0 : rows["total_Fee"])) - (Convert.ToDecimal(rows["Schoolfund"] == DBNull.Value ? 0 : rows["Schoolfund"] == null ? 0 : rows["Schoolfund"]) + Convert.ToDecimal(rows["SecurityDeposit"] == DBNull.Value ? 0 : rows["SecurityDeposit"] == null ? 0 : rows["SecurityDeposit"]));
+                        //business.TotalFee = (Convert.ToDecimal(rows["total_Fee"] == DBNull.Value ? 0 : rows["total_Fee"] == null ? 0 : rows["total_Fee"])) - (Convert.ToDecimal(rows["Admission_Fee"]) + Convert.ToDecimal(rows["Schoolfund"] == DBNull.Value ? 0 : rows["Schoolfund"] == null ? 0 : rows["Schoolfund"]) + Convert.ToDecimal(rows["SecurityDeposit"] == DBNull.Value ? 0 : rows["SecurityDeposit"] == null ? 0 : rows["SecurityDeposit"]));
+                    }
+                    else if (Code.ToUpper() != "NEW" && Convert.ToString(rows["Roman_Keyword"]).ToUpper() == "XII-SCIENCE")
+                    {
+                        business.TotalFee = (Convert.ToDecimal(rows["total_Fee"] == DBNull.Value ? 0 : rows["total_Fee"] == null ? 0 : rows["total_Fee"])) - (Convert.ToDecimal(rows["Schoolfund"] == DBNull.Value ? 0 : rows["Schoolfund"] == null ? 0 : rows["Schoolfund"]) + Convert.ToDecimal(rows["SecurityDeposit"] == DBNull.Value ? 0 : rows["SecurityDeposit"] == null ? 0 : rows["SecurityDeposit"]));
+                        //business.TotalFee = (Convert.ToDecimal(rows["total_Fee"] == DBNull.Value ? 0 : rows["total_Fee"] == null ? 0 : rows["total_Fee"])) - (Convert.ToDecimal(rows["Admission_Fee"]) +  Convert.ToDecimal(rows["Schoolfund"] == DBNull.Value ? 0 : rows["Schoolfund"] == null ? 0 : rows["Schoolfund"]) + Convert.ToDecimal(rows["SecurityDeposit"] == DBNull.Value ? 0 : rows["SecurityDeposit"] == null ? 0 : rows["SecurityDeposit"]));
+                    }
+                    else if (Code.ToUpper() != "NEW" && Convert.ToString(rows["Roman_Keyword"]).ToUpper() == "XII-ARTS")
+                    {
+                        business.TotalFee = (Convert.ToDecimal(rows["total_Fee"] == DBNull.Value ? 0 : rows["total_Fee"] == null ? 0 : rows["total_Fee"])) - (Convert.ToDecimal(rows["Schoolfund"] == DBNull.Value ? 0 : rows["Schoolfund"] == null ? 0 : rows["Schoolfund"]) + Convert.ToDecimal(rows["SecurityDeposit"] == DBNull.Value ? 0 : rows["SecurityDeposit"] == null ? 0 : rows["SecurityDeposit"]));
+                       // business.TotalFee = (Convert.ToDecimal(rows["total_Fee"] == DBNull.Value ? 0 : rows["total_Fee"] == null ? 0 : rows["total_Fee"])) - (Convert.ToDecimal(rows["Admission_Fee"]) + Convert.ToDecimal(rows["Schoolfund"] == DBNull.Value ? 0 : rows["Schoolfund"] == null ? 0 : rows["Schoolfund"]) + Convert.ToDecimal(rows["SecurityDeposit"] == DBNull.Value ? 0 : rows["SecurityDeposit"] == null ? 0 : rows["SecurityDeposit"]));
+                    }
+                    else
+                    {
+                        business.TotalFee = Convert.ToDecimal(rows["total_Fee"] == DBNull.Value ? 0 : rows["total_Fee"] == null ? 0 : rows["total_Fee"]);
+                    }
+                    business.monthfee = Convert.ToDecimal(rows["month_fee"]);
+                    business.calenderfee = Convert.ToDecimal(rows["MaterialCharge"] == DBNull.Value ? 0 : rows["MaterialCharge"] == null ? 0 : rows["MaterialCharge"]);
+
+                    business.IDCardFee = Convert.ToDecimal(rows["idcard"]);
+                    business.num = Convert.ToInt32(rows["noofcomputermonth"] == DBNull.Value ? 0 : rows["noofcomputermonth"] == null ? 0 : rows["noofcomputermonth"] == "" ? 0 : rows["noofcomputermonth"]);
+                    business.GrandBook = Convert.ToDecimal(rows["Bookfee"] == DBNull.Value ? 0 : rows["Bookfee"] == null ? 0 : rows["Bookfee"] == "" ? 0 : rows["Bookfee"]);
+                    business.GrandCalender = Convert.ToDecimal(rows["SchoolActivities"] == DBNull.Value ? 0 : rows["SchoolActivities"] == null ? 0 : rows["SchoolActivities"] == "" ? 0 : rows["SchoolActivities"]);
+                    business.GrandOther = Convert.ToDecimal(rows["Sportsfee"] == DBNull.Value ? 0 : rows["Sportsfee"] == null ? 0 : rows["Sportsfee"] == "" ? 0 : rows["Sportsfee"]);
+
+                    string charity = opration.ExecuteScalar4Command(string.Format(@"select distinct isnull(total,0) from tblCharitablemaster where
+                    classname='{0}' and acadmicyear={1}", Class, Convert.ToInt32(HttpContext.Current.Session["year"])));
+                    business.Charitablefee = Convert.ToDecimal(charity == "" ? "0" : charity == "null" ? "0" : charity);
+                    ilist.Add(business);
+                }
+            }
+        }
+        catch (Exception)
+        {
+        }
+        return ilist;
+    }
+
+    [WebMethod]
+    public static List<BusinessEntities> GetDivision(string batchcode, string classname)
+    {
+        List<BusinessEntities> ilist = new List<BusinessEntities>();
+        OperationClass opration = new OperationClass();
+        try
+        {
+            string selectstatment = string.Format(@"select distinct batchcode,Class_Name,division,class_id from tblclassmaster where batchcode='{0}' and Class_Name='{1}' and acadmic_year={2}", batchcode, classname, Convert.ToInt32(HttpContext.Current.Session["Year"]));
+
+            DataTable dt = opration.GetTable4Command(selectstatment);
+            if (dt.Rows.Count > 0)
+            {
+                foreach (DataRow rows in dt.Rows)
+                {
+                    BusinessEntities business = new BusinessEntities();
+
+                    business.strClass = Convert.ToString(rows["Class_Name"]).ToUpper();
+                    business.Class = Convert.ToInt32(rows["class_id"]);
+                    business.Division = Convert.ToString(rows["division"]).ToUpper();
+                    business.BatchCode = Convert.ToString(rows["batchcode"]).ToUpper();
+                    ilist.Add(business);
+                }
+            }
+        }
+        catch (Exception)
+        {
+        }
+        return ilist;
+    }
+
+    //[WebMethod]
+    //public static string GetAdmissiondata(string batchcode, string classname)
+    //{
+    //    string Returnvalue = "";
+    //    OperationClass op = new OperationClass();
+
+    //    Returnvalue = op.ExecuteScalar4Command(string.Format(@"select distinct isnull(isactiveadmission,'')isactiveadmission from tblbatchmaster where batchcode='{0}' and Batch_for='{1}' and acadmic_year={2}", batchcode, classname, Convert.ToInt32(HttpContext.Current.Session["Year"])));
+
+    //    return Returnvalue;
+    //}
+
+    [WebMethod]
+    public static List<BusinessEntities> GetUniformAlert(Int32 uniform, string size)
+    {
+        List<BusinessEntities> ilist = new List<BusinessEntities>();
+        OperationClass opration = new OperationClass();
+        try
+        {
+
+
+            string uniformalert = string.Format(@"select isnull(a.stock,0) stock,b.Type,a.size,b.Id from tblUniformstock a,tblUniformTypeMaster b where a.uniform_type=b.id and uniform_type={0} and size='{1}'", uniform, size);
+
+            DataTable dt = opration.GetTable4Command(uniformalert);
+            if (dt.Rows.Count > 0)
+            {
+                foreach (DataRow rows in dt.Rows)
+                {
+                    BusinessEntities business = new BusinessEntities();
+                    business.num = Convert.ToInt32(rows["stock"]);
+                    business.UniformType = Convert.ToString(rows["Type"]).ToUpper();
+                    business.Source = Convert.ToString(rows["Size"]).ToUpper();
+                    business.ID = Convert.ToInt32("ID");
+                    ilist.Add(business);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+        }
+        return ilist;
+    }
+
+    [WebMethod]
+    public static List<BusinessEntities> GetStudentArrearsdata(string student)
+    {
+        List<BusinessEntities> ilist = new List<BusinessEntities>();
+        OperationClass opration = new OperationClass();
+        try
+        {
+            decimal discountfee = 0, calculatefee = 0;
+
+            string selectstatment = string.Format(@"select distinct Applicant_type,isnull(TrustDiscount,0) TrustDiscount,ISNULL(c.Total_Fee,0) addtotal,
+ISNULL(Discount_Fee,0) Discount_Fee,(ISNULL(Fee_Paid,0) - ISNULL(a.uniform_fee,0)-ISNULL(a.Book_fee,0)) Paidfee,
+(select ISNULL(SUM(Receipt_Amount),0) - ISNULL(SUM(b.Penalty_amount),0) from tblfeemaster 
+where Acadmic_Year={1}-1 and Applicant_No={0}) receiptamount 
+from tbladmissionfeemaster a, tblfeemaster b, tblbatchmaster c
+where a.Class_name=b.Class_ID and c.Batch_for=a.Class_name and a.Division=b.Division and a.Acadmic_Year=b.Acadmic_Year
+and a.Acadmic_Year=c.Acadmic_Year and Fee_Type in(3,4,9,12) and ISNULL(b.IsBounced,0)=0 and 
+a.Acadmic_Year=1 and Applicant_type='{0}' 
+group by Applicant_type,TrustDiscount,c.Total_Fee,Discount_Fee,Fee_Paid,a.uniform_fee,a.Book_fee", student, Convert.ToInt32(HttpContext.Current.Session["Year"]));
+
+            DataTable dt = opration.GetTable4Command(selectstatment);
+            if (dt.Rows.Count > 0)
+            {
+                foreach (DataRow rows in dt.Rows)
+                {
+                    BusinessEntities business = new BusinessEntities();
+
+                    business.RollNumber = Convert.ToInt32(rows["TrustDiscount"]);
+                    business.TotalBatchFee = Convert.ToDecimal(Convert.ToDecimal(rows["Paidfee"]) + Convert.ToDecimal(rows["receiptamount"]));
+                    calculatefee = business.TotalBatchFee;
+
+                    if (Convert.ToInt32(rows["TrustDiscount"]) == 1 && Convert.ToDecimal(rows["Discount_Fee"]) > 0)
+                        discountfee = Convert.ToDecimal(rows["Discount_Fee"]);
+
+                    else if (Convert.ToInt32(rows["TrustDiscount"]) == 2 && Convert.ToDecimal(rows["Discount_Fee"]) > 0)
+                        discountfee = (Convert.ToDecimal(rows["Discount_Fee"]) / 100) * (Convert.ToDecimal(rows["addtotal"]));
+
+                    business.PaidFee = Convert.ToDecimal(Convert.ToDecimal(calculatefee) + discountfee);
+                    business.Arrears = Convert.ToDecimal(rows["addtotal"]) - Convert.ToDecimal(business.PaidFee);
+
+                    ilist.Add(business);
+                }
+            }
+        }
+        catch (Exception)
+        {
+        }
+        return ilist;
+    }
+
+
+    [WebMethod]
+    public static string GetFormNo(string student)
+    {
+        OperationClass operation = new OperationClass();
+        string Result = "";
+        try
+        {
+            if (student.ToUpper() == "NEW")
+                Result = operation.ExecuteScalar4Command(string.Format(@"select MAX(convert(int,form_number)) + 1 from tbladmissionfeemaster", Convert.ToInt32(HttpContext.Current.Session["year"])));
+            else
+                Result = operation.ExecuteScalar4Command(string.Format(@"select distinct ISNULL(Form_Number,0) from tbladmissionfeemaster 
+where Acadmic_Year={0} and Applicant_type='{1}'", Convert.ToInt32(HttpContext.Current.Session["year"]), student));
+            if (student.ToUpper() == "NEW" && Result == "")
+                Result = "1";
+        }
+        catch (Exception ex)
+        {
+
+        }
+        return Result;
+    }
+    [WebMethod]
+    public static List<string> getbankname(string bankname)
+    {
+        OperationClass op = new OperationClass();
+        List<string> ilist = new List<string>();
+        try
+        {
+            string sql = "";
+            sql = string.Format(@"select bankid,bankname from tblbankname where rtrim(ltrim(bankname)) like '%{0}%'", bankname);
+            DataTable dt = op.GetTable4Command(sql);
+            if (dt.Rows.Count > 0)
+            {
+                foreach (DataRow dr in dt.Rows)
+                {
+                    ilist.Add(Convert.ToInt32(dr["bankid"]) + "|" + Convert.ToString(dr["bankname"]).ToUpper());
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            return null;
+        }
+        return ilist;
+    }
+
+
+
+
+  
+
+    [WebMethod]
+    public static string newaddTOSessionMobile(string AdmissionFormNo)
+    {
+        string result = "";
+        OperationClass operation = new OperationClass();
+        try
+        {
+            string SMSUSER = operation.ExecuteScalar4Command(string.Format(@"select * from forsms where SMSUSER='mishra'"));
+
+            string SMSPWD = operation.ExecuteScalar4Command(string.Format(@"select * from forsms where SMSPWD='123456'")); 
+
+            string username = operation.ExecuteScalar4Command(string.Format(@"select * from forsms where SMSID='IRISNL'"));
+
+
+            DataTable dtadmissiondetail = operation.GetTable4Command(string.Format(@"select (Name+' '+ Father_Name+' '+Surname) as Name,Class_Name, Fee_Paid
+from tbladmissionfeemaster where Form_Number='{0}' and acadmic_year={1}", AdmissionFormNo, HttpContext.Current.Session["year"]));
+            string TotalFee = operation.ExecuteScalar4Command(string.Format(@"select Total_Fee from tbladmissionfeemaster where Form_Number={0}", AdmissionFormNo));
+            string studentfatherno = operation.ExecuteScalar4Command(string.Format(@"select contact_no from tbladmissionfeemaster where Form_Number={0}", AdmissionFormNo));
+            if (studentfatherno != "0")
+            {
+                result = "100";
+            }
+            else
+            {
+                result = "101";
+            }
+            //string url = string.Format(@"http://mainadmin.dove-sms.com/sendsms.jsp?user=" + username + "&password=" + password + "&mobiles={0}&sms={1}&senderid=" + userid + "", txtContactNo.Text, txtmessage.Text);
+            string msg1 = "Your Admission has been done in standard " + dtadmissiondetail.Rows[0]["Class_Name"] + ",Your Name " + dtadmissiondetail.Rows[0]["Name"] + " and You have paid " + dtadmissiondetail.Rows[0]["Fee_Paid"] + " from Total Amount " + TotalFee + " .";
+            //msg1 = Regex.Replace(msg1, @"\r\n", @"%0A");
+            string msg2 = studentfatherno;
+            msg2 = Regex.Replace(msg2, @"\r\n", @"%0A");
+            msg2 = Regex.Replace(msg2, @" ", @"");
+
+            
+            string url = string.Format(@"http://mobicomm.dove-sms.com/mobicomm//submitsms.jsp?user=Mishra&key=ed989ac038XX&mobile={1}&message={0}&senderid=IRISNL&accusage=1", msg1, msg2);
+
+            WebRequest req = null;
+            WebResponse res = null;
+            req = WebRequest.Create(url);
+            res = req.GetResponse();
+
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("StartSending0", ex.Message);
+        }
+        return result;
+    }
+
+    [WebMethod]
+    public static string CheckDuplicateStudentCodeNEW(string StudentCode)
+    {
+        string strReult = "", Result="";
+        OperationClass op = new OperationClass();
+        if (StudentCode.ToString().ToUpper() != "NEW")
+        {
+             Result = op.ExecuteScalar4Command(string.Format(@"select isnull(Applicant_type,0) Applicant_type  from tbladmissionfeemaster where Applicant_type='{1}' and Acadmic_Year={0}", Convert.ToInt32(HttpContext.Current.Session["year"]), StudentCode));
+
+
+            strReult = op.ExecuteScalar4Command(string.Format(@"if exists (Select isnull(iscancelled,0) from 
+tbladmissionfeemaster where acadmic_year='{0}' and Applicant_type='{1}'
+and isnull(iscancelled,0)=1) begin select 1 end else begin select 0 end  ", HttpContext.Current.Session["year"], StudentCode));
+            if (Result == "")
+            {
+                strReult = "0";
+            }
+            else if (Result == "0" || Result == "" || strReult == "0" || strReult == "0")
+            {
+                strReult = "2";
+            }
+        }
+        return strReult;
+    }
+
+    [WebMethod]
+    public static string GetStudentCodeFromRef(string RefNO)
+    {
+        string strResult = "";
+        OperationClass operation = new OperationClass();
+        string selectStatement = string.Format(@"If Exists(Select * from tblstudentmaster where Ref_No={0})
+begin Select Student_Code from tblstudentmaster where Ref_No={0} end else begin select -10 end", RefNO);
+
+        strResult = operation.ExecuteScalar4Command(selectStatement);
+
+        return strResult;
+    }
+
+    [WebMethod]
+    public static string CheckDuplicateStudentCodeNEW1(string StudentCode)
+    {
+        string strReult = ""; string strReult111 = "";
+        OperationClass op = new OperationClass();
+        if (StudentCode.ToString().ToUpper() != "NEW")
+        {
+            strReult = op.ExecuteScalar4Command(string.Format(@"if exists (Select isnull(iscancelled,0) from tbladmissionfeemaster 
+where acadmic_year='{0}' and Applicant_type='{1}'
+and isnull(iscancelled,0)=1) begin update tbladmissionfeemaster set iscancelled=0 where  acadmic_year='{0}' and Applicant_type='{1}'
+and isnull(iscancelled,0)=1  select 1 end else begin select 0 end", HttpContext.Current.Session["year"], StudentCode));
+
+            strReult111 = op.ExecuteScalar4Command(string.Format(@"if exists (Select isnull(iscancelled,0) from tbladmissioncancellationdetails 
+where acadmic_year='{0}' and Applicant_type='{1}'
+and isnull(iscancelled,0)=1) begin update tbladmissioncancellationdetails set iscancelled=0 where  acadmic_year='{0}' and Applicant_type='{1}'
+and isnull(iscancelled,0)=1  select 1 end else begin select 0 end", HttpContext.Current.Session["year"], StudentCode));
+
+        }
+        return strReult;
+    }
+ 
+
+    //======================================================
+
+
+
+    //[WebMethod]
+    //public static string getbankname()
+    //{
+    //    string strResult = string.Empty;
+    //    DataTable dt = new DataTable();
+    //    string qry = string.Empty;
+    //    OperationClass operation = new OperationClass();
+
+    //    qry = string.Format(@"select bankid,bankname from tblbankname ");
+    //    dt = operation.GetTable4Command(qry);
+    //    strResult = operation.ConvertDataTableTojSonString(dt);
+    //    return strResult;
+    //}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}

@@ -1,0 +1,153 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Web;
+using System.Data;
+using System.Web.UI;
+using System.Web.UI.WebControls;
+using System.Web.Services;
+
+public partial class Entry_Heightweight : System.Web.UI.Page
+{
+    protected void Page_Load(object sender, EventArgs e)
+    {
+        if (Session["UserName"] == null)
+        {
+            Response.Redirect("~/frmlogin.aspx", false);
+            return;
+        }
+    }
+
+    [WebMethod]
+    public static List<BusinessEntities> getstudent(string batch, string standard, string division, string isupdate)
+    {
+        OperationClass operation = new OperationClass();
+        string insertstate = "";
+
+        List<BusinessEntities> ilist = new List<BusinessEntities>();
+        string condition = "";
+        try
+        {
+
+            if (batch != "Select" && batch != "" && batch != "YYY")
+            {
+                condition += "and b.batch_Code='" + batch + "'";
+            }
+            if (standard != "Select" && standard != "")
+            {
+                condition += "and b.class_name='" + standard + "'";
+            }
+            if (division != "Select" && division != "")
+            {
+                condition += "and b.division='" + division + "'";
+            }
+            //  if (studentcode != "" && studentcode != "YYY")
+            //  {
+            //     condition += "a.studentcode='" + studentcode + "'";
+            // }
+
+
+            if (isupdate == "1")
+            {
+                //Standard
+                insertstate = string.Format(@"select student_Code, (a.SurName + ' ' + a.name + ' ' + a.Father_Name)name, (convert(varchar, a.Roll_Number)+ '/' + Division) as 'Roll/div' ,a.weight,a.height
+
+
+      from tblstudentmaster a,tbladmissionfeemaster b where b.Acadmic_Year={0} {1} and convert(varchar,a.Student_Code)=b.Applicant_type order by a.Roll_Number", HttpContext.Current.Session["year"], condition);
+
+
+                //   insertstate = string.Format(@"select student_Code, (a.name + ' ' + a.Father_Name + ' ' + a.SurName)name,  a.Roll_Number,b.Division,a.weight,a.height
+
+
+                //from tblstudentmaster a,tbladmissionfeemaster b where b.Acadmic_Year={0} {1} and convert(varchar,a.Student_Code)=b.Applicant_type", HttpContext.Current.Session["year"], condition);
+            }
+
+            else
+            {
+
+                //Standard,
+                insertstate = string.Format(@"select student_Code, (a.SurName + ' ' + a.name + ' ' + a.Father_Name)name,  (convert(varchar, a.Roll_Number)+ '/' + Division) as 'Roll/div' ,a.weight,a.height
+from tblstudentmaster a,tbladmissionfeemaster b where b.Acadmic_Year={0}{1} and a.Height !='NULL' and Height !=''  and a.Weight !='NULL' and Weight !=''and  convert(varchar,a.Student_Code)=b.Applicant_type order by a.Roll_Number  ", HttpContext.Current.Session["year"], condition);
+            }
+            DataTable datamission = operation.GetTable4Command(insertstate);
+            if (datamission.Rows.Count > 0)
+            {
+                foreach (DataRow dt in datamission.Rows)
+                {
+                    BusinessEntities business = new BusinessEntities();
+                    business.StudentCode = Convert.ToString(dt["student_Code"]);
+                    business.Name = Convert.ToString(dt["Name"]);
+                    business.GRNumber = Convert.ToString(dt["Roll/div"]);
+
+                    // business.Status = Convert.ToString(dt["Standard"]);
+                    //  business.RollNumber = Convert.ToInt32(dt["Roll_Number"]);
+
+
+                    business.Date = ((Convert.ToString(dt["Height"])) == "NULL" ? "" : (Convert.ToString(dt["Height"])));
+                    business.institute = ((Convert.ToString(dt["weight"])) == "NULL" ? "" : (Convert.ToString(dt["weight"])));
+                    //  business.Date = ((Convert.ToString(dt["weight"])) == "NULL" ? "" : (Convert.ToString(dt["weight"])));
+
+
+
+                    ilist.Add(business);
+                }
+
+            }
+
+        }
+        catch (Exception)
+        {
+
+        }
+        return ilist;
+    }
+
+
+
+//    [WebMethod]
+//    public static List<string> insertupdate(List<string> ilist)
+//   {
+//string strResult="";
+
+//     OperationClass operationclass=new OperationClass();
+//  return ilist;
+//}
+//}
+
+   [WebMethod]
+    public static List<string> insertupdate(List<string> ilist)
+    {
+
+        string strResult = "";
+        string date = Convert.ToString(ilist[2]);
+        DateTime datestart = new DateTime();
+
+        OperationClass operationclass = new OperationClass();
+        if (Convert.ToInt32(HttpContext.Current.Session["Year"]) == 0)
+            operationclass.AcadmicYear();
+        try
+        {
+            if (date == " ")
+            {
+                date = "NULL";
+            }
+            else
+            {
+                date = Convert.ToString(ilist[2]);
+                //    datestart = DateTime.ParseExact(date, "dd/MM/yyyy", DateTimeFormatInfo.InvariantInfo, DateTimeStyles.None);
+                //    date = datestart.ToString("MM/dd/yyyy");
+                //    //dtt = DateTime.ParseExact(ilist[3],"dd/MM/yyyy",DateTimeFormatInfo.InvariantInfo,DateTimeStyles.None);
+                //    //date = dtt.ToString("MM/dd/yyyy");
+            }
+
+            string updaterecords = string.Format(@" begin update tblstudentmaster set Height='{0}',Weight='{1}' where student_Code={2}   select 1 end ", ilist[1], ilist[0], date, HttpContext.Current.Session["Year"]);
+            strResult = operationclass.ExecuteScalar4Command(updaterecords);
+        }
+        catch (Exception)
+        {
+        }
+        return ilist;
+    }
+
+
+}

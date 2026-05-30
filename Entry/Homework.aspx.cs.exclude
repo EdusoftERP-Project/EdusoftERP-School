@@ -1,0 +1,203 @@
+﻿using System;
+using System.Collections;
+using System.Configuration;
+using System.Data;
+using System.Linq;
+using System.Web;
+using System.Web.Security;
+using System.Web.UI;
+using System.Web.UI.HtmlControls;
+using System.Web.UI.WebControls;
+using System.Web.UI.WebControls.WebParts;
+using System.Xml.Linq;
+using System.Web.Services;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+
+public partial class Entry_Homework : System.Web.UI.Page
+{
+    protected void Page_Load(object sender, EventArgs e)
+    {
+        if (Session["UserName"] == null)
+        {
+            Response.Redirect("~/frmlogin.aspx", false);
+            return;
+        }
+        if (Session["Acadmicyear"] == null)
+        {
+            Response.Redirect("~/Master/CompanyMaster.aspx", false);
+            return;
+        }
+        if (Session["Sname"] == null)
+        {
+            Response.Redirect("~/Master/OrganisationMaster.aspx", false);
+            return;
+        }
+    }
+    [WebMethod]
+    public static List<BusinessEntities> getstudent(string batch, string standard, string division, string studentcode, string isupdate)
+    {
+        OperationClass operation = new OperationClass();
+        string insertstatement = " ";
+
+        List<BusinessEntities> ilist = new List<BusinessEntities>();
+        string condition = "";
+        try
+        {
+            if (batch != "Select" && batch != "" && batch != "YYY")
+            {
+                condition += "and b.batch_code='" + batch + "'";
+            }
+            if (standard != "Select" && standard != "")
+            {
+                condition += "and b.Class_name='" + standard + "'";
+            }
+            if (division != "Select" && division != "")
+            {
+                condition += "and b.division='" + division + "'";
+            }
+            if (studentcode != "Select" && studentcode != "YYY")
+            {
+                condition += "and a.student_Code ='" + studentcode + "'";
+            }
+            if (isupdate == "1")
+            {
+                insertstatement = string.Format(@"select student_Code, (a.name + ' ' + a.Father_Name + ' ' + a.SurName)name, (b.Class_name + '/' + Division)Standard,b.Roll_Number,a.Gr_Number,isnull(Ref_No,'') Ref_No
+from tblstudentmaster a,tbladmissionfeemaster b where  IsCancelled != 1 and b.Acadmic_Year={0} {1} and convert(varchar,a.Student_Code)=b.Applicant_type order by b.roll_number", HttpContext.Current.Session["year"], condition);
+            }
+
+
+
+            else
+            {
+                insertstatement = string.Format(@"select student_Code, (a.name + ' ' + a.Father_Name + ' ' + a.SurName)name, (b.Class_name + '/' + Division)Standard,b.Roll_Number,a.Gr_Number,isnull(Ref_No,'') Ref_No
+from tblstudentmaster a,tbladmissionfeemaster b where b.Acadmic_Year={0} {1} and convert(varchar,a.Student_Code)=b.Applicant_type order by b.roll_number", HttpContext.Current.Session["year"], condition);
+            }
+
+
+
+            DataTable datamission = operation.GetTable4Command(insertstatement);
+            if (datamission.Rows.Count > 0)
+            {
+
+
+                foreach (DataRow dt in datamission.Rows)
+                {
+                    BusinessEntities business = new BusinessEntities();
+                    business.Name = Convert.ToString(dt["name"]);
+                    business.StudentCode = Convert.ToString(dt["student_Code"]);
+                    business.Status = Convert.ToString(dt["Standard"]);
+                    business.RollNumber = Convert.ToInt32(dt["Roll_Number"]);
+                    business.GRNumber = Convert.ToString(dt["Gr_Number"]);
+                    business.Date = ((Convert.ToString(dt["Ref_No"])) == "NULL" ? "" : (Convert.ToString(dt["Ref_No"])));
+                    // business.Enqid = Convert.ToInt32(dt["Ref_No"]); //== "NULL" ? "" : (Convert.ToInt32(dt["Ref_No"])));
+
+                    ilist.Add(business);
+                }
+            }
+        }
+
+
+
+
+
+
+        catch (Exception ex)
+        {
+
+
+        }
+        return ilist;
+    }
+
+    [WebMethod]
+    public static string InsertupdateMarkDetails(List<string> ilist)
+    {
+
+        string strResult = "";
+        string date = Convert.ToString(ilist[3]);
+        DateTime datestart = new DateTime();
+
+        OperationClass operationclass = new OperationClass();
+        if (Convert.ToInt32(HttpContext.Current.Session["Year"]) == 0)
+            operationclass.AcadmicYear();
+
+        try
+        {
+            if (date == " ")
+            {
+                date = "NULL";
+            }
+            else
+            {
+                date = Convert.ToString(ilist[3]);
+                //    datestart = DateTime.ParseExact(date, "dd/MM/yyyy", DateTimeFormatInfo.InvariantInfo, DateTimeStyles.None);
+                //    date = datestart.ToString("MM/dd/yyyy");
+                //    //dtt = DateTime.ParseExact(ilist[3],"dd/MM/yyyy",DateTimeFormatInfo.InvariantInfo,DateTimeStyles.None);
+                //    //date = dtt.ToString("MM/dd/yyyy");
+            }
+
+            string updaterecords = string.Format(@"begin update tblstudentmaster set Ref_No='{0}' where student_Code={1}   select 1 end", date, ilist[5], HttpContext.Current.Session["Year"]);
+            strResult = operationclass.ExecuteScalar4Command(updaterecords);
+        }
+        catch (Exception)
+        {
+        }
+        return strResult;
+    }
+
+    [WebMethod]
+    public static List<BusinessEntities> GetStandard(string BatchCode)
+    {
+        List<BusinessEntities> ilist = new List<BusinessEntities>();
+        OperationClass operation = new OperationClass();
+        try
+        {
+            string sql = string.Format("select Batch_for from tblBatchmaster where upper(BatchCode) = '{0}' and acadmic_year={1}", BatchCode.Trim().ToUpper(), Convert.ToInt32(HttpContext.Current.Session["Year"]));
+            DataTable dtstandard = operation.GetTable4Command(sql);
+            for (int i = 0; i < dtstandard.Rows.Count; i++)
+            {
+                BusinessEntities business = new BusinessEntities();
+                business.ClassFor = Convert.ToString(dtstandard.Rows[i]["Batch_for"]);
+                ilist.Add(business);
+            }
+        }
+        catch (Exception ex)
+        {
+        }
+        return ilist;
+
+
+    }
+
+    [WebMethod]
+    public static List<BusinessEntities> GetDivision(string batchcode, string classname)
+    {
+        List<BusinessEntities> ilist = new List<BusinessEntities>();
+        OperationClass opration = new OperationClass();
+        try
+        {
+            string selectstatment = string.Format(@"select distinct batchcode,Class_Name,division,class_id from tblclassmaster where batchcode='{0}' and Class_Name='{1}' and acadmic_year={2}", batchcode, classname, Convert.ToInt32(HttpContext.Current.Session["Year"]));
+
+            DataTable dt = opration.GetTable4Command(selectstatment);
+            if (dt.Rows.Count > 0)
+            {
+                foreach (DataRow rows in dt.Rows)
+                {
+                    BusinessEntities business = new BusinessEntities();
+
+                    business.strClass = Convert.ToString(rows["Class_Name"]).ToUpper();
+                    business.Class = Convert.ToInt32(rows["class_id"]);
+                    business.Division = Convert.ToString(rows["division"]).ToUpper();
+                    business.BatchCode = Convert.ToString(rows["batchcode"]).ToUpper();
+                    ilist.Add(business);
+                }
+            }
+        }
+        catch (Exception)
+        {
+        }
+        return ilist;
+    }
+}
